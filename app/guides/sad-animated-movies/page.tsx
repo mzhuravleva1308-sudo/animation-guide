@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
+import { SAD_ANIMATED_MOVIES_GUIDE } from "@/lib/guides/sad-animated-movies.mjs";
+import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const PATH = `/guides/${SAD_ANIMATED_MOVIES_GUIDE.slug}`;
+const DESCRIPTION =
+  SAD_ANIMATED_MOVIES_GUIDE.metaDescription ??
+  SAD_ANIMATED_MOVIES_GUIDE.intro[0];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildGuideRouteMetadata({
+    guide: SAD_ANIMATED_MOVIES_GUIDE,
+    path: PATH,
+    description: DESCRIPTION,
+  });
+}
+
+export default function SadAnimatedMoviesGuidePage() {
+  return (
+    <GuideDocumentPage
+      guide={SAD_ANIMATED_MOVIES_GUIDE}
+      path={PATH}
+      description={DESCRIPTION}
+    />
+  );
+}
