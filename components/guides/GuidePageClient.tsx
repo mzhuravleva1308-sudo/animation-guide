@@ -19,6 +19,10 @@ import GuideDocumentAttribution from "@/components/guides/GuideDocumentAttributi
 import GuideEditorialGroups, {
   type GuideEditorialGroup,
 } from "@/components/guides/GuideEditorialGroups";
+import GuideCareerTimeline, {
+  buildCareerTimelineHrefs,
+  type GuideCareerTimelineContent,
+} from "@/components/guides/GuideCareerTimeline";
 import GuideIntroPosterCollage from "@/components/guides/GuideIntroPosterCollage";
 import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -51,6 +55,7 @@ type GuidePageContent = {
   portrait?: GuidePortrait;
   collageUnderlay?: GuideCollageUnderlay;
   collageSize?: "default" | "compact";
+  careerTimeline?: GuideCareerTimelineContent;
   hideFilmCardFestivalBadges?: boolean;
   discoveryHero?: Omit<GuideDiscoveryHeroContent, "h1">;
   discoveryPromo?: GuideDiscoveryPromoContent;
@@ -169,7 +174,6 @@ export default function GuidePageClient({
       : null;
   const introImageUrl = portrait?.src ?? anchorPosterUrl;
   const introImageAlt = portrait?.alt ?? anchorFilm?.title ?? "Flow";
-
   const page = (
     <main
       className={`mx-auto w-full min-w-0 px-4 py-6 sm:p-8 ${
@@ -274,6 +278,15 @@ export default function GuidePageClient({
             </div>
           </>
         )}
+        {!discoveryHero && content.careerTimeline ? (
+          <GuideCareerTimeline
+            content={content.careerTimeline}
+            hrefByTitle={buildCareerTimelineHrefs(
+              groups,
+              content.careerTimeline,
+            )}
+          />
+        ) : null}
       </div>
 
       {loadError ? (

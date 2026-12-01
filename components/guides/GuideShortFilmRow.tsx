@@ -36,6 +36,14 @@ function shortMetaLine(item: GuideShortFilmItem) {
     .join(" · ");
 }
 
+/** Hash id for in-page links to a guide short row. */
+export function guideShortFilmAnchorId(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 /**
  * External-watch row for short films that are not in the catalog.
  * Quieter than FilmCard: poster + watch link, no rating/save chrome.
@@ -47,11 +55,12 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
 
   return (
     <div
+      id={guideShortFilmAnchorId(item.title)}
       data-testid="guide-short-film"
       className={
         portrait
-          ? "grid gap-4 border-t border-[#e8e6f0] pt-6 first:border-t-0 first:pt-0 sm:grid-cols-[104px_minmax(0,1fr)] sm:gap-5"
-          : "grid gap-4 border-t border-[#e8e6f0] pt-6 first:border-t-0 first:pt-0 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-5"
+          ? "grid scroll-mt-8 gap-4 border-t border-[#e8e6f0] pt-6 first:border-t-0 first:pt-0 sm:grid-cols-[104px_minmax(0,1fr)] sm:gap-5"
+          : "grid scroll-mt-8 gap-4 border-t border-[#e8e6f0] pt-6 first:border-t-0 first:pt-0 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-5"
       }
     >
       <div
@@ -90,12 +99,19 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
           ) : null}
         </div>
         {item.note ? (
-          <p
+          <div
             data-testid="guide-film-note"
-            className={`text-[16px] leading-[1.65] text-[#4a4b5c] ${GUIDE_PROSE_CLASS}`}
+            className={`space-y-3 ${GUIDE_PROSE_CLASS}`}
           >
-            <GuideProseText text={item.note} />
-          </p>
+            {item.note.split(/\n\n+/).map((paragraph) => (
+              <p
+                key={paragraph.slice(0, 24)}
+                className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
+              >
+                <GuideProseText text={paragraph} />
+              </p>
+            ))}
+          </div>
         ) : null}
         {item.awards ? (
           <p

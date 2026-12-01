@@ -6,6 +6,9 @@ import EmailAuthModal from "@/components/EmailAuthModal";
 import FestivalYearSwitcher, {
   type FestivalYearOption,
 } from "@/components/festivals/FestivalYearSwitcher";
+import GuideCareerTimeline, {
+  type GuideCareerTimelineContent,
+} from "@/components/guides/GuideCareerTimeline";
 import GuideDocumentAttribution from "@/components/guides/GuideDocumentAttribution";
 import { GUIDE_DISPLAY_H1_CLASS } from "@/components/guides/guide-display-font";
 import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
@@ -32,6 +35,7 @@ type GuidePageContent = {
   cta: { href: string; label: string };
   relatedGuides?: { href: string; label: string }[];
   portrait?: GuidePortrait;
+  careerTimeline?: GuideCareerTimelineContent;
   discoveryPromo?: GuideDiscoveryPromoContent;
 };
 
@@ -134,6 +138,9 @@ export default function GuidePagePendingShell({
             <div className="clear-both" aria-hidden="true" />
           ) : null}
         </div>
+        {content.careerTimeline ? (
+          <GuideCareerTimeline content={content.careerTimeline} />
+        ) : null}
       </div>
 
       <section className="grid gap-4" data-testid="guide-films-pending">

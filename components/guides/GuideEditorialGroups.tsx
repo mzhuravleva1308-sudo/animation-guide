@@ -89,6 +89,27 @@ function sectionIdFromHeading(heading: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * Morning card width: md 1/3, lg 1/4 (`md:grid-cols-3 lg:grid-cols-4`).
+ * Five cards keep that size and wrap as left-aligned 3+2.
+ */
+function guideCardGridClass(count: number) {
+  const base =
+    "grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 lg:gap-x-5";
+  if (count >= 5) {
+    return `${base} md:grid-cols-6 lg:grid-cols-12`;
+  }
+  return `${base} md:grid-cols-3 lg:grid-cols-4`;
+}
+
+function guideCardCellClass(count: number, index: number) {
+  if (count < 5) return undefined;
+  // md span-2/6 = 1/3 (3 fill a row). lg span-3/12 = 1/4 morning size,
+  // but force a break after 3 so the top row stays 3 (not 4+1).
+  if (index === 3) return "md:col-span-2 lg:col-span-3 lg:col-start-1";
+  return "md:col-span-2 lg:col-span-3";
+}
+
 export default function GuideEditorialGroups({
   groups,
   profileId,
@@ -138,11 +159,27 @@ export default function GuideEditorialGroups({
             <div
               key={`guide-cards-${batch.map((card) => card.href).join("-")}`}
               data-testid="guide-guide-card-grid"
-              className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5"
+              className={guideCardGridClass(batch.length)}
             >
-              {batch.map((item) => (
-                <GuideGuideCard key={`guide-card-${item.href}`} item={item} />
-              ))}
+              {batch.map((item, index) => {
+                const cellClass = guideCardCellClass(batch.length, index);
+                if (!cellClass) {
+                  return (
+                    <GuideGuideCard
+                      key={`guide-card-${item.href}`}
+                      item={item}
+                    />
+                  );
+                }
+                return (
+                  <div
+                    key={`guide-card-${item.href}`}
+                    className={cellClass}
+                  >
+                    <GuideGuideCard item={item} />
+                  </div>
+                );
+              })}
             </div>
           );
         };
@@ -249,12 +286,19 @@ export default function GuideEditorialGroups({
                   {item.film.title}
                 </h3>
                 {item.note ? (
-                  <p
+                  <div
                     data-testid="guide-film-note"
-                    className={`whitespace-pre-line text-[16px] leading-[1.65] text-[#4a4b5c] ${GUIDE_PROSE_CLASS}`}
+                    className={`space-y-3 ${GUIDE_PROSE_CLASS}`}
                   >
-                    <GuideProseText text={item.note} />
-                  </p>
+                    {item.note.split(/\n\n+/).map((paragraph) => (
+                      <p
+                        key={paragraph.slice(0, 24)}
+                        className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
+                      >
+                        <GuideProseText text={paragraph} />
+                      </p>
+                    ))}
+                  </div>
                 ) : null}
                 {item.awards ? (
                   <p

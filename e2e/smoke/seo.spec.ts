@@ -97,6 +97,9 @@ test.describe("Public SEO basics", () => {
       "<loc>https://resonale.com/guides/clay-animation-movies</loc>"
     );
     expect(body).toContain(
+      "<loc>https://resonale.com/guides/sad-animated-movies</loc>"
+    );
+    expect(body).toContain(
       "<loc>https://resonale.com/guides/christmas-new-year-animated-films</loc>"
     );
     expect(body).toContain(
@@ -104,6 +107,9 @@ test.describe("Public SEO basics", () => {
     );
     expect(body).toContain(
       "<loc>https://resonale.com/guides/adam-elliot-movies</loc>"
+    );
+    expect(body).toContain(
+      "<loc>https://resonale.com/guides/sylvain-chomet-movies</loc>"
     );
     expect(body).toContain("<lastmod>");
     expect(body).not.toContain("https://resonale.com/privacy");

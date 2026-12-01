@@ -40,6 +40,32 @@ type GuideContent = {
   cta: { href: string; label: string };
   relatedGuides?: { href: string; label: string }[];
   anchorTitle?: string;
+  careerTimeline?: {
+    heading?: string;
+    imageSrc?: string;
+    imageAlt?: string;
+    masthead?: {
+      eyebrow: string;
+      titleLines: string[];
+      dek: string;
+    };
+    ticks?: number[];
+    features?: {
+      year: number;
+      title: string;
+      countries?: string;
+      duration?: string;
+      image: string;
+    }[];
+    other?: {
+      year: number;
+      end?: number;
+      title: string;
+      subtitle?: string;
+      dates?: string;
+      icon: string;
+    }[];
+  };
   discoveryHero?: {
     deck: string | string[];
     prompt?: string;
