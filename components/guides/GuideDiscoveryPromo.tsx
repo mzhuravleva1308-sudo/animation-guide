@@ -22,35 +22,26 @@ export default function GuideDiscoveryPromo({ content }: GuideDiscoveryPromoProp
       data-testid="guide-discovery-promo"
       className={`${guideDiscoveryDisplayFont.variable} relative mt-16 overflow-hidden rounded-[1.75rem] bg-[#f1e8dc] shadow-[0_12px_36px_-18px_rgba(48,36,24,0.28)]`}
     >
-      {/* One cream field: art lives in the same plane and bleeds toward the copy. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] select-none opacity-[0.86] md:block lg:w-[58%]"
-      >
-        <img
-          src={content.imageSrc}
-          alt=""
-          width={1024}
-          height={512}
-          decoding="async"
-          loading="lazy"
-          className="h-full w-full scale-[1.08] object-contain object-[72%_center] brightness-[1] contrast-[0.96] saturate-[0.88] lg:scale-[1.12] lg:object-[78%_center]"
-        />
-      </div>
-
-      <div className="relative z-10 grid items-center md:min-h-[22rem] lg:min-h-[24rem]">
-        <div className="max-w-[34rem] px-6 py-8 sm:px-8 sm:py-9 md:max-w-[min(100%,28.5rem)] md:px-9 md:py-10 lg:max-w-[30rem] lg:px-11 lg:py-11">
+      <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-0 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)]">
+        <div className="min-w-0 px-6 pb-2 pt-9 sm:px-8 sm:pt-10 md:pr-2 md:pl-9 md:py-10 lg:pr-1 lg:pl-11 lg:py-11">
           <p className="font-sans text-[11px] font-semibold tracking-[0.18em] text-[#8a6b52] uppercase">
             {content.eyebrow}
           </p>
           <h2
-            className={`${guideDiscoveryDisplayFont.className} mt-3 max-w-[15ch] text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[#1c1916] sm:text-[2.15rem]`}
+            className={`${guideDiscoveryDisplayFont.className} mt-3 text-[clamp(1.45rem,5.6vw,1.95rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#1c1916] md:max-w-[15ch] md:text-[2.05rem] lg:text-[2.15rem]`}
           >
             {content.heading}
           </h2>
-          <p className="mt-4 font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]">
-            {content.body}
-          </p>
+          <div className="mt-4 max-w-[34rem] space-y-3">
+            {content.body.split(/\n\n+/).map((paragraph) => (
+              <p
+                key={paragraph.slice(0, 24)}
+                className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
           <Link
             href={content.ctaHref}
             data-testid="guide-cta"
@@ -66,7 +57,7 @@ export default function GuideDiscoveryPromo({ content }: GuideDiscoveryPromoProp
           </Link>
         </div>
 
-        <div className="px-4 pb-7 opacity-[0.86] md:hidden">
+        <div className="min-w-0 overflow-visible px-0 pb-7 pt-5 opacity-[0.9] sm:pb-8 md:flex md:items-center md:py-6 md:opacity-[0.86] lg:py-7">
           <img
             src={content.imageSrc}
             alt={content.imageAlt}
@@ -74,13 +65,10 @@ export default function GuideDiscoveryPromo({ content }: GuideDiscoveryPromoProp
             height={512}
             decoding="async"
             loading="lazy"
-            className="h-auto w-full object-contain brightness-[1] contrast-[0.96] saturate-[0.88]"
+            className="mx-auto h-auto w-[108%] max-w-none -translate-x-[1%] object-contain brightness-[1] contrast-[0.96] saturate-[0.9] sm:w-[106%] md:mx-0 md:w-[106%] md:translate-x-[1.5%] md:saturate-[0.88] lg:w-[108%] lg:translate-x-[2%]"
           />
         </div>
       </div>
-
-      {/* Desktop-accessible alt for the decorative absolute image */}
-      <span className="sr-only">{content.imageAlt}</span>
     </section>
   );
 }

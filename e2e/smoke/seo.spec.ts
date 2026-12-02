@@ -67,6 +67,9 @@ test.describe("Public SEO basics", () => {
     expect(body).toContain("https://resonale.com/");
     expect(body).toContain("<loc>https://resonale.com/guides</loc>");
     expect(body).toContain(
+      "<loc>https://resonale.com/guides/how-to-find-animation-youll-love</loc>"
+    );
+    expect(body).toContain(
       "<loc>https://resonale.com/guides/films-like-flow</loc>"
     );
     expect(body).toContain(

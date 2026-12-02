@@ -43,7 +43,7 @@ export default function GuideDiscoveryHero({
 
       <div className="mt-4">
         <h1
-          className={`${guideDiscoveryDisplayFont.className} text-[1.85rem] font-semibold leading-[1.1] tracking-[-0.02em] text-[#1c1916] sm:text-[2.15rem] md:whitespace-nowrap lg:text-[2.45rem]`}
+          className={`${guideDiscoveryDisplayFont.className} text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[#1c1916] sm:text-[2.1rem] lg:text-[2.3rem]`}
         >
           {content.h1}
         </h1>

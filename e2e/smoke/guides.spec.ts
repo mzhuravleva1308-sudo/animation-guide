@@ -811,6 +811,12 @@ test.describe("Guides index", () => {
     ).toBeVisible();
     await expect(page.getByTestId("nav-animation")).toBeVisible();
     await expect(page.getByTestId("auth-status")).toBeVisible();
+    await expect(
+      page.getByTestId("guides-index-how-to-find-animation-youll-love")
+    ).toHaveAttribute("href", "/guides/how-to-find-animation-youll-love");
+    await expect(
+      page.getByTestId("guides-index-cover-how-to-find-animation-youll-love")
+    ).toBeVisible();
     await expect(page.getByTestId("guides-index-films-like-flow")).toHaveAttribute(
       "href",
       "/guides/films-like-flow"
