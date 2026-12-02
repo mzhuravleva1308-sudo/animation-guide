@@ -53,7 +53,20 @@ export default function GuideDiscoveryPromo({ content }: GuideDiscoveryPromoProp
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#2a2622] px-5 py-2.5 font-sans text-[14px] font-medium text-[#f7f2ea] transition hover:bg-[#1c1916]"
           >
             <span>{content.ctaLabel}</span>
-            <span aria-hidden="true">↗</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="h-3.5 w-3.5 shrink-0"
+            >
+              <path
+                d="M4.5 11.5 11.5 4.5M6.5 4.5h5v5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </Link>
         </div>
 
