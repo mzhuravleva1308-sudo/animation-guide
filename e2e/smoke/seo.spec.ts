@@ -114,6 +114,9 @@ test.describe("Public SEO basics", () => {
     expect(body).toContain(
       "<loc>https://resonale.com/guides/sylvain-chomet-movies</loc>"
     );
+    expect(body).toContain(
+      "<loc>https://resonale.com/guides/funny-animated-movies</loc>"
+    );
     expect(body).toContain("<lastmod>");
     expect(body).not.toContain("https://resonale.com/privacy");
     expect(body).not.toContain("https://resonale.com/contact");
