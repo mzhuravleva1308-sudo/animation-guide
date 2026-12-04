@@ -104,7 +104,7 @@ export default async function PrivacyPage() {
         </ul>
         <p className={bodyClassName}>
           You can browse the public catalog without an account. We do not use
-          advertising cookies.
+          advertising cookies for ads or retargeting.
         </p>
 
         <h2 className={sectionTitleClassName}>How we use it</h2>
@@ -143,6 +143,14 @@ export default async function PrivacyPage() {
             cookie. We do not use PostHog session replay.
           </li>
           <li>
+            <strong className="font-medium text-[#2f3040]">
+              Google Tag Manager
+            </strong>{" "}
+            — loads measurement tags we configure (for example Google Analytics)
+            so we can understand traffic and improve Resonale. Google may set
+            cookies or similar identifiers depending on those tags.
+          </li>
+          <li>
             <strong className="font-medium text-[#2f3040]">OpenAI</strong> — if
             you generate a taste profile, we send your display name and rated
             film details (titles, ratings, and catalog metadata) to produce that
@@ -164,8 +172,9 @@ export default async function PrivacyPage() {
           after a magic-link sign-in. Local storage may hold a pending save or
           rating until you finish signing in, and whether you dismissed rating
           hints. These are needed for the site to work. Product analytics via
-          PostHog runs in cookieless mode and does not set analytics cookies, so
-          there is no advertising or analytics cookie banner.
+          PostHog runs in cookieless mode and does not set analytics cookies.
+          Measurement tags loaded through Google Tag Manager may set their own
+          cookies or identifiers; we do not use them for advertising.
         </p>
 
         <h2 className={sectionTitleClassName}>How long we keep it</h2>
