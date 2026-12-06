@@ -21,6 +21,7 @@ import type { FilmRatingDetail } from "@/lib/rating-detail";
 import type { RatingOnboardingHint } from "@/lib/rating-onboarding";
 import { FestivalBadgeList } from "@/components/FestivalBadge";
 import FilmWatchAvailability from "@/components/FilmWatchAvailability";
+import TrackedExternalLink from "@/components/TrackedExternalLink";
 import CopyableFilmTitle from "@/components/CopyableFilmTitle";
 import {
   getCatalogGuideLink,
@@ -134,12 +135,18 @@ export default function FilmCard(props: FilmCardProps) {
 
   const trailerLink = (variant: "overlay" | "inline") =>
     film.trailer_url ? (
-      <a
+      <TrackedExternalLink
         href={film.trailer_url}
         target="_blank"
         rel="noreferrer"
         data-testid="film-trailer-link"
         data-guide-click="trailer"
+        eventName="trailer_link_clicked"
+        eventProperties={{
+          film_id: film.id,
+          film_title: film.title,
+          provider: "film_card_trailer",
+        }}
         className={
           variant === "overlay"
             ? "pointer-events-auto inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1.5 text-sm font-medium leading-none text-black shadow-sm backdrop-blur transition hover:bg-white"
@@ -154,7 +161,7 @@ export default function FilmCard(props: FilmCardProps) {
           <path d="M8 5v14l11-7z" />
         </svg>
         <span>Trailer</span>
-      </a>
+      </TrackedExternalLink>
     ) : null;
 
   return (

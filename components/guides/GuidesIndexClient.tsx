@@ -9,6 +9,7 @@ import {
 import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import { GUIDES_INDEX_PATH } from "@/lib/guides/public-guide-links.mjs";
 import { useCatalogFilmInteraction } from "@/lib/use-catalog-film-interaction";
 import type { AuthUserSummary } from "@/lib/auth/session";
@@ -92,6 +93,14 @@ export default function GuidesIndexClient({
                 href={guide.href}
                 data-testid={`guides-index-${guide.slug}`}
                 aria-labelledby={headingId}
+                onClick={() =>
+                  captureGuideClick({
+                    guidePath: GUIDES_INDEX_PATH,
+                    target: "guides_index_card",
+                    href: guide.href,
+                    label: guide.title,
+                  })
+                }
                 className="group flex items-start gap-4 sm:gap-6"
               >
                 <div

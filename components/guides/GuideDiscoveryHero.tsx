@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { guideDisplayFont as guideDiscoveryDisplayFont } from "@/components/guides/guide-display-font";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 
 export { guideDiscoveryDisplayFont };
 
@@ -22,11 +25,13 @@ export type GuideDiscoveryHeroContent = {
 type GuideDiscoveryHeroProps = {
   content: GuideDiscoveryHeroContent;
   sectionLink: { href: string; label: string };
+  guidePath?: string;
 };
 
 export default function GuideDiscoveryHero({
   content,
   sectionLink,
+  guidePath = "",
 }: GuideDiscoveryHeroProps) {
   return (
     <div
@@ -36,6 +41,15 @@ export default function GuideDiscoveryHero({
       <Link
         href={sectionLink.href}
         data-testid="guide-section-link"
+        onClick={() => {
+          if (!guidePath) return;
+          captureGuideClick({
+            guidePath,
+            target: "section_link",
+            href: sectionLink.href,
+            label: sectionLink.label,
+          });
+        }}
         className="font-sans text-[13px] tracking-wide text-[#8a857c] transition hover:text-[#2f2c28]"
       >
         {sectionLink.label}
@@ -87,6 +101,15 @@ export default function GuideDiscoveryHero({
             key={door.href + door.label}
             href={door.href}
             data-testid="guide-discovery-door"
+            onClick={() => {
+              if (!guidePath) return;
+              captureGuideClick({
+                guidePath,
+                target: "discovery_door",
+                href: door.href,
+                label: door.label,
+              });
+            }}
             className="group flex min-w-0 flex-col items-center text-center"
           >
             <span className="block w-full max-w-[6.75rem] overflow-hidden rounded-t-full rounded-b-[0.95rem] bg-[#ebe6dd] shadow-[0_10px_22px_-18px_rgba(40,32,24,0.5)] transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_28px_-16px_rgba(40,32,24,0.55)] sm:max-w-[7.5rem]">

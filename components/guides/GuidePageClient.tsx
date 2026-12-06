@@ -28,6 +28,7 @@ import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
 import GuideWatchFeedback from "@/components/guides/GuideWatchFeedback";
 import SiteFooter from "@/components/SiteFooter";
 import { getFilmPosterUrl } from "@/lib/film-poster";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import { GUIDES_INDEX_PATH } from "@/lib/guides/public-guide-links.mjs";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
 import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
@@ -202,6 +203,7 @@ export default function GuidePageClient({
           <GuideDiscoveryHero
             content={discoveryHero}
             sectionLink={sectionLink}
+            guidePath={postAuthPath}
           />
         ) : showCollage ? (
           <div className="relative flex flex-col items-start gap-4 overflow-visible lg:flex-row lg:gap-5 xl:gap-6">
@@ -212,6 +214,14 @@ export default function GuidePageClient({
               <Link
                 href={sectionLink.href}
                 data-testid="guide-section-link"
+                onClick={() =>
+                  captureGuideClick({
+                    guidePath: postAuthPath,
+                    target: "section_link",
+                    href: sectionLink.href,
+                    label: sectionLink.label,
+                  })
+                }
                 className="text-sm text-[#7a7b90] transition hover:text-[#2f3040]"
               >
                 {sectionLink.label}
@@ -221,6 +231,7 @@ export default function GuidePageClient({
                 <FestivalYearSwitcher
                   years={yearSwitcher.years}
                   activeYear={yearSwitcher.activeYear}
+                  guidePath={postAuthPath}
                 />
               ) : null}
               <div className="mt-4 space-y-3">
@@ -235,6 +246,7 @@ export default function GuidePageClient({
               films={collageFilms}
               underlay={collageUnderlay}
               size={content.collageSize ?? "default"}
+              guidePath={postAuthPath}
             />
           </div>
         ) : (
@@ -242,6 +254,14 @@ export default function GuidePageClient({
             <Link
               href={sectionLink.href}
               data-testid="guide-section-link"
+              onClick={() =>
+                captureGuideClick({
+                  guidePath: postAuthPath,
+                  target: "section_link",
+                  href: sectionLink.href,
+                  label: sectionLink.label,
+                })
+              }
               className="text-sm text-[#7a7b90] transition hover:text-[#2f3040]"
             >
               {sectionLink.label}
@@ -251,6 +271,7 @@ export default function GuidePageClient({
               <FestivalYearSwitcher
                 years={yearSwitcher.years}
                 activeYear={yearSwitcher.activeYear}
+                guidePath={postAuthPath}
               />
             ) : null}
             <div className={`mt-4 space-y-3 ${GUIDE_PROSE_CLASS}`}>
@@ -286,6 +307,7 @@ export default function GuidePageClient({
               groups,
               content.careerTimeline,
             )}
+            guidePath={postAuthPath}
           />
         ) : null}
       </div>
@@ -320,7 +342,10 @@ export default function GuidePageClient({
       ) : null}
 
       {content.discoveryPromo ? (
-        <GuideDiscoveryPromo content={content.discoveryPromo} />
+        <GuideDiscoveryPromo
+          content={content.discoveryPromo}
+          guidePath={postAuthPath}
+        />
       ) : null}
 
       <div
@@ -339,6 +364,12 @@ export default function GuidePageClient({
               data-testid="guide-cta"
               scroll
               onClick={() => {
+                captureGuideClick({
+                  guidePath: postAuthPath,
+                  target: "cta",
+                  href: content.cta.href,
+                  label: content.cta.label,
+                });
                 // Soft-nav into the Suspense catalog can keep the guide's scrollY
                 // (or a prior / position) through the short pending shell — land at top.
                 markScrollHomeToTop();
@@ -359,6 +390,14 @@ export default function GuidePageClient({
             <Link
               href={GUIDES_INDEX_PATH}
               data-testid="guide-related-index"
+              onClick={() =>
+                captureGuideClick({
+                  guidePath: postAuthPath,
+                  target: "related_index",
+                  href: GUIDES_INDEX_PATH,
+                  label: "Guides to Animated Films",
+                })
+              }
               className={relatedLinkClassName}
             >
               Guides to Animated Films
@@ -368,6 +407,14 @@ export default function GuidePageClient({
                 key={guide.href}
                 href={guide.href}
                 data-testid="guide-related-link"
+                onClick={() =>
+                  captureGuideClick({
+                    guidePath: postAuthPath,
+                    target: "related_guide",
+                    href: guide.href,
+                    label: guide.label,
+                  })
+                }
                 className={relatedLinkClassName}
               >
                 {guide.label}

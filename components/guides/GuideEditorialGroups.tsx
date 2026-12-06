@@ -168,6 +168,7 @@ export default function GuideEditorialGroups({
                     <GuideGuideCard
                       key={`guide-card-${item.href}`}
                       item={item}
+                      guidePath={currentGuidePath}
                     />
                   );
                 }
@@ -176,7 +177,10 @@ export default function GuideEditorialGroups({
                     key={`guide-card-${item.href}`}
                     className={cellClass}
                   >
-                    <GuideGuideCard item={item} />
+                    <GuideGuideCard
+                      item={item}
+                      guidePath={currentGuidePath}
+                    />
                   </div>
                 );
               })}
@@ -204,7 +208,10 @@ export default function GuideEditorialGroups({
                     key={paragraph.slice(0, 24)}
                     className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
                   >
-                    <GuideProseText text={paragraph} />
+                    <GuideProseText
+                      text={paragraph}
+                      guidePath={currentGuidePath}
+                    />
                   </p>
                 ))}
               </div>
@@ -227,6 +234,7 @@ export default function GuideEditorialGroups({
               <GuideGuidePreview
                 key={`guide-preview-${item.href}`}
                 item={item}
+                guidePath={currentGuidePath}
               />
             );
             return;
@@ -296,7 +304,10 @@ export default function GuideEditorialGroups({
                         key={paragraph.slice(0, 24)}
                         className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
                       >
-                        <GuideProseText text={paragraph} />
+                        <GuideProseText
+                          text={paragraph}
+                          guidePath={currentGuidePath}
+                        />
                       </p>
                     ))}
                   </div>
@@ -359,7 +370,10 @@ export default function GuideEditorialGroups({
                         key={paragraph.slice(0, 24)}
                         className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
                       >
-                        <GuideProseText text={paragraph} />
+                        <GuideProseText
+                          text={paragraph}
+                          guidePath={currentGuidePath}
+                        />
                       </p>
                     ))}
                   </div>

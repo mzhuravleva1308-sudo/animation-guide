@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 
 export type GuideGuideCardItem = {
   kind: "guideCard";
@@ -12,13 +15,26 @@ export type GuideGuideCardItem = {
 
 type GuideGuideCardProps = {
   item: GuideGuideCardItem;
+  guidePath?: string;
 };
 
-export default function GuideGuideCard({ item }: GuideGuideCardProps) {
+export default function GuideGuideCard({
+  item,
+  guidePath = "",
+}: GuideGuideCardProps) {
   return (
     <Link
       href={item.href}
       data-testid="guide-guide-card"
+      onClick={() => {
+        if (!guidePath) return;
+        captureGuideClick({
+          guidePath,
+          target: "embedded_guide_card",
+          href: item.href,
+          label: item.label,
+        });
+      }}
       className="group flex min-w-0 flex-col"
     >
       <span className="block overflow-hidden rounded-[1rem] bg-[#ece7de] sm:rounded-[1.15rem]">

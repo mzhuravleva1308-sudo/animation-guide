@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { guideDiscoveryDisplayFont } from "@/components/guides/GuideDiscoveryHero";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
 
 export type GuideDiscoveryPromoContent = {
@@ -14,9 +17,13 @@ export type GuideDiscoveryPromoContent = {
 
 type GuideDiscoveryPromoProps = {
   content: GuideDiscoveryPromoContent;
+  guidePath: string;
 };
 
-export default function GuideDiscoveryPromo({ content }: GuideDiscoveryPromoProps) {
+export default function GuideDiscoveryPromo({
+  content,
+  guidePath,
+}: GuideDiscoveryPromoProps) {
   return (
     <section
       data-testid="guide-discovery-promo"
@@ -47,6 +54,12 @@ export default function GuideDiscoveryPromo({ content }: GuideDiscoveryPromoProp
             data-testid="guide-cta"
             scroll
             onClick={() => {
+              captureGuideClick({
+                guidePath,
+                target: "cta",
+                href: content.ctaHref,
+                label: content.ctaLabel,
+              });
               markScrollHomeToTop();
               window.scrollTo(0, 0);
             }}

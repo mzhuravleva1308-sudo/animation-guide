@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 
 export type GuideIntroPosterFilm = {
   id: string;
@@ -68,6 +69,7 @@ type GuideIntroPosterCollageProps = {
   underlay?: GuideIntroUnderlay | null;
   /** Compact for shorter intros (Coraline / Flow). */
   size?: "default" | "compact";
+  guidePath?: string;
 };
 
 const DESKTOP_FRAME = {
@@ -145,11 +147,24 @@ export default function GuideIntroPosterCollage({
   films,
   underlay = null,
   size = "default",
+  guidePath = "",
 }: GuideIntroPosterCollageProps) {
   if (films.length === 0) return null;
 
   const desktop = DESKTOP_FRAME[size] ?? DESKTOP_FRAME.default;
   const mobile = MOBILE_FRAME[size] ?? MOBILE_FRAME.default;
+
+  function handlePosterJump(film: GuideIntroPosterFilm) {
+    if (guidePath) {
+      captureGuideClick({
+        guidePath,
+        target: "collage_poster",
+        filmId: film.id,
+        filmTitle: film.title,
+      });
+    }
+    scrollToGuideFilm(film.id);
+  }
 
   return (
     <>
@@ -197,7 +212,7 @@ export default function GuideIntroPosterCollage({
                     title={film.title}
                     aria-label={`Jump to ${film.title}`}
                     data-testid="guide-intro-poster"
-                    onClick={() => scrollToGuideFilm(film.id)}
+                    onClick={() => handlePosterJump(film)}
                     className={`${posterButtonClassName} w-full ${
                       tall ? "aspect-[2/3.35]" : "aspect-[2/3]"
                     }`}
@@ -259,7 +274,7 @@ export default function GuideIntroPosterCollage({
                 title={film.title}
                 aria-label={`Jump to ${film.title}`}
                 data-testid="guide-intro-poster"
-                onClick={() => scrollToGuideFilm(film.id)}
+                onClick={() => handlePosterJump(film)}
                 style={style}
                 className={`absolute ${posterButtonClassName}`}
               >

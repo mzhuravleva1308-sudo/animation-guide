@@ -18,6 +18,7 @@ import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
 import GuideDiscoveryPromo, {
   type GuideDiscoveryPromoContent,
 } from "@/components/guides/GuideDiscoveryPromo";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
 import type { AuthUserSummary } from "@/lib/auth/session";
 
@@ -114,6 +115,14 @@ export default function GuidePagePendingShell({
         <Link
           href={sectionLink.href}
           data-testid="guide-section-link"
+          onClick={() =>
+            captureGuideClick({
+              guidePath: postAuthPath,
+              target: "section_link",
+              href: sectionLink.href,
+              label: sectionLink.label,
+            })
+          }
           className="text-sm text-[#7a7b90] transition hover:text-[#2f3040]"
         >
           {sectionLink.label}
@@ -123,6 +132,7 @@ export default function GuidePagePendingShell({
           <FestivalYearSwitcher
             years={yearSwitcher.years}
             activeYear={yearSwitcher.activeYear}
+            guidePath={postAuthPath}
           />
         ) : null}
         <div className={`mt-4 space-y-3 ${GUIDE_PROSE_CLASS}`}>
@@ -139,7 +149,10 @@ export default function GuidePagePendingShell({
           ) : null}
         </div>
         {content.careerTimeline ? (
-          <GuideCareerTimeline content={content.careerTimeline} />
+          <GuideCareerTimeline
+            content={content.careerTimeline}
+            guidePath={postAuthPath}
+          />
         ) : null}
       </div>
 
@@ -152,7 +165,10 @@ export default function GuidePagePendingShell({
       </section>
 
       {content.discoveryPromo ? (
-        <GuideDiscoveryPromo content={content.discoveryPromo} />
+        <GuideDiscoveryPromo
+          content={content.discoveryPromo}
+          guidePath={postAuthPath}
+        />
       ) : null}
 
       <div
@@ -171,6 +187,12 @@ export default function GuidePagePendingShell({
               data-testid="guide-cta"
               scroll
               onClick={() => {
+                captureGuideClick({
+                  guidePath: postAuthPath,
+                  target: "cta",
+                  href: content.cta.href,
+                  label: content.cta.label,
+                });
                 markScrollHomeToTop();
                 window.scrollTo(0, 0);
               }}
@@ -191,6 +213,14 @@ export default function GuidePagePendingShell({
             <Link
               href={GUIDES_INDEX_PATH}
               data-testid="guide-related-index"
+              onClick={() =>
+                captureGuideClick({
+                  guidePath: postAuthPath,
+                  target: "related_index",
+                  href: GUIDES_INDEX_PATH,
+                  label: "Guides to Animated Films",
+                })
+              }
               className={relatedLinkClassName}
             >
               Guides to Animated Films
@@ -200,6 +230,14 @@ export default function GuidePagePendingShell({
                 key={guide.href}
                 href={guide.href}
                 data-testid="guide-related-link"
+                onClick={() =>
+                  captureGuideClick({
+                    guidePath: postAuthPath,
+                    target: "related_guide",
+                    href: guide.href,
+                    label: guide.label,
+                  })
+                }
                 className={relatedLinkClassName}
               >
                 {guide.label}

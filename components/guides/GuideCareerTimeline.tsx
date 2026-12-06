@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "@/components/guides/GuideCareerTimeline.module.css";
 import { guideShortFilmAnchorId } from "@/components/guides/GuideShortFilmRow";
 import type { GuideEditorialGroup } from "@/components/guides/GuideEditorialGroups";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 
 const PURPLE = "#780ab5";
 const GREEN = "#118718";
@@ -329,9 +330,13 @@ function scrollToHash(hash: string) {
 
 function PlaqueLink({
   href,
+  filmTitle,
+  guidePath,
   children,
 }: {
   href?: string;
+  filmTitle?: string;
+  guidePath?: string;
   children: ReactNode;
 }) {
   if (!href) return <>{children}</>;
@@ -340,7 +345,18 @@ function PlaqueLink({
     <button
       type="button"
       className={styles.plaqueLink}
-      onClick={() => scrollToHash(href)}
+      onClick={() => {
+        if (guidePath) {
+          captureGuideClick({
+            guidePath,
+            target: "career_timeline",
+            href,
+            label: filmTitle,
+            filmTitle,
+          });
+        }
+        scrollToHash(href);
+      }}
     >
       {children}
     </button>
@@ -354,9 +370,11 @@ function PlaqueLink({
 export default function GuideCareerTimeline({
   content,
   hrefByTitle = {},
+  guidePath = "",
 }: {
   content: GuideCareerTimelineContent;
   hrefByTitle?: Record<string, string>;
+  guidePath?: string;
   posterByTitle?: Record<string, string | null | undefined>;
 }) {
   const features = content.features ?? [];
@@ -632,7 +650,11 @@ export default function GuideCareerTimeline({
                   width={layout.width}
                   height={layout.base - 45}
                 >
-                  <PlaqueLink href={hrefByTitle[item.title]}>
+                  <PlaqueLink
+                    href={hrefByTitle[item.title]}
+                    filmTitle={item.title}
+                    guidePath={guidePath}
+                  >
                     <article className={styles.feature}>
                       <img
                         className={styles.featureImg}
@@ -802,7 +824,11 @@ export default function GuideCareerTimeline({
                 width={layout.width}
                 height={layout.height}
               >
-                <PlaqueLink href={hrefByTitle[item.title]}>
+                <PlaqueLink
+                  href={hrefByTitle[item.title]}
+                  filmTitle={item.title}
+                  guidePath={guidePath}
+                >
                   <article
                     className={`${styles.work}${isOld ? ` ${styles.workOld}` : ""}`}
                   >

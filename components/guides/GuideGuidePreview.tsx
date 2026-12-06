@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
 
 export type GuideGuidePreviewItem = {
@@ -13,13 +14,26 @@ export type GuideGuidePreviewItem = {
 
 type GuideGuidePreviewProps = {
   item: GuideGuidePreviewItem;
+  guidePath?: string;
 };
 
-export default function GuideGuidePreview({ item }: GuideGuidePreviewProps) {
+export default function GuideGuidePreview({
+  item,
+  guidePath = "",
+}: GuideGuidePreviewProps) {
   return (
     <Link
       href={item.href}
       data-testid="guide-guide-preview"
+      onClick={() => {
+        if (!guidePath) return;
+        captureGuideClick({
+          guidePath,
+          target: "embedded_guide_preview",
+          href: item.href,
+          label: item.label,
+        });
+      }}
       className="group block rounded-2xl border border-[#e6e5ef] bg-[#fafafc] p-4 transition-colors hover:border-[#c5c2d6] hover:bg-white sm:p-5"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
