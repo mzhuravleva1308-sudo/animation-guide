@@ -6,7 +6,7 @@ import { absolutizeJsonLdUrl } from "@/lib/guides/build-guide-json-ld.mjs";
 import { serializeJsonLd } from "@/lib/guides/guide-document-seo";
 import {
   GUIDES_INDEX_PATH,
-  PUBLIC_GUIDE_LINKS,
+  getGuidesIndexLinks,
 } from "@/lib/guides/public-guide-links.mjs";
 import { findGuideFilmByTitle } from "@/lib/guides/resolve-guide-films.mjs";
 import { loadCatalogUpdatedLabel } from "@/lib/load-catalog-last-updated";
@@ -47,21 +47,32 @@ function buildGuidesIndexJsonLd(
     coverPosterUrl: string | null;
   }[]
 ) {
+  const primaryImage = absolutizeJsonLdUrl(
+    PUBLIC_SITE_ORIGIN,
+    guides.find((guide) => guide.coverPosterUrl)?.coverPosterUrl ?? null
+  );
+  /** @type {Record<string, unknown>} */
+  const webpage: Record<string, unknown> = {
+    "@type": "CollectionPage",
+    "@id": `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}#webpage`,
+    url: `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}`,
+    name: "Guides to Animated Films",
+    description: DESCRIPTION,
+    inLanguage: "en",
+    isPartOf: { "@id": `${PUBLIC_SITE_ORIGIN}/#website` },
+    mainEntity: {
+      "@id": `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}#itemlist`,
+    },
+  };
+  if (primaryImage) {
+    webpage.primaryImageOfPage = primaryImage;
+    webpage.image = primaryImage;
+  }
+
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}#webpage`,
-        url: `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}`,
-        name: "Guides to Animated Films",
-        description: DESCRIPTION,
-        inLanguage: "en",
-        isPartOf: { "@id": `${PUBLIC_SITE_ORIGIN}/#website` },
-        mainEntity: {
-          "@id": `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}#itemlist`,
-        },
-      },
+      webpage,
       {
         "@type": "ItemList",
         "@id": `${PUBLIC_SITE_ORIGIN}${GUIDES_INDEX_PATH}#itemlist`,
@@ -83,6 +94,7 @@ function buildGuidesIndexJsonLd(
             description: guide.description,
           };
           if (image) {
+            item.primaryImageOfPage = image;
             item.image = image;
           }
           return {
@@ -117,13 +129,14 @@ function buildGuidesIndexJsonLd(
 }
 
 export default async function GuidesIndexPage() {
+  const indexLinks = getGuidesIndexLinks();
   const [auth, covers, catalogUpdatedLabel] = await Promise.all([
     getAuthUserSummary(),
-    loadGuideCoverFilms(PUBLIC_GUIDE_LINKS.map((guide) => guide.coverTitle)),
+    loadGuideCoverFilms(indexLinks.map((guide) => guide.coverTitle)),
     loadCatalogUpdatedLabel(),
   ]);
 
-  const guides = PUBLIC_GUIDE_LINKS.map((guide) => {
+  const guides = indexLinks.map((guide) => {
     const staticCover =
       typeof guide.coverPosterPath === "string" && guide.coverPosterPath.trim()
         ? guide.coverPosterPath.trim()
@@ -137,6 +150,7 @@ export default async function GuidesIndexPage() {
       description: guide.description,
       coverPosterUrl: staticCover ?? (film ? getFilmPosterUrl(film) : null),
       pinned: Boolean(guide.pinned),
+      wip: Boolean(guide.wip),
     };
   });
 

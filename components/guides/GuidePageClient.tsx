@@ -25,6 +25,7 @@ import GuideCareerTimeline, {
 } from "@/components/guides/GuideCareerTimeline";
 import GuideIntroPosterCollage from "@/components/guides/GuideIntroPosterCollage";
 import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
+import GuideWatchFeedback from "@/components/guides/GuideWatchFeedback";
 import SiteFooter from "@/components/SiteFooter";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { GUIDES_INDEX_PATH } from "@/lib/guides/public-guide-links.mjs";
@@ -349,10 +350,8 @@ export default function GuidePageClient({
             </Link>
           </>
         ) : null}
-        <div
-          className={content.discoveryPromo ? undefined : "mt-8"}
-          data-testid="guide-related"
-        >
+        <GuideWatchFeedback guidePath={postAuthPath} />
+        <div className="mt-8" data-testid="guide-related">
           <p className="font-sans text-[15px] font-medium leading-[1.65] text-[#1A1B2E] antialiased [font-synthesis:none]">
             More guides
           </p>

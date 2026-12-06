@@ -23,6 +23,7 @@ export type GuidesIndexItem = {
   description: string;
   coverPosterUrl: string | null;
   pinned?: boolean;
+  wip?: boolean;
 };
 
 type GuidesIndexClientProps = {
@@ -76,6 +77,7 @@ export default function GuidesIndexClient({
         {guides.map((guide, index) => {
           const headingId = `guides-index-heading-${guide.slug}`;
           const pinned = Boolean(guide.pinned);
+          const wip = Boolean(guide.wip);
 
           return (
             <li
@@ -116,6 +118,10 @@ export default function GuidesIndexClient({
                   {pinned ? (
                     <p className="mb-1.5 text-[11px] font-semibold tracking-[0.18em] text-[#8a857c] uppercase">
                       Start here
+                    </p>
+                  ) : wip ? (
+                    <p className="mb-1.5 text-[11px] font-semibold tracking-[0.18em] text-[#9a6b3a] uppercase">
+                      Draft
                     </p>
                   ) : null}
                   <h2

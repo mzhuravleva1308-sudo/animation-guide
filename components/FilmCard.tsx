@@ -138,7 +138,8 @@ export default function FilmCard(props: FilmCardProps) {
         href={film.trailer_url}
         target="_blank"
         rel="noreferrer"
-        data-testid={variant === "overlay" ? "film-trailer-link" : undefined}
+        data-testid="film-trailer-link"
+        data-guide-click="trailer"
         className={
           variant === "overlay"
             ? "pointer-events-auto inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1.5 text-sm font-medium leading-none text-black shadow-sm backdrop-blur transition hover:bg-white"
@@ -164,6 +165,7 @@ export default function FilmCard(props: FilmCardProps) {
     >
       <div
         data-testid="film-poster"
+        data-guide-click="poster"
         className="relative aspect-[2/3] w-full self-start overflow-hidden rounded-xl bg-gray-100 min-[900px]:row-span-2 min-[900px]:aspect-auto min-[900px]:h-full min-[900px]:min-h-full min-[900px]:self-stretch min-[900px]:rounded-none min-[900px]:overflow-visible"
       >
         {posterUrl ? (
@@ -235,6 +237,7 @@ export default function FilmCard(props: FilmCardProps) {
                                 <Link
                                   href={credit.href}
                                   data-testid="film-card-director-guide-link"
+                                  data-guide-click="director_guide"
                                   aria-label={credit.label}
                                   className="underline underline-offset-2 transition-colors hover:text-gray-700 focus-visible:text-gray-700"
                                 >
@@ -258,6 +261,7 @@ export default function FilmCard(props: FilmCardProps) {
                 <Link
                   href={catalogGuideLink.href}
                   data-testid="film-card-guide-link"
+                  data-guide-click="catalog_guide"
                   className="underline-offset-2 transition-colors hover:text-[#8a5b2d] hover:underline focus-visible:text-[#8a5b2d] focus-visible:underline"
                 >
                   {catalogGuideLink.label}

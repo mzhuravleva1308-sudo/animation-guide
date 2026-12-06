@@ -18,6 +18,8 @@ import AccountMenu from "@/components/AccountMenu";
 import EmailAuthModal from "@/components/EmailAuthModal";
 import FilmCard from "@/components/FilmCard";
 import FilmCatalog from "@/components/FilmCatalog";
+import FilmEngageTracker from "@/components/FilmEngageTracker";
+import { usePathname } from "next/navigation";
 import { canAccessVibeSearch } from "@/lib/vibe-search-access.mjs";
 import { canAccessRatingDetail } from "@/lib/rating-detail-access.mjs";
 import { loadFilmRatingDetails } from "@/lib/film-profile-mutations";
@@ -250,6 +252,8 @@ export default function FilmsPageClient({
   showLiveActionTab = false,
   catalogPending = false,
 }: FilmsPageClientProps) {
+  const pathname = usePathname() || "/";
+
   useLayoutEffect(() => {
     if (!showSubtitle) return;
     if (consumeScrollHomeToTop()) {
@@ -533,8 +537,9 @@ export default function FilmsPageClient({
   const handleRatingDetailChange = useCallback(
     (filmId: string, detail: FilmRatingDetail) => {
       setRatingDetails((current) => ({ ...current, [filmId]: detail }));
+      scheduleCatalogRefreshAfterRating();
     },
-    []
+    [scheduleCatalogRefreshAfterRating]
   );
 
   const handleRatingChangeAndRefresh = useCallback(
@@ -969,27 +974,34 @@ export default function FilmsPageClient({
               className={`grid gap-4${activeTab === "saved" ? " mt-4" : ""}`}
             >
               {listFilms.map((film, index) => (
-                <FilmCard
+                <FilmEngageTracker
                   key={film.id}
-                  mode="catalog"
-                  film={film}
-                  profileId={profileId}
-                  profileSlug={profileSlug}
-                  initialRating={
-                    typeof filmRatings[film.id] === "number"
-                      ? filmRatings[film.id]
-                      : null
-                  }
-                  savedFilmIds={savedFilmIds}
-                  onSavedChange={handleSavedChange}
-                  onRatingChange={handleRatingChangeAndRefresh}
-                  showRatingDetail={
-                    showRatingDetail && activeTab === "watched"
-                  }
-                  ratingDetail={ratingDetails[film.id] ?? null}
-                  onRatingDetailChange={handleRatingDetailChange}
-                  lazyLoadPoster={index >= 1}
-                />
+                  filmId={film.id}
+                  filmTitle={film.title}
+                  surface="catalog"
+                  sourcePath={pathname}
+                >
+                  <FilmCard
+                    mode="catalog"
+                    film={film}
+                    profileId={profileId}
+                    profileSlug={profileSlug}
+                    initialRating={
+                      typeof filmRatings[film.id] === "number"
+                        ? filmRatings[film.id]
+                        : null
+                    }
+                    savedFilmIds={savedFilmIds}
+                    onSavedChange={handleSavedChange}
+                    onRatingChange={handleRatingChangeAndRefresh}
+                    showRatingDetail={
+                      showRatingDetail && activeTab === "watched"
+                    }
+                    ratingDetail={ratingDetails[film.id] ?? null}
+                    onRatingDetailChange={handleRatingDetailChange}
+                    lazyLoadPoster={index >= 1}
+                  />
+                </FilmEngageTracker>
               ))}
             </section>
           ) : null}

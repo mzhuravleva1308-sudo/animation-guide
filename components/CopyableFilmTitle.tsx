@@ -28,6 +28,8 @@ export default function CopyableFilmTitle({
     <>
       <button
         type="button"
+        data-guide-click="title_copy"
+        data-testid="copyable-film-title"
         onClick={handleCopy}
         className="cursor-pointer text-left text-xl font-medium transition-opacity hover:opacity-60"
         title="Click to copy title"

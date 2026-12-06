@@ -13,6 +13,8 @@ import CatalogHeroBanner from "@/components/CatalogHeroBanner";
 import FilmSearch from "@/components/FilmSearch";
 import VibeSearch, { vibeSearchUiConstants } from "@/components/VibeSearch";
 import FilmCard from "@/components/FilmCard";
+import FilmEngageTracker from "@/components/FilmEngageTracker";
+import { usePathname } from "next/navigation";
 import { filmSearchConstants } from "@/lib/film-search.mjs";
 import QuickFilters, { QuickFilter } from "@/components/QuickFilters";
 import { getAwardFestivalFiltersForFilms } from "@/lib/award-festival-filters.mjs";
@@ -143,6 +145,7 @@ export default function FilmCatalog({
   hero = null,
   filmsPending = false,
 }: FilmCatalogProps) {
+  const pathname = usePathname() || "/";
   const [page, setPage] = useState(1);
   const [keepSearchUp, setKeepSearchUp] = useState(false);
   const [vibeSearchExpanded, setVibeSearchExpanded] = useState(false);
@@ -703,34 +706,41 @@ export default function FilmCatalog({
           />
           <div className="grid gap-4">
             {visibleFreshTastePicks.map((film, index) => (
-              <FilmCard
+              <FilmEngageTracker
                 key={film.id}
-                mode={interaction ? "catalog" : "public"}
-                film={film}
-                lazyLoadPoster={index >= 1}
-                profileId={interaction?.profileId}
-                profileSlug={interaction?.profileSlug}
-                initialRating={interaction?.filmRatings[film.id] ?? null}
-                savedFilmIds={interaction?.savedFilmIds ?? new Set()}
-                onSavedChange={
-                  interaction?.onSavedChange ??
-                  (() => {
-                    /* no-op */
-                  })
-                }
-                onRatingChange={
-                  interaction?.onRatingChange ??
-                  (() => {
-                    /* no-op */
-                  })
-                }
-                onAuthRequired={interaction?.onAuthRequired}
-                ratingOnboardingHint={getHintForIndex(index)}
-                onDismissRatingOnboarding={onDismissRatingOnboarding}
-                onVibeHide={
-                  vibeArchiveEnabled ? handleVibeHide : undefined
-                }
-              />
+                filmId={film.id}
+                filmTitle={film.title}
+                surface="catalog"
+                sourcePath={pathname}
+              >
+                <FilmCard
+                  mode={interaction ? "catalog" : "public"}
+                  film={film}
+                  lazyLoadPoster={index >= 1}
+                  profileId={interaction?.profileId}
+                  profileSlug={interaction?.profileSlug}
+                  initialRating={interaction?.filmRatings[film.id] ?? null}
+                  savedFilmIds={interaction?.savedFilmIds ?? new Set()}
+                  onSavedChange={
+                    interaction?.onSavedChange ??
+                    (() => {
+                      /* no-op */
+                    })
+                  }
+                  onRatingChange={
+                    interaction?.onRatingChange ??
+                    (() => {
+                      /* no-op */
+                    })
+                  }
+                  onAuthRequired={interaction?.onAuthRequired}
+                  ratingOnboardingHint={getHintForIndex(index)}
+                  onDismissRatingOnboarding={onDismissRatingOnboarding}
+                  onVibeHide={
+                    vibeArchiveEnabled ? handleVibeHide : undefined
+                  }
+                />
+              </FilmEngageTracker>
             ))}
           </div>
         </section>
@@ -787,34 +797,41 @@ export default function FilmCatalog({
               ? index + visibleFreshTastePicks.length
               : index;
             return (
-              <FilmCard
+              <FilmEngageTracker
                 key={film.id}
-                mode={interaction ? "catalog" : "public"}
-                film={film}
-                lazyLoadPoster={onboardingIndex >= 1}
-                profileId={interaction?.profileId}
-                profileSlug={interaction?.profileSlug}
-                initialRating={interaction?.filmRatings[film.id] ?? null}
-                savedFilmIds={interaction?.savedFilmIds ?? new Set()}
-                onSavedChange={
-                  interaction?.onSavedChange ??
-                  (() => {
-                    /* no-op */
-                  })
-                }
-                onRatingChange={
-                  interaction?.onRatingChange ??
-                  (() => {
-                    /* no-op */
-                  })
-                }
-                onAuthRequired={interaction?.onAuthRequired}
-                ratingOnboardingHint={getHintForIndex(onboardingIndex)}
-                onDismissRatingOnboarding={onDismissRatingOnboarding}
-                onVibeHide={
-                  vibeArchiveEnabled ? handleVibeHide : undefined
-                }
-              />
+                filmId={film.id}
+                filmTitle={film.title}
+                surface="catalog"
+                sourcePath={pathname}
+              >
+                <FilmCard
+                  mode={interaction ? "catalog" : "public"}
+                  film={film}
+                  lazyLoadPoster={onboardingIndex >= 1}
+                  profileId={interaction?.profileId}
+                  profileSlug={interaction?.profileSlug}
+                  initialRating={interaction?.filmRatings[film.id] ?? null}
+                  savedFilmIds={interaction?.savedFilmIds ?? new Set()}
+                  onSavedChange={
+                    interaction?.onSavedChange ??
+                    (() => {
+                      /* no-op */
+                    })
+                  }
+                  onRatingChange={
+                    interaction?.onRatingChange ??
+                    (() => {
+                      /* no-op */
+                    })
+                  }
+                  onAuthRequired={interaction?.onAuthRequired}
+                  ratingOnboardingHint={getHintForIndex(onboardingIndex)}
+                  onDismissRatingOnboarding={onDismissRatingOnboarding}
+                  onVibeHide={
+                    vibeArchiveEnabled ? handleVibeHide : undefined
+                  }
+                />
+              </FilmEngageTracker>
             );
           })}
         </div>

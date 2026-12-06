@@ -161,6 +161,8 @@ export default function WatchlistButton({
   return (
     <button
       type="button"
+      data-guide-click="watchlist"
+      data-testid="watchlist-button"
       onClick={toggleWatchlist}
       disabled={isDisabled}
       title={isInWatchlist ? "Remove from watchlist" : "Add to watchlist"}

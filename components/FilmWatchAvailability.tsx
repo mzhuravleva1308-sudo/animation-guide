@@ -24,6 +24,7 @@ export default function FilmWatchAvailability({ film }: { film: Film }) {
       target="_blank"
       rel="noreferrer"
       data-testid="film-watch-availability-button"
+      data-guide-click="watch"
       aria-label={`Where to watch ${film.title} on Google`}
       eventName="watch_link_clicked"
       eventProperties={{

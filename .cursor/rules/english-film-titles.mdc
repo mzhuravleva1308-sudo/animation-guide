@@ -1,0 +1,16 @@
+---
+description: Film title fields must use English release titles; keep originals separate
+alwaysApply: true
+---
+
+# English film titles
+
+For catalog `films` and discovery `film_discovery_candidates` (pending, approved, rejected, seeds, imports):
+
+1. **`title`** = English release / international English title only.
+   Prefer TMDB `en-US`, IMDb English, or a verified US/GB listing.
+2. **`original_title`** = original-language title. Always keep it when known.
+3. **Do not invent** translations. If English markets keep the original spelling (e.g. *La Chimera*, *Alcarràs*, *Le Havre*), that established form is the correct `title`.
+4. Never put a non-English primary name in `title` when a real English title exists (*Les Choristes* → *The Chorus*, original stays *Les Choristes*).
+
+Applies to discovery research/eligibility prompts, minimal seed JSON, `process-film-batch`, guide catalog titles, and admin edits.

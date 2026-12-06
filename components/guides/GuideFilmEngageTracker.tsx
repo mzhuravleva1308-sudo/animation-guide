@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { captureAnalyticsEvent } from "@/lib/analytics";
+import type { ReactNode } from "react";
+import FilmEngageTracker from "@/components/FilmEngageTracker";
 
 type GuideFilmEngageTrackerProps = {
   filmId: string;
@@ -11,7 +11,8 @@ type GuideFilmEngageTrackerProps = {
 };
 
 /**
- * Fires once per mount when the visitor first interacts with a guide film card.
+ * @deprecated Prefer FilmEngageTracker with surface="guide".
+ * Kept as a thin wrapper for existing guide call sites.
  */
 export default function GuideFilmEngageTracker({
   filmId,
@@ -19,23 +20,14 @@ export default function GuideFilmEngageTracker({
   guidePath,
   children,
 }: GuideFilmEngageTrackerProps) {
-  const capturedRef = useRef(false);
-
   return (
-    <div
-      onPointerDownCapture={() => {
-        if (capturedRef.current) {
-          return;
-        }
-        capturedRef.current = true;
-        captureAnalyticsEvent("guide_film_clicked", {
-          film_id: filmId,
-          film_title: filmTitle,
-          guide_path: guidePath,
-        });
-      }}
+    <FilmEngageTracker
+      filmId={filmId}
+      filmTitle={filmTitle}
+      surface="guide"
+      sourcePath={guidePath}
     >
       {children}
-    </div>
+    </FilmEngageTracker>
   );
 }

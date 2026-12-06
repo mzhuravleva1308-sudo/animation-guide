@@ -62,6 +62,7 @@ export function RatingOnboardingHintChip({
   return (
     <div
       data-testid="rating-onboarding-hint"
+      data-guide-click="rating_tip"
       data-hint-variant={hint}
       className={
         hint === "extended"
@@ -189,6 +190,7 @@ export default function RatingButtons({
 
   return (
     <div
+      data-guide-click="rating"
       className="relative z-10 min-w-0 flex-1"
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}

@@ -45,21 +45,33 @@ function buildFestivalsIndexJsonLd(
     coverPosterUrl: string | null;
   }[]
 ) {
+  const primaryImage = absolutizeJsonLdUrl(
+    PUBLIC_SITE_ORIGIN,
+    festivals.find((festival) => festival.coverPosterUrl)?.coverPosterUrl ??
+      null
+  );
+  /** @type {Record<string, unknown>} */
+  const webpage: Record<string, unknown> = {
+    "@type": "CollectionPage",
+    "@id": `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}#webpage`,
+    url: `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}`,
+    name: "Animation Festival Winners",
+    description: DESCRIPTION,
+    inLanguage: "en",
+    isPartOf: { "@id": `${PUBLIC_SITE_ORIGIN}/#website` },
+    mainEntity: {
+      "@id": `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}#itemlist`,
+    },
+  };
+  if (primaryImage) {
+    webpage.primaryImageOfPage = primaryImage;
+    webpage.image = primaryImage;
+  }
+
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}#webpage`,
-        url: `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}`,
-        name: "Animation Festival Winners",
-        description: DESCRIPTION,
-        inLanguage: "en",
-        isPartOf: { "@id": `${PUBLIC_SITE_ORIGIN}/#website` },
-        mainEntity: {
-          "@id": `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}#itemlist`,
-        },
-      },
+      webpage,
       {
         "@type": "ItemList",
         "@id": `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}#itemlist`,
@@ -81,6 +93,7 @@ function buildFestivalsIndexJsonLd(
             description: festival.description,
           };
           if (image) {
+            item.primaryImageOfPage = image;
             item.image = image;
           }
           return {

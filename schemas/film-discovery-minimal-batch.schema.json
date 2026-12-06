@@ -34,8 +34,12 @@
         "runtime_minutes"
       ],
       "properties": {
-        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "English release / international English title (never invent a translation)."
+        },
         "original_title": {
+          "description": "Original-language title; preserve when known.",
           "anyOf": [
             { "$ref": "#/$defs/nonEmptyString" },
             { "type": "null" }

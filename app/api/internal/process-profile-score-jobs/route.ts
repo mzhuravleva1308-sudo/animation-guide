@@ -9,7 +9,37 @@ import {
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+/** Full rebuild (cores + ~1k score rows) often exceeds 60s on hosted. */
+export const maxDuration = 300;
+
+function formatWorkerError(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (error && typeof error === "object") {
+    const record = error as {
+      message?: unknown;
+      details?: unknown;
+      hint?: unknown;
+      code?: unknown;
+    };
+    const parts = [
+      typeof record.message === "string" ? record.message : null,
+      typeof record.details === "string" ? record.details : null,
+      typeof record.hint === "string" ? record.hint : null,
+      typeof record.code === "string" ? `code=${record.code}` : null,
+    ].filter(Boolean);
+    if (parts.length > 0) {
+      return parts.join(" | ");
+    }
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return "Unknown worker error";
+    }
+  }
+  return String(error);
+}
 
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
@@ -96,7 +126,7 @@ export async function GET(request: Request) {
         {
           job_profile_id: job.profile_id,
           job_generation: job.generation,
-          error_message: error instanceof Error ? error.message : String(error),
+          error_message: formatWorkerError(error),
         }
       );
 

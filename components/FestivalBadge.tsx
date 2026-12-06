@@ -105,6 +105,7 @@ export function FestivalBadgeList({ badges }: { badges: FestivalBadgeType[] }) {
     <ul
       className="flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1"
       data-testid="film-festival-badges"
+      data-guide-click="festival_badge"
       aria-label="Festival recognitions"
     >
       {badges.map((badge) => (

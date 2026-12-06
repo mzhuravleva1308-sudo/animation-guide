@@ -1,7 +1,7 @@
 "use client";
 
 import FilmCard from "@/components/FilmCard";
-import GuideFilmEngageTracker from "@/components/guides/GuideFilmEngageTracker";
+import FilmEngageTracker from "@/components/FilmEngageTracker";
 import GuideGuideCard, {
   type GuideGuideCardItem,
 } from "@/components/guides/GuideGuideCard";
@@ -235,10 +235,11 @@ export default function GuideEditorialGroups({
           const index = cardIndex;
           cardIndex += 1;
           const card = (
-            <GuideFilmEngageTracker
+            <FilmEngageTracker
               filmId={item.film.id}
               filmTitle={item.film.title}
-              guidePath={currentGuidePath ?? ""}
+              surface="guide"
+              sourcePath={currentGuidePath ?? ""}
             >
               <FilmCard
                 mode="catalog"
@@ -256,7 +257,7 @@ export default function GuideEditorialGroups({
                 ratingOnboardingHint={getHintForIndex(index)}
                 onDismissRatingOnboarding={onDismissRatingOnboarding}
               />
-            </GuideFilmEngageTracker>
+            </FilmEngageTracker>
           );
 
           if (!item.note && !item.awards) {

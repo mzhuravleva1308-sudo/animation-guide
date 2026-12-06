@@ -1,6 +1,10 @@
+"use client";
+
+import FilmEngageTracker from "@/components/FilmEngageTracker";
 import GuideProseText from "@/components/guides/GuideProseText";
 import TrackedExternalLink from "@/components/TrackedExternalLink";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
+import { usePathname } from "next/navigation";
 
 export type GuideShortPosterAspect = "portrait" | "landscape";
 
@@ -52,8 +56,14 @@ export function guideShortFilmAnchorId(title: string) {
 export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
   const meta = shortMetaLine(item);
   const portrait = item.posterAspect === "portrait";
+  const pathname = usePathname() || "";
 
   return (
+    <FilmEngageTracker
+      filmTitle={item.title}
+      surface="guide_short"
+      sourcePath={pathname}
+    >
     <div
       id={guideShortFilmAnchorId(item.title)}
       data-testid="guide-short-film"
@@ -65,6 +75,7 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
     >
       <div
         data-testid="guide-short-poster"
+        data-guide-click="poster"
         data-poster-aspect={item.posterAspect}
         className={
           portrait
@@ -135,6 +146,7 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
               target="_blank"
               rel="noreferrer"
               data-testid="guide-short-trailer-link"
+              data-guide-click="trailer"
               eventName="trailer_link_clicked"
               eventProperties={{
                 film_title: item.title,
@@ -157,6 +169,7 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
             target="_blank"
             rel="noreferrer"
             data-testid="guide-short-watch-link"
+            data-guide-click="watch"
             eventName="watch_link_clicked"
             eventProperties={{
               film_title: item.title,
@@ -178,5 +191,6 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
         </div>
       </div>
     </div>
+    </FilmEngageTracker>
   );
 }
