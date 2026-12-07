@@ -39,7 +39,7 @@ type GuidePageContent = {
     heading: string;
     description?: string;
     films: (
-      | { title: string; note?: string; kind?: "catalog" }
+      | { title: string; note?: string; stills?: string[]; kind?: "catalog" }
       | {
           kind: "short";
           title: string;
@@ -53,6 +53,7 @@ type GuidePageContent = {
           posterAspect?: "portrait" | "landscape";
           note?: string;
           awards?: string;
+          stills?: string[];
         }
       | { kind: "prose"; text: string }
       | {

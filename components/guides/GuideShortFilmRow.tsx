@@ -22,6 +22,7 @@ export type GuideShortFilmItem = {
   posterAspect: GuideShortPosterAspect;
   note: string | null;
   awards: string | null;
+  stills?: string[];
 };
 
 type GuideShortFilmRowProps = {

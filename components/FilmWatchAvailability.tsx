@@ -10,7 +10,13 @@ export function googleWhereToWatchUrl(title: string) {
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 }
 
-export default function FilmWatchAvailability({ film }: { film: Film }) {
+export default function FilmWatchAvailability({
+  film,
+  variant = "inline",
+}: {
+  film: Film;
+  variant?: "overlay" | "inline";
+}) {
   const availability = normalizeWatchAvailability(film.watch_availability);
   if (!availability?.offers.length) {
     return null;
@@ -34,9 +40,13 @@ export default function FilmWatchAvailability({ film }: { film: Film }) {
       }}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
-      className="pointer-events-auto inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-white/35 bg-black/35 px-3 py-1.5 text-sm font-normal leading-none text-white/90 backdrop-blur-sm transition hover:bg-black/45 hover:text-white"
+      className={
+        variant === "overlay"
+          ? "pointer-events-auto inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-sm font-medium leading-none text-black shadow-sm backdrop-blur transition hover:bg-white"
+          : "inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium leading-none text-black transition hover:bg-stone-50"
+      }
     >
-      <span>Watch</span>
+      <span>Where to watch</span>
     </TrackedExternalLink>
   );
 }

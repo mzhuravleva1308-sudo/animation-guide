@@ -4,24 +4,32 @@ import { useState } from "react";
 
 type CopyableFilmTitleProps = {
   title: string;
+  className?: string;
 };
 
 export default function CopyableFilmTitle({
   title,
+  className = "text-xl font-medium",
 }: CopyableFilmTitleProps) {
   const [copied, setCopied] = useState(false);
 
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(title);
-      setCopied(true);
-
-      window.setTimeout(() => {
-        setCopied(false);
-      }, 1400);
-    } catch {
+  function handleCopy() {
+    const write = navigator.clipboard?.writeText(title);
+    if (!write) {
       setCopied(false);
+      return;
     }
+
+    void write
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => {
+          setCopied(false);
+        }, 1400);
+      })
+      .catch(() => {
+        setCopied(false);
+      });
   }
 
   return (
@@ -30,8 +38,12 @@ export default function CopyableFilmTitle({
         type="button"
         data-guide-click="title_copy"
         data-testid="copyable-film-title"
-        onClick={handleCopy}
-        className="cursor-pointer text-left text-xl font-medium transition-opacity hover:opacity-60"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          handleCopy();
+        }}
+        className={`cursor-pointer text-left transition-opacity hover:opacity-60 ${className}`}
         title="Click to copy title"
         aria-label={`Copy ${title}`}
       >

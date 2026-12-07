@@ -36,6 +36,8 @@ type RatingButtonsProps = {
     options?: RatingChangeOptions
   ) => void;
   onAuthRequired?: (action: AuthRequiredAction) => void;
+  /** `row` keeps 1–10 on one line (e.g. compact popovers). */
+  layout?: "wrap" | "row";
 };
 
 type RatingOnboardingHintChipProps = {
@@ -95,6 +97,7 @@ export default function RatingButtons({
   initialRating = null,
   onRatingChange,
   onAuthRequired,
+  layout = "wrap",
 }: RatingButtonsProps) {
   const normalizedInitialRating = normalizeRating(initialRating);
   const [rating, setRating] = useState<number | null>(normalizedInitialRating);
@@ -195,16 +198,30 @@ export default function RatingButtons({
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      {rating != null && (
+      {rating != null && layout !== "row" ? (
         <p className="mb-3 text-sm text-gray-500">My rating: {rating}/10</p>
-      )}
+      ) : null}
 
-      <div className="flex min-w-0 flex-wrap gap-1.5">
-        {[
-          [1, 2, 3, 4, 5],
-          [6, 7, 8, 9, 10],
-        ].map((group) => (
-          <div key={group[0]} className="flex gap-1.5">
+      <div
+        className={
+          layout === "row"
+            ? "flex flex-nowrap gap-1"
+            : "flex min-w-0 flex-wrap gap-1.5"
+        }
+      >
+        {(layout === "row"
+          ? [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]
+          : [
+              [1, 2, 3, 4, 5],
+              [6, 7, 8, 9, 10],
+            ]
+        ).map((group) => (
+          <div
+            key={group[0]}
+            className={
+              layout === "row" ? "flex flex-nowrap gap-1" : "flex gap-1.5"
+            }
+          >
             {group.map((value) => {
               const tip = RATING_END_TOOLTIP[value];
               const button = (

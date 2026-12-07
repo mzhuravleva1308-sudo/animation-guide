@@ -25,6 +25,7 @@ export type GuideEditorialCatalogItem = {
   film: Film;
   note?: string | null;
   awards?: string | null;
+  stills?: string[];
 };
 
 export type GuideEditorialProseItem = {
@@ -44,6 +45,20 @@ export type GuideEditorialGroup = {
   description?: string;
   items: GuideEditorialItem[];
 };
+
+function guideItemStills(item: GuideEditorialItem): string[] {
+  if (
+    item.kind === "prose" ||
+    item.kind === "guidePreview" ||
+    item.kind === "guideCard"
+  ) {
+    return [];
+  }
+  return (item.stills ?? [])
+    .map((src) => String(src ?? "").trim())
+    .filter(Boolean)
+    .slice(0, 3);
+}
 
 type GuideEditorialGroupsProps = {
   groups: GuideEditorialGroup[];
@@ -253,6 +268,7 @@ export default function GuideEditorialGroups({
                 mode="catalog"
                 film={item.film}
                 lazyLoadPoster={index >= 1}
+                stills={guideItemStills(item)}
                 profileId={profileId}
                 profileSlug={profileSlug}
                 initialRating={filmRatings[item.film.id] ?? null}
