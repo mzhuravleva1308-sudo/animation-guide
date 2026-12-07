@@ -75,9 +75,12 @@ test.describe("Films like Flow guide", () => {
       ).toHaveCount(9);
     }
     await expect(page.getByTestId("guide-personal-note")).toBeVisible();
-    await expect(page.getByTestId("guide-cta")).toHaveAttribute("href", "/");
+    await expect(page.getByTestId("guide-cta")).toHaveAttribute(
+      "href",
+      "/?like=Flow"
+    );
     await expect(page.getByTestId("guide-cta")).toHaveText(
-      "Explore more animation in Resonale"
+      "Explore more like Flow"
     );
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",

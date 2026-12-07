@@ -172,7 +172,7 @@ export default function GuidePagePendingShell({
       ) : null}
 
       <div
-        className={`${content.discoveryPromo ? "mt-10" : "mt-16"} ${GUIDE_PROSE_CLASS}`}
+        className={`${content.discoveryPromo ? "mt-10" : "mt-8"} ${GUIDE_PROSE_CLASS}`}
       >
         {!content.discoveryPromo ? (
           <>
