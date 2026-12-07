@@ -95,7 +95,7 @@ export default function FilmCardStills({
       {mounted && activeSrc
         ? createPortal(
             <div
-              className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 sm:p-8"
+              className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-3 sm:p-8"
               data-testid="film-card-still-lightbox"
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
@@ -107,7 +107,7 @@ export default function FilmCardStills({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative flex max-h-full w-full max-w-5xl flex-col items-center outline-none"
+                className="relative flex max-h-full w-full max-w-5xl items-center justify-center outline-none"
               >
                 <p id={titleId} className="sr-only">
                   {title} still {activeIndex === null ? "" : activeIndex + 1}
@@ -117,52 +117,56 @@ export default function FilmCardStills({
                   data-testid="film-card-still-lightbox-close"
                   aria-label="Close still"
                   onClick={() => setActiveIndex(null)}
-                  className="absolute top-0 right-0 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/70"
+                  className="absolute top-0 right-0 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/70"
                 >
                   <span aria-hidden="true" className="text-2xl leading-none">
                     ×
                   </span>
                 </button>
-                <img
-                  src={activeSrc}
-                  alt={`${title} still ${
-                    activeIndex === null ? "" : activeIndex + 1
-                  }`}
-                  className="max-h-[min(85dvh,900px)] w-auto max-w-full rounded-lg object-contain shadow-2xl"
-                />
-                {stills.length > 1 ? (
-                  <div className="mt-4 flex items-center gap-3">
-                    <button
-                      type="button"
-                      aria-label="Previous still"
-                      onClick={() =>
-                        setActiveIndex((current) =>
-                          current === null
-                            ? 0
-                            : (current - 1 + stills.length) % stills.length
-                        )
-                      }
-                      className="inline-flex h-9 min-w-9 items-center justify-center rounded-full bg-white/90 px-3 text-sm font-medium text-black transition hover:bg-white"
-                    >
-                      ←
-                    </button>
-                    <span className="text-sm text-white/90">
-                      {(activeIndex ?? 0) + 1} / {stills.length}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Next still"
-                      onClick={() =>
-                        setActiveIndex((current) =>
-                          current === null ? 0 : (current + 1) % stills.length
-                        )
-                      }
-                      className="inline-flex h-9 min-w-9 items-center justify-center rounded-full bg-white/90 px-3 text-sm font-medium text-black transition hover:bg-white"
-                    >
-                      →
-                    </button>
-                  </div>
-                ) : null}
+                <div className="relative max-h-[calc(100dvh-1.5rem)] max-w-full">
+                  <img
+                    src={activeSrc}
+                    alt={`${title} still ${
+                      activeIndex === null ? "" : activeIndex + 1
+                    }`}
+                    className="max-h-[calc(100dvh-1.5rem)] w-auto max-w-full rounded-lg object-contain shadow-2xl"
+                  />
+                  {stills.length > 1 ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Previous still"
+                        onClick={() =>
+                          setActiveIndex((current) =>
+                            current === null
+                              ? 0
+                              : (current - 1 + stills.length) % stills.length
+                          )
+                        }
+                        className="absolute top-1/2 left-2 z-10 inline-flex h-9 min-w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 px-3 text-sm font-medium text-black shadow-sm transition hover:bg-white sm:left-3"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next still"
+                        onClick={() =>
+                          setActiveIndex((current) =>
+                            current === null
+                              ? 0
+                              : (current + 1) % stills.length
+                          )
+                        }
+                        className="absolute top-1/2 right-2 z-10 inline-flex h-9 min-w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 px-3 text-sm font-medium text-black shadow-sm transition hover:bg-white sm:right-3"
+                      >
+                        →
+                      </button>
+                      <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/55 px-2.5 py-1 text-xs text-white/95 backdrop-blur-sm sm:bottom-3 sm:text-sm">
+                        {(activeIndex ?? 0) + 1} / {stills.length}
+                      </span>
+                    </>
+                  ) : null}
+                </div>
               </div>
             </div>,
             document.body
