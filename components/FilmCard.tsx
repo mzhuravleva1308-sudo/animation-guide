@@ -194,7 +194,11 @@ export default function FilmCard(props: FilmCardProps) {
             <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 hidden justify-center gap-2 px-3 min-[900px]:flex">
               {trailerLink("overlay")}
               {showWatchButton ? (
-                <FilmWatchAvailability film={film} variant="overlay" />
+                <FilmWatchAvailability
+                  film={film}
+                  variant="overlay"
+                  label="Watch"
+                />
               ) : null}
             </div>
           ) : null}
@@ -434,7 +438,9 @@ export default function FilmCard(props: FilmCardProps) {
         {showMediaActions && !compactPoster ? (
           <div className="mt-2.5 flex flex-wrap gap-2 min-[900px]:hidden">
             {trailerLink("inline")}
-            {showWatchButton ? <FilmWatchAvailability film={film} /> : null}
+            {showWatchButton ? (
+              <FilmWatchAvailability film={film} label="Watch" />
+            ) : null}
           </div>
         ) : null}
       </div>

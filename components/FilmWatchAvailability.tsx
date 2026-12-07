@@ -13,9 +13,12 @@ export function googleWhereToWatchUrl(title: string) {
 export default function FilmWatchAvailability({
   film,
   variant = "inline",
+  /** Visible label; keep a short "Watch" on classic (non-stills) cards. */
+  label = "Where to watch",
 }: {
   film: Film;
   variant?: "overlay" | "inline";
+  label?: string;
 }) {
   const availability = normalizeWatchAvailability(film.watch_availability);
   if (!availability?.offers.length) {
@@ -42,11 +45,11 @@ export default function FilmWatchAvailability({
       onPointerDown={(event) => event.stopPropagation()}
       className={
         variant === "overlay"
-          ? "pointer-events-auto inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-sm font-medium leading-none text-black shadow-sm backdrop-blur transition hover:bg-white"
-          : "inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium leading-none text-black transition hover:bg-stone-50"
+          ? "pointer-events-auto inline-flex w-max max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-sm font-medium leading-none text-black shadow-sm backdrop-blur transition hover:bg-white"
+          : "inline-flex w-max max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium leading-none text-black transition hover:bg-stone-50"
       }
     >
-      <span>Where to watch</span>
+      <span>{label}</span>
     </TrackedExternalLink>
   );
 }
