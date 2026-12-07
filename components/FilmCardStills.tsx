@@ -72,6 +72,7 @@ export default function FilmCardStills({
             key={`${src}-${stillIndex}`}
             type="button"
             data-guide-click="still"
+            data-still-index={stillIndex + 1}
             data-testid="film-card-still"
             aria-label={`Enlarge still ${stillIndex + 1} from ${title}`}
             onClick={() => setActiveIndex(stillIndex)}

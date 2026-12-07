@@ -26,10 +26,9 @@ type SeenItButtonProps = {
   onAuthRequired?: (action: AuthRequiredAction) => void;
 };
 
-const MOBILE_CENTER_MQ = "(max-width: 899px)";
 const RATING_ROW_GAP_PX = 4;
 const PANEL_PADDING_X_PX = 20; // p-2.5 * 2
-const PANEL_VIEWPORT_GUTTER_PX = 24; // 1.5rem
+const PANEL_VIEWPORT_GUTTER_PX = 12;
 
 function ratingOneLineWidthPx() {
   return (
@@ -38,6 +37,18 @@ function ratingOneLineWidthPx() {
     PANEL_PADDING_X_PX
   );
 }
+
+function ratingStackWidthPx() {
+  return (
+    CATALOG_CONTROL_SIZE_PX * 5 +
+    RATING_ROW_GAP_PX * 4 +
+    PANEL_PADDING_X_PX
+  );
+}
+
+type PanelPlacement =
+  | { mode: "center"; top: number }
+  | { mode: "anchor"; top: number; left: number };
 
 export default function SeenItButton({
   filmId,
@@ -48,34 +59,37 @@ export default function SeenItButton({
   onAuthRequired,
 }: SeenItButtonProps) {
   const [open, setOpen] = useState(false);
-  const [centerOnMobile, setCenterOnMobile] = useState(false);
   const [stackRating, setStackRating] = useState(false);
-  const [panelTop, setPanelTop] = useState(0);
+  const [placement, setPlacement] = useState<PanelPlacement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const hasSeen = typeof initialRating === "number";
   const iconSize = Math.round(CATALOG_CONTROL_SIZE_PX * (18 / 40));
 
-  useEffect(() => {
-    const media = window.matchMedia(MOBILE_CENTER_MQ);
-    function syncCenter() {
-      setCenterOnMobile(media.matches);
-    }
-    syncCenter();
-    media.addEventListener("change", syncCenter);
-    return () => media.removeEventListener("change", syncCenter);
-  }, []);
-
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPlacement(null);
+      return;
+    }
 
     function updatePanelLayout() {
       const root = rootRef.current;
-      const available = window.innerWidth - PANEL_VIEWPORT_GUTTER_PX;
-      const fitsOneLine = ratingOneLineWidthPx() <= available;
+      if (!root) return;
+
+      const button = root.getBoundingClientRect();
+      const available = window.innerWidth - PANEL_VIEWPORT_GUTTER_PX * 2;
+      const oneLineWidth = ratingOneLineWidthPx();
+      const fitsOneLine = oneLineWidth <= available;
       setStackRating(!fitsOneLine);
 
-      if (root && window.matchMedia(MOBILE_CENTER_MQ).matches) {
-        setPanelTop(root.getBoundingClientRect().bottom + 8);
+      const panelWidth = fitsOneLine ? oneLineWidth : ratingStackWidthPx();
+      const top = button.bottom + 8;
+      // Prefer under the eye (right edges aligned). Center only when that
+      // would push the sheet past the left viewport gutter.
+      const anchoredLeft = button.right - panelWidth;
+      if (anchoredLeft < PANEL_VIEWPORT_GUTTER_PX) {
+        setPlacement({ mode: "center", top });
+      } else {
+        setPlacement({ mode: "anchor", top, left: anchoredLeft });
       }
     }
 
@@ -86,7 +100,7 @@ export default function SeenItButton({
       window.removeEventListener("resize", updatePanelLayout);
       window.removeEventListener("scroll", updatePanelLayout, true);
     };
-  }, [open, centerOnMobile]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -155,16 +169,20 @@ export default function SeenItButton({
         />
       </button>
 
-      {open ? (
+      {open && placement ? (
         <div
           role="dialog"
           aria-label={`Rate ${filmTitle ?? "this film"}`}
           className={
-            centerOnMobile
+            placement.mode === "center"
               ? "fixed left-1/2 z-40 inline-flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-col rounded-xl border border-stone-200 bg-white p-2.5 shadow-lg"
-              : "absolute right-0 top-[calc(100%+0.4rem)] z-40 inline-flex w-max max-w-[calc(100vw-1.5rem)] flex-col rounded-xl border border-stone-200 bg-white p-2.5 shadow-lg"
+              : "fixed z-40 inline-flex w-max max-w-[calc(100vw-1.5rem)] flex-col rounded-xl border border-stone-200 bg-white p-2.5 shadow-lg"
           }
-          style={open && centerOnMobile ? { top: panelTop } : undefined}
+          style={
+            placement.mode === "center"
+              ? { top: placement.top }
+              : { top: placement.top, left: placement.left }
+          }
         >
           <p className="mb-2 w-0 min-w-full text-xs leading-snug text-pretty text-gray-500">
             {hasSeen

@@ -2,7 +2,10 @@
 
 import type { PointerEvent, ReactNode } from "react";
 import { captureAnalyticsEvent } from "@/lib/analytics";
-import { resolveFilmClickTarget } from "@/lib/guides/resolve-film-click-target.mjs";
+import {
+  resolveFilmClickTarget,
+  resolveFilmStillIndex,
+} from "@/lib/guides/resolve-film-click-target.mjs";
 
 export type FilmEngageSurface = "guide" | "catalog" | "guide_short";
 
@@ -28,6 +31,8 @@ export default function FilmEngageTracker({
   children,
 }: FilmEngageTrackerProps) {
   function handlePointerDownCapture(event: PointerEvent<HTMLDivElement>) {
+    const clickTarget = resolveFilmClickTarget(event.target);
+    const stillIndex = resolveFilmStillIndex(event.target);
     captureAnalyticsEvent("film_card_clicked", {
       film_id: filmId ?? null,
       film_title: filmTitle,
@@ -35,7 +40,8 @@ export default function FilmEngageTracker({
       source_path: sourcePath,
       // Keep guide_path for guide surfaces so existing HogQL filters still work.
       guide_path: surface === "guide" || surface === "guide_short" ? sourcePath : null,
-      click_target: resolveFilmClickTarget(event.target),
+      click_target: clickTarget,
+      ...(stillIndex != null ? { still_index: stillIndex } : {}),
     });
   }
 
