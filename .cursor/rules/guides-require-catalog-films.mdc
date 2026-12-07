@@ -11,6 +11,8 @@ Guides resolve catalog rows by **exact** `films.title`. One missing catalog titl
 
 **Shorts are exempt — and must not be imported.** Entries with `kind: "short"` use static posters + external watch links. Never add a short to `films` to satisfy this rule; see `guides-shorts-not-catalog.mdc`.
 
+**Catalog-filter guides are exempt from the pre-listed title checklist.** Guides with `catalogFilter` (no fixed `groups[].films` titles) load matching visible catalog rows at request time. Ensure the filter itself is correct; do not invent a static title list “so the guide can ship”.
+
 Before publishing guide film-list changes:
 
 1. For each catalog title, query hosted (`APP_ENV=hosted`): row exists, `catalog_visible=true`, `media_type` matches, title spelling is exact.

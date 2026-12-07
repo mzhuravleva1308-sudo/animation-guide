@@ -27,6 +27,7 @@ export type DiscoveryCandidateRow = {
   year: number;
   directors: string[];
   countries: string[];
+  primary_country?: string | null;
   runtime_minutes: number | null;
   source_urls: string[] | unknown;
   manager_why: string | null;
@@ -289,8 +290,11 @@ function PendingCandidateCard({
               </p>
               <p className="text-sm text-gray-600">
                 {(film.directors ?? []).join(", ") || "—"} ·{" "}
-                {(film.countries ?? []).join(", ") || "—"} ·{" "}
-                {film.runtime_minutes ?? "—"} min
+                {(film.countries ?? []).join(", ") || "—"} · primary{" "}
+                <span data-testid="discovery-primary-country">
+                  {film.primary_country?.trim() || "—"}
+                </span>{" "}
+                · {film.runtime_minutes ?? "—"} min
               </p>
               <p className="mt-2 text-xs uppercase tracking-wide text-gray-500">
                 source: {film.source} · eligibility:{" "}

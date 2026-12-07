@@ -55,12 +55,16 @@ export type QuickFilter =
 
 export type QuickFilterOption = Exclude<QuickFilter, null>;
 
+type TechniqueFilterOption = (typeof ANIMATION_TECHNIQUE_FILTERS)[number];
+
 type QuickFiltersProps = {
   activeFilter: QuickFilter;
   onFilterChange: (filter: QuickFilter) => void;
   availableFilters?: QuickFilterOption[];
   /** Festivals with enough catalog films; empty hides the Award winners menu. */
   availableAwardFestivals?: AwardFestivalFilterOption[];
+  /** Technique submenu options; defaults to the full technique list. */
+  availableTechniques?: readonly TechniqueFilterOption[];
 };
 
 const TECHNIQUE_LABELS = Object.fromEntries(
@@ -458,18 +462,26 @@ function AwardWinnersFilterControl({
 function TechniqueFilterControl({
   activeFilter,
   onFilterChange,
+  availableTechniques = ANIMATION_TECHNIQUE_FILTERS,
 }: {
   activeFilter: QuickFilter;
   onFilterChange: (filter: QuickFilter) => void;
+  availableTechniques?: readonly TechniqueFilterOption[];
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
-  const isTechniqueActive = isAnimationTechniqueFilter(activeFilter);
+  const defaultTechnique =
+    availableTechniques.find((row) => row.id === "stop-motion")?.id ??
+    availableTechniques[0]?.id ??
+    "stop-motion";
+  const isTechniqueActive =
+    isAnimationTechniqueFilter(activeFilter) &&
+    availableTechniques.some((row) => row.id === activeFilter);
   const label = isTechniqueActive
     ? TECHNIQUE_LABELS[activeFilter]
-    : TECHNIQUE_LABELS["stop-motion"];
-  const showDefaultIcon = !isTechniqueActive || activeFilter === "stop-motion";
+    : TECHNIQUE_LABELS[defaultTechnique as AnimationTechniqueFilter];
+  const showDefaultIcon = !isTechniqueActive || activeFilter === defaultTechnique;
   const panelRef = useSplitFilterMenuPanel(open, label);
 
   useEffect(() => {
@@ -502,7 +514,7 @@ function TechniqueFilterControl({
           type="button"
           onClick={() => {
             setOpen(false);
-            onFilterChange(isTechniqueActive ? null : "stop-motion");
+            onFilterChange(isTechniqueActive ? null : defaultTechnique);
           }}
           aria-pressed={isTechniqueActive}
           className={splitApplyBtnClass(isTechniqueActive)}
@@ -517,49 +529,53 @@ function TechniqueFilterControl({
           ) : null}
           {label}
         </button>
-        <button
-          type="button"
-          onClick={() => setOpen((current) => !current)}
-          aria-expanded={open}
-          aria-haspopup="menu"
-          aria-controls={menuId}
-          aria-label="Animation techniques"
-          data-testid="technique-filter-menu-trigger"
-          className={splitChevronBtnClass(isTechniqueActive)}
-        >
-          <ChevronDown
-            size={12}
-            strokeWidth={2}
-            className={`shrink-0 transition-transform duration-150 ${
-              open ? "rotate-180" : ""
-            }`}
-            aria-hidden="true"
-          />
-        </button>
+        {availableTechniques.length > 1 ? (
+          <button
+            type="button"
+            onClick={() => setOpen((current) => !current)}
+            aria-expanded={open}
+            aria-haspopup="menu"
+            aria-controls={menuId}
+            aria-label="Animation techniques"
+            data-testid="technique-filter-menu-trigger"
+            className={splitChevronBtnClass(isTechniqueActive)}
+          >
+            <ChevronDown
+              size={12}
+              strokeWidth={2}
+              className={`shrink-0 transition-transform duration-150 ${
+                open ? "rotate-180" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
       </div>
 
-      <SplitFilterMenuPanel
-        open={open}
-        onClose={() => setOpen(false)}
-        menuId={menuId}
-        ariaLabel="Animation techniques"
-        testId="technique-filter-menu"
-        panelRef={panelRef}
-        rootRef={menuRef}
-      >
-        {ANIMATION_TECHNIQUE_FILTERS.map((option) => (
-          <SplitFilterOption
-            key={option.id}
-            label={option.label}
-            isSelected={activeFilter === option.id}
-            testId={`technique-filter-option-${option.id}`}
-            onSelect={() => {
-              onFilterChange(option.id);
-              setOpen(false);
-            }}
-          />
-        ))}
-      </SplitFilterMenuPanel>
+      {availableTechniques.length > 1 ? (
+        <SplitFilterMenuPanel
+          open={open}
+          onClose={() => setOpen(false)}
+          menuId={menuId}
+          ariaLabel="Animation techniques"
+          testId="technique-filter-menu"
+          panelRef={panelRef}
+          rootRef={menuRef}
+        >
+          {availableTechniques.map((option) => (
+            <SplitFilterOption
+              key={option.id}
+              label={option.label}
+              isSelected={activeFilter === option.id}
+              testId={`technique-filter-option-${option.id}`}
+              onSelect={() => {
+                onFilterChange(option.id);
+                setOpen(false);
+              }}
+            />
+          ))}
+        </SplitFilterMenuPanel>
+      ) : null}
     </div>
   );
 }
@@ -806,6 +822,7 @@ export default function QuickFilters({
   onFilterChange,
   availableFilters = DEFAULT_FILTERS,
   availableAwardFestivals = [],
+  availableTechniques = ANIMATION_TECHNIQUE_FILTERS,
 }: QuickFiltersProps) {
   const showAwardPicker =
     availableFilters.includes("award-winners") &&
@@ -826,7 +843,8 @@ export default function QuickFilters({
     availableFilters.includes(option)
   );
   const showFeaturedDivider = featuredOptions.length > 0 && primaryOptions.length > 0;
-  const showTechniquePicker = availableFilters.includes("stop-motion");
+  const showTechniquePicker =
+    availableFilters.includes("stop-motion") && availableTechniques.length > 0;
   const showThemePicker = themeOptions.length > 0;
   const showMoodPicker = moodOptions.length > 0;
 
@@ -881,6 +899,7 @@ export default function QuickFilters({
               key={option}
               activeFilter={activeFilter}
               onFilterChange={onFilterChange}
+              availableTechniques={availableTechniques}
             />
           );
         }

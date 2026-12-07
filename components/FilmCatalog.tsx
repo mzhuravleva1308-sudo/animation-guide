@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ArchiveRestore } from "lucide-react";
 import { Film } from "@/types/film";
+import CatalogFilmCount from "@/components/CatalogFilmCount";
 import CatalogHeroBanner from "@/components/CatalogHeroBanner";
 import FilmSearch from "@/components/FilmSearch";
 import VibeSearch, { vibeSearchUiConstants } from "@/components/VibeSearch";
@@ -457,18 +458,10 @@ export default function FilmCatalog({
   const searchLoading = activeSearch.isLoading || (vibeReady && vibeState.isLoading);
   const catalogFilmCount =
     !isShowingSearchResults && totalCount > 0 ? (
-      <p
-        className="shrink-0 whitespace-nowrap text-right font-sans text-[13px] font-normal leading-none tracking-tight text-[#5c5d6e] antialiased [font-synthesis:none]"
-        data-testid="catalog-film-count"
-      >
-        {totalCount} {totalCount === 1 ? "film" : "films"}
-        {catalogUpdatedShortLabel ? (
-          <span data-testid="catalog-updated-short-label">
-            {" "}
-            · {catalogUpdatedShortLabel}
-          </span>
-        ) : null}
-      </p>
+      <CatalogFilmCount
+        count={totalCount}
+        updatedShortLabel={catalogUpdatedShortLabel}
+      />
     ) : null;
 
   const searchControls = (

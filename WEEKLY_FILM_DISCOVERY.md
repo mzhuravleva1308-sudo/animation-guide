@@ -109,7 +109,10 @@ From address falls back the same way (`WEEKLY_FILM_DISCOVERY_EMAIL_FROM` → `WE
 ## Admin UI
 
 `/admin/film-discovery` — Approve / Reject for `pending_review` rows.  
+Shows production `countries` and `primary_country` (— when uncertain).  
 API: `POST /api/admin/film-discovery/review` with `{ id, action, reject_reason? }`.
+
+Researcher must consider `primary_country` on every candidate (evidence rules in `PRIMARY_COUNTRY_RESEARCH_BRIEF`); leave null when unsure. Co-productions without a primary get a soft release warning `missing_primary_country` (not a hard blocker).
 
 ## Relation to weekly import
 

@@ -1,0 +1,15 @@
+---
+description: Always attempt primary_country on film import; null when uncertain
+globs: schemas/film-import-batch.schema.json,lib/film-discovery-eligibility.mjs,lib/discovery-to-import-payload.mjs,scripts/process-film-batch.mjs,scripts/validate-film-import-batch.mjs
+alwaysApply: false
+---
+
+# Primary country on film load
+
+Every discovery/import path must **consider** `primary_country`:
+
+- Set it when evidence supports a primary production country (see `PRIMARY_COUNTRY_RESEARCH_BRIEF` in `lib/film-production-countries.mjs`).
+- It must be one of `countries` / `production_countries`.
+- If uncertain (esp. co-productions), leave **null** — never invent from list order.
+- Single-country lists may auto-resolve to that country.
+- Surface `primary_country` in `/admin/film-discovery` for review.

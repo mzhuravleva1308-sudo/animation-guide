@@ -21,6 +21,7 @@ import {
   isMissingWatchAvailability,
   loadWatchAvailabilityFromTmdb,
 } from "../lib/tmdb-watch-providers.mjs";
+import { buildFilmCountryWriteFields } from "../lib/film-production-countries.mjs";
 import { validateFile } from "./validate-film-import-batch.mjs";
 
 /** Lazy so unit tests can import this file without SERVICE_ROLE_KEY. */
@@ -511,12 +512,15 @@ function parseTmdbId(value) {
 }
 
 function buildFilmIdentity(film) {
+  const countries = buildFilmCountryWriteFields(film);
   return {
     title: film.title,
     original_title: film.original_title ?? null,
     director: film.directors.join(", "),
     year: film.year,
-    country: film.countries.join(", "),
+    country: countries.country,
+    production_countries: countries.production_countries,
+    primary_country: countries.primary_country,
     duration_minutes: film.runtime_minutes ?? null,
     source_url: film.source_urls.official ?? film.source_urls.festival ?? null,
     watch_url: null,
@@ -534,6 +538,8 @@ function buildFilmInsertPayload(film) {
     director: identity.director,
     year: identity.year,
     country: identity.country,
+    production_countries: identity.production_countries,
+    primary_country: identity.primary_country,
     duration_minutes: identity.duration_minutes,
     source_url: identity.source_url,
     synopsis: film.synopsis,

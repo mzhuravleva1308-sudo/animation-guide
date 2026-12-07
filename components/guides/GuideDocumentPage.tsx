@@ -87,6 +87,11 @@ type GuideContent = {
     imageSrc: string;
     imageAlt: string;
   };
+  catalogFilter?: {
+    countries: string[];
+    sort?: "year-desc" | "year-asc" | "title";
+    groupHeading?: string;
+  };
   groups: {
     heading: string;
     description?: string;
@@ -188,6 +193,7 @@ async function GuideDocumentBody({
         initialRatingUpdatedAtMs={page.initialRatingUpdatedAtMs}
         initialSavedAtMs={page.initialSavedAtMs}
         catalogUpdatedLabel={page.catalogUpdatedLabel}
+        awardWinningFilmIds={page.awardWinningFilmIds}
         authorName={attribution.authorName}
         updatedAt={attribution.updatedAt}
       />

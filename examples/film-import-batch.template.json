@@ -7,6 +7,7 @@
       "year": 2026,
       "runtime_minutes": 85,
       "countries": ["France", "Belgium"],
+      "primary_country": "France",
       "directors": ["Director Name"],
 
       "synopsis": "Neutral plot description without spoilers or evaluative language.",

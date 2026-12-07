@@ -95,6 +95,18 @@ function duplicateErrors(data) {
       }
     }
 
+    const primary = film.primary_country;
+    if (primary != null && String(primary).trim()) {
+      const countries = film.countries ?? [];
+      if (!countries.some((country) => country === primary)) {
+        errors.push({
+          instancePath: `/films/${filmIndex}/primary_country`,
+          message:
+            "primary_country must be one of countries, or null when uncertain",
+        });
+      }
+    }
+
     const recognitionKeys = new Map();
     for (const [recognitionIndex, recognition] of (
       film.festival_recognitions ?? []

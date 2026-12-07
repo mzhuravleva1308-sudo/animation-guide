@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import CatalogFilmCount from "@/components/CatalogFilmCount";
 import EmailAuthModal from "@/components/EmailAuthModal";
 import FestivalYearSwitcher, {
   type FestivalYearOption,
@@ -26,11 +28,26 @@ import GuideCareerTimeline, {
 import GuideIntroPosterCollage from "@/components/guides/GuideIntroPosterCollage";
 import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
 import GuideWatchFeedback from "@/components/guides/GuideWatchFeedback";
+import QuickFilters, {
+  type QuickFilter,
+  type QuickFilterOption,
+} from "@/components/QuickFilters";
 import SiteFooter from "@/components/SiteFooter";
+import { listTechniqueFiltersPresentOnFilms } from "@/lib/animation-technique-filters.mjs";
+import { getAwardFestivalFiltersForFilms } from "@/lib/award-festival-filters.mjs";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { captureGuideClick } from "@/lib/guides/capture-guide-click";
+import {
+  filterCatalogFilterGuideGroups,
+  isCatalogFilterGuide,
+  listAvailableCatalogFilterGuideQuickFilters,
+} from "@/lib/guides/catalog-filter-guide.mjs";
 import { GUIDES_INDEX_PATH } from "@/lib/guides/public-guide-links.mjs";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
+import {
+  QUICK_FILTER_DESCRIPTIONS,
+  isAllowedQuickFilter,
+} from "@/lib/quick-film-filters";
 import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
 import { useCatalogFilmInteraction } from "@/lib/use-catalog-film-interaction";
 import type { AuthUserSummary } from "@/lib/auth/session";
@@ -61,6 +78,11 @@ type GuidePageContent = {
   hideFilmCardFestivalBadges?: boolean;
   discoveryHero?: Omit<GuideDiscoveryHeroContent, "h1">;
   discoveryPromo?: GuideDiscoveryPromoContent;
+  catalogFilter?: {
+    countries: string[];
+    sort?: "year-desc" | "year-asc" | "title";
+    groupHeading?: string;
+  };
 };
 
 type GuidePageClientProps = {
@@ -79,6 +101,7 @@ type GuidePageClientProps = {
   initialRatingUpdatedAtMs?: Record<string, number>;
   initialSavedAtMs?: Record<string, number>;
   catalogUpdatedLabel?: string | null;
+  awardWinningFilmIds?: string[];
   authorName?: string | null;
   updatedAt?: string | null;
 };
@@ -104,6 +127,7 @@ export default function GuidePageClient({
   initialRatingUpdatedAtMs,
   initialSavedAtMs,
   catalogUpdatedLabel = null,
+  awardWinningFilmIds = [],
   authorName = null,
   updatedAt = null,
 }: GuidePageClientProps) {
@@ -134,6 +158,83 @@ export default function GuidePageClient({
     initialSavedAtMs,
     postAuthPath,
   });
+
+  const showQuickFilters = isCatalogFilterGuide(content);
+  const [activeQuickFilter, setActiveQuickFilter] = useState<QuickFilter>(null);
+  const awardWinningFilmIdSet = useMemo(
+    () => new Set(awardWinningFilmIds),
+    [awardWinningFilmIds]
+  );
+  const guideCatalogFilms = useMemo(
+    () =>
+      groups.flatMap((group) =>
+        group.items.flatMap((item) =>
+          "film" in item && item.film ? [item.film] : []
+        )
+      ),
+    [groups]
+  );
+  const availableQuickFilters = useMemo(
+    () =>
+      listAvailableCatalogFilterGuideQuickFilters(
+        guideCatalogFilms,
+        awardWinningFilmIdSet
+      ) as QuickFilterOption[],
+    [guideCatalogFilms, awardWinningFilmIdSet]
+  );
+  const availableAwardFestivals = useMemo(
+    () =>
+      getAwardFestivalFiltersForFilms(guideCatalogFilms, { presentOnly: true }),
+    [guideCatalogFilms]
+  );
+  const availableTechniques = useMemo(
+    () => listTechniqueFiltersPresentOnFilms(guideCatalogFilms),
+    [guideCatalogFilms]
+  );
+
+  useEffect(() => {
+    if (
+      activeQuickFilter &&
+      !isAllowedQuickFilter(activeQuickFilter, availableQuickFilters)
+    ) {
+      setActiveQuickFilter(null);
+    }
+  }, [activeQuickFilter, availableQuickFilters]);
+
+  const visibleGroups = useMemo(() => {
+    if (!showQuickFilters || !activeQuickFilter) {
+      return groups;
+    }
+    if (!isAllowedQuickFilter(activeQuickFilter, availableQuickFilters)) {
+      return groups;
+    }
+    return filterCatalogFilterGuideGroups(
+      groups,
+      activeQuickFilter,
+      awardWinningFilmIdSet
+    ) as GuideEditorialGroup[];
+  }, [
+    showQuickFilters,
+    activeQuickFilter,
+    availableQuickFilters,
+    groups,
+    awardWinningFilmIdSet,
+  ]);
+  const visibleFilmCount = useMemo(
+    () =>
+      visibleGroups.reduce(
+        (count, group) =>
+          count +
+          group.items.filter(
+            (item) =>
+              !("kind" in item) ||
+              item.kind === "catalog" ||
+              item.kind === "short"
+          ).length,
+        0
+      ),
+    [visibleGroups]
+  );
 
   const showGroups = groups.length > 0 && missingTitles.length === 0;
   const discoveryHero = content.discoveryHero
@@ -194,9 +295,11 @@ export default function GuidePageClient({
         className={
           discoveryHero
             ? "mt-5 mb-8 sm:mt-6 sm:mb-10"
-            : showCollage
-              ? "mt-10 mb-6 sm:mt-12 sm:mb-7"
-              : "mt-10 mb-8 sm:mt-12 sm:mb-10"
+            : showQuickFilters
+              ? "mt-8 mb-4 sm:mt-10 sm:mb-5"
+              : showCollage
+                ? "mt-10 mb-6 sm:mt-12 sm:mb-7"
+                : "mt-10 mb-8 sm:mt-12 sm:mb-10"
         }
       >
         {discoveryHero ? (
@@ -274,7 +377,9 @@ export default function GuidePageClient({
                 guidePath={postAuthPath}
               />
             ) : null}
-            <div className={`mt-4 space-y-3 ${GUIDE_PROSE_CLASS}`}>
+            <div
+              className={`${showQuickFilters ? "mt-3 space-y-2.5" : "mt-4 space-y-3"} ${GUIDE_PROSE_CLASS}`}
+            >
               {introImageUrl ? (
                 <img
                   src={introImageUrl}
@@ -318,21 +423,60 @@ export default function GuidePageClient({
         </div>
       ) : null}
 
-      {!loadError && showGroups ? (
+      {!loadError && showGroups && showQuickFilters ? (
+        <div
+          className={`relative ${activeQuickFilter ? "mb-3" : "mb-4 sm:mb-5"}`}
+          data-testid="guide-quick-filters"
+        >
+          <div className="relative flex min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-2">
+            <div className="relative flex min-w-0 flex-wrap items-center gap-1.5">
+              <QuickFilters
+                activeFilter={activeQuickFilter}
+                onFilterChange={setActiveQuickFilter}
+                availableFilters={availableQuickFilters}
+                availableAwardFestivals={availableAwardFestivals}
+                availableTechniques={availableTechniques}
+              />
+            </div>
+            {visibleFilmCount > 0 ? (
+              <CatalogFilmCount count={visibleFilmCount} />
+            ) : null}
+          </div>
+          {activeQuickFilter ? (
+            <p
+              data-testid="quick-filter-description"
+              className="mt-2.5 max-w-xl font-sans text-[14px] font-normal leading-snug tracking-tight text-[#5c5d6e] antialiased [font-synthesis:none]"
+            >
+              {QUICK_FILTER_DESCRIPTIONS[activeQuickFilter]}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!loadError && showGroups && visibleFilmCount > 0 ? (
         <GuideEditorialGroups
-          groups={groups}
+          groups={visibleGroups}
           profileId={profileId}
           profileSlug={profileSlug}
           savedFilmIds={savedFilmIds}
           filmRatings={filmRatings}
           ratingsReady={ratingsReady}
           hideFestivalBadges={Boolean(content.hideFilmCardFestivalBadges)}
-          hideSectionIndex={Boolean(discoveryHero)}
+          hideSectionIndex={Boolean(discoveryHero) || showQuickFilters}
           onSavedChange={handleSavedChange}
           onRatingChange={handleRatingChange}
           onAuthRequired={auth ? undefined : handleAuthRequired}
           currentGuidePath={postAuthPath}
         />
+      ) : null}
+
+      {!loadError && showGroups && showQuickFilters && visibleFilmCount === 0 ? (
+        <p
+          className="rounded-2xl border border-dashed p-8 text-gray-500"
+          data-testid="guide-quick-filter-empty"
+        >
+          No films matched this filter.
+        </p>
       ) : null}
 
       {!loadError && !showGroups ? (

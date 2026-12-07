@@ -79,6 +79,17 @@
             "$ref": "#/$defs/nonEmptyString"
           }
         },
+        "primary_country": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Primary production country when known; must match one of countries. Null when uncertain — do not invent."
+        },
         "directors": {
           "type": "array",
           "minItems": 1,

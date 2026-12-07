@@ -5,7 +5,11 @@ export type Film = {
     original_title?: string | null;
     director?: string | null;
     year?: number | null; 
-    country?: string | null; 
+    country?: string | null;
+    /** All official production countries (normalized English names). */
+    production_countries?: string[] | null;
+    /** Primary country when known; null when ambiguous or unknown. */
+    primary_country?: string | null;
     duration_minutes?: number | null;
     festival?: string | null;
     section?: string | null;

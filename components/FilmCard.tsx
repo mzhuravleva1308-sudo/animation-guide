@@ -26,9 +26,11 @@ import FilmCardStills from "@/components/FilmCardStills";
 import FilmTrailerButton from "@/components/FilmTrailerButton";
 import CopyableFilmTitle from "@/components/CopyableFilmTitle";
 import {
+  getCatalogCountryGuideLink,
   getCatalogGuideLink,
   listCatalogDirectorCreditParts,
 } from "@/lib/guides/catalog-guide-links.mjs";
+import { getFilmPrimaryCountry } from "@/lib/film-production-countries.mjs";
 import { normalizeWatchAvailability } from "@/lib/film-watch-availability.mjs";
 
 type FilmCardBaseProps = {
@@ -121,10 +123,11 @@ export default function FilmCard(props: FilmCardProps) {
   const headerPills = isLiveAction
     ? getMaterialFactPills(film.material_fact)
     : getFilmTechniquePills(film.technique);
+  const primaryCountry = getFilmPrimaryCountry(film);
   const metadataParts = [
     film.director,
     film.year,
-    film.country,
+    primaryCountry,
     film.duration_minutes ? `${film.duration_minutes} min` : null,
   ].filter(Boolean);
   const showInteractionControls =
@@ -140,6 +143,10 @@ export default function FilmCard(props: FilmCardProps) {
     props.mode === "catalog" ? props.currentGuidePath : undefined;
   const directorCreditParts = listCatalogDirectorCreditParts(
     film.director,
+    currentGuidePath
+  );
+  const countryGuideLink = getCatalogCountryGuideLink(
+    primaryCountry,
     currentGuidePath
   );
   const showWatchButton = Boolean(
@@ -305,6 +312,8 @@ export default function FilmCard(props: FilmCardProps) {
                   {metadataParts.map((part, index) => {
                     const isDirectorCredit =
                       Boolean(film.director) && part === film.director;
+                    const isPrimaryCountry =
+                      Boolean(primaryCountry) && part === primaryCountry;
                     return (
                       <span key={`${String(part)}-${index}`}>
                         {index > 0 ? " · " : null}
@@ -327,6 +336,17 @@ export default function FilmCard(props: FilmCardProps) {
                                 )}
                               </span>
                             ))
+                          : isPrimaryCountry && countryGuideLink ? (
+                              <Link
+                                href={countryGuideLink.href}
+                                data-testid="film-card-country-guide-link"
+                                data-guide-click="country_guide"
+                                aria-label={countryGuideLink.label}
+                                className="underline underline-offset-2 transition-colors hover:text-gray-700 focus-visible:text-gray-700"
+                              >
+                                {primaryCountry}
+                              </Link>
+                            )
                           : part}
                       </span>
                     );

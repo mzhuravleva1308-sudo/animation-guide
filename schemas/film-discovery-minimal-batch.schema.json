@@ -62,6 +62,13 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/nonEmptyString" }
         },
+        "primary_country": {
+          "description": "Primary production country when known; must match one of countries. Null/omit when uncertain.",
+          "anyOf": [
+            { "$ref": "#/$defs/nonEmptyString" },
+            { "type": "null" }
+          ]
+        },
         "runtime_minutes": {
           "type": "integer",
           "minimum": 1

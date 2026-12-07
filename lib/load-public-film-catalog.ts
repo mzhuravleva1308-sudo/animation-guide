@@ -48,8 +48,11 @@ import {
 import { loadRecentCatalogFilmIds } from "@/lib/load-recent-catalog-film-ids";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import {
+  PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH,
+  PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH,
+  isMissingProductionCountriesColumnError,
   isMissingWatchAvailabilityColumnError,
 } from "@/lib/films-select-fields.mjs";
 import { normalizeWatchAvailability } from "@/lib/film-watch-availability.mjs";
@@ -351,24 +354,47 @@ async function loadPersonalizedCatalogRankingData(
 }
 
 async function loadPublicCatalogFilms(mediaType: string) {
-  const withWatch = await applyPublicCatalogMediaTypeFilter(
-    applyPublicCatalogVisibilityFilter(
-      supabase.from("films").select(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH)
-    ),
+  let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
+  let result = await applyPublicCatalogMediaTypeFilter(
+    applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
     mediaType
   );
+
   if (
-    withWatch.error &&
-    isMissingWatchAvailabilityColumnError(withWatch.error.message)
+    result.error &&
+    (isMissingWatchAvailabilityColumnError(result.error.message) ||
+      isMissingProductionCountriesColumnError(result.error.message))
   ) {
-    return applyPublicCatalogMediaTypeFilter(
+    if (isMissingProductionCountriesColumnError(result.error.message)) {
+      select = isMissingWatchAvailabilityColumnError(result.error.message)
+        ? PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH
+        : PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH;
+    } else {
+      select = PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH;
+    }
+    result = await applyPublicCatalogMediaTypeFilter(
+      applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
+      mediaType
+    );
+  }
+
+  // Production-countries missing alone (watch ok) already handled above; if the
+  // retry still fails on watch after stripping production columns, drop watch.
+  if (
+    result.error &&
+    isMissingWatchAvailabilityColumnError(result.error.message)
+  ) {
+    result = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        supabase.from("films").select(PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH)
+        supabase
+          .from("films")
+          .select(PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH)
       ),
       mediaType
     );
   }
-  return withWatch;
+
+  return result;
 }
 
 async function loadPublicCatalogBaseUncached(

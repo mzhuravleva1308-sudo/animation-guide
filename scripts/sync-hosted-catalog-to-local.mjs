@@ -10,6 +10,8 @@ const LOCAL_SYNC_FILM_COLUMNS = [
   "director",
   "year",
   "country",
+  "production_countries",
+  "primary_country",
   "duration_minutes",
   "festival",
   "section",
