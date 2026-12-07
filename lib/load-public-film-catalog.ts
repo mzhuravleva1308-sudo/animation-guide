@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { attachPublicFestivalBadges } from "@/lib/attach-public-festival-badges";
 import {
@@ -27,7 +28,12 @@ import {
   sortFilmsByColdStart,
   sortFilmsForDualModeCatalog,
 } from "@/lib/profile-film-scoring";
-import { buildAnimationLikeAnchorRanking } from "@/lib/catalog-like-anchor-ranking.mjs";
+import {
+  buildAnimationLikeAnchorRanking,
+  loadAnimationAxisEmbeddings,
+  resolveLikeAnchorFilm,
+} from "@/lib/catalog-like-anchor-ranking.mjs";
+import likeAnchorSeedOrders from "@/lib/catalog-like-anchor-seed-orders.json";
 import { buildLiveActionPerLikeRerank } from "@/lib/live-action-per-like-rerank.mjs";
 import {
   assertCacheablePublicCatalogBase,
@@ -482,6 +488,363 @@ function getCachedPublicCatalogBaseLoader(mediaType: string) {
   );
 }
 
+type AnimationAxisEmbeddings = {
+  moodByFilmId: Map<string, number[]>;
+  aestheticByFilmId: Map<string, number[]>;
+  storytellingByFilmId: Map<string, number[]>;
+};
+
+type ProcessMemoryEmbeddingCache = {
+  key: string;
+  expiresAt: number;
+  embeddings: AnimationAxisEmbeddings;
+};
+
+type ProcessMemoryOrderCache = {
+  key: string;
+  expiresAt: number;
+  likeAnchor: CatalogLikeAnchor;
+  orderedIds: string[];
+};
+
+/** Warm-lambda memory — avoids re-fetching ~MB of vectors on every like=. */
+let processEmbeddingCache: ProcessMemoryEmbeddingCache | null = null;
+const processOrderCache = new Map<string, ProcessMemoryOrderCache>();
+const PROCESS_EMBEDDING_TTL_MS = 10 * 60 * 1000;
+const PROCESS_ORDER_TTL_MS = 10 * 60 * 1000;
+/** Skip durable table after first missing-relation error on this isolate. */
+let durableLikeOrdersUnavailable = false;
+
+function hashFilmIdsForCache(filmIds: string[]) {
+  return createHash("sha256").update(filmIds.join(",")).digest("hex");
+}
+
+async function loadCachedAnimationAxisEmbeddings(
+  filmIds: string[]
+): Promise<AnimationAxisEmbeddings> {
+  const uniqueIds = [...new Set(filmIds.filter(Boolean))].sort();
+  const cacheKey = hashFilmIdsForCache(uniqueIds);
+  const now = Date.now();
+
+  if (
+    processEmbeddingCache &&
+    processEmbeddingCache.key === cacheKey &&
+    processEmbeddingCache.expiresAt > now
+  ) {
+    return processEmbeddingCache.embeddings;
+  }
+
+  // Keep vectors in-process only. Putting full embeddings in unstable_cache
+  // serializes megabytes of floats and can make warm hits slower than useful.
+  const embeddings = await loadAnimationAxisEmbeddings(
+    getAdminSupabase(),
+    uniqueIds
+  );
+  processEmbeddingCache = {
+    key: cacheKey,
+    expiresAt: now + PROCESS_EMBEDDING_TTL_MS,
+    embeddings,
+  };
+  return embeddings;
+}
+
+type CachedLikeAnchorOrder = {
+  likeAnchor: CatalogLikeAnchor;
+  orderedIds: string[];
+};
+
+function hydrateLikeAnchorOrder(
+  films: Film[],
+  likeAnchor: CatalogLikeAnchor,
+  orderedIds: string[],
+  options?: { allowPartial?: boolean }
+) {
+  const byId = new Map(films.map((film) => [film.id, film]));
+  const seen = new Set<string>();
+  const orderedFilms: Film[] = [];
+  for (const id of orderedIds) {
+    const film = byId.get(id);
+    if (!film || seen.has(id)) {
+      continue;
+    }
+    seen.add(id);
+    orderedFilms.push(film);
+  }
+
+  if (orderedFilms.length === films.length) {
+    return { likeAnchor, films: orderedFilms };
+  }
+
+  if (!options?.allowPartial || orderedFilms.length === 0) {
+    return null;
+  }
+
+  // Catalog drifted vs seed/cache — keep proximity order for known ids,
+  // append newcomers by title so the page still responds instantly.
+  const remainder = films
+    .filter((film) => !seen.has(film.id))
+    .sort((a, b) => {
+      const titleCmp = String(a.title ?? "").localeCompare(
+        String(b.title ?? ""),
+        "en",
+        { sensitivity: "base" }
+      );
+      if (titleCmp !== 0) {
+        return titleCmp;
+      }
+      return String(a.id).localeCompare(String(b.id));
+    });
+
+  return { likeAnchor, films: [...orderedFilms, ...remainder] };
+}
+
+function readSeedLikeAnchorOrder(
+  anchorFilmId: string,
+  catalogFingerprint: string
+): { orderedIds: string[]; fingerprintMatched: boolean } | null {
+  const seed =
+    likeAnchorSeedOrders?.anchors?.[
+      anchorFilmId as keyof typeof likeAnchorSeedOrders.anchors
+    ];
+  if (!seed?.orderedFilmIds?.length) {
+    return null;
+  }
+  return {
+    orderedIds: seed.orderedFilmIds.map(String),
+    fingerprintMatched: seed.catalogFingerprint === catalogFingerprint,
+  };
+}
+
+function markDurableLikeOrdersUnavailable(error: unknown) {
+  const message =
+    error && typeof error === "object" && "message" in error
+      ? String((error as { message?: unknown }).message ?? "")
+      : String(error ?? "");
+  if (/film_catalog_like_orders|schema cache|does not exist/i.test(message)) {
+    durableLikeOrdersUnavailable = true;
+  }
+}
+
+async function readDurableLikeAnchorOrder(
+  anchorFilmId: string,
+  catalogFingerprint: string
+): Promise<CachedLikeAnchorOrder | null> {
+  if (durableLikeOrdersUnavailable) {
+    return null;
+  }
+  try {
+    const { data, error } = await getAdminSupabase()
+      .from("film_catalog_like_orders")
+      .select("ordered_film_ids, updated_at")
+      .eq("anchor_film_id", anchorFilmId)
+      .eq("catalog_fingerprint", catalogFingerprint)
+      .maybeSingle();
+    if (error) {
+      markDurableLikeOrdersUnavailable(error);
+      return null;
+    }
+    if (!data?.ordered_film_ids?.length) {
+      return null;
+    }
+    const updatedAtMs = Date.parse(String(data.updated_at ?? ""));
+    // Stale after 24h — recompute quietly.
+    if (
+      Number.isFinite(updatedAtMs) &&
+      Date.now() - updatedAtMs > 24 * 60 * 60 * 1000
+    ) {
+      return null;
+    }
+    return {
+      likeAnchor: { id: anchorFilmId, title: "" },
+      orderedIds: data.ordered_film_ids.map(String),
+    };
+  } catch (error) {
+    markDurableLikeOrdersUnavailable(error);
+    return null;
+  }
+}
+
+async function writeDurableLikeAnchorOrder(
+  anchorFilmId: string,
+  catalogFingerprint: string,
+  orderedIds: string[]
+) {
+  if (durableLikeOrdersUnavailable) {
+    return;
+  }
+  try {
+    const { error } = await getAdminSupabase()
+      .from("film_catalog_like_orders")
+      .upsert(
+        {
+          anchor_film_id: anchorFilmId,
+          catalog_fingerprint: catalogFingerprint,
+          ordered_film_ids: orderedIds,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "anchor_film_id,catalog_fingerprint" }
+      );
+    if (error) {
+      markDurableLikeOrdersUnavailable(error);
+      if (!durableLikeOrdersUnavailable) {
+        console.warn(
+          "[catalog] like-anchor order cache write skipped",
+          error
+        );
+      }
+    }
+  } catch (error) {
+    markDurableLikeOrdersUnavailable(error);
+    if (!durableLikeOrdersUnavailable) {
+      console.warn("[catalog] like-anchor order cache write skipped", error);
+    }
+  }
+}
+
+async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
+  const likeAnchor = resolveLikeAnchorFilm(films, likeRaw);
+  if (!likeAnchor) {
+    return null;
+  }
+
+  const filmIds = films.map((film) => film.id);
+  const catalogKey = hashFilmIdsForCache([...filmIds].sort());
+  const orderKey = `${likeAnchor.id}:${catalogKey}`;
+  const now = Date.now();
+
+  const memoryHit = processOrderCache.get(orderKey);
+  if (memoryHit && memoryHit.expiresAt > now) {
+    const hydrated = hydrateLikeAnchorOrder(
+      films,
+      memoryHit.likeAnchor,
+      memoryHit.orderedIds
+    );
+    if (hydrated) {
+      return hydrated;
+    }
+  }
+
+  // Baked seed first (e.g. Flow CTA): sync, no round trip. Prefer this over
+  // probing film_catalog_like_orders when that table is not on hosted yet.
+  const seedHit = readSeedLikeAnchorOrder(likeAnchor.id, catalogKey);
+  if (seedHit?.orderedIds?.length) {
+    const hydrated = hydrateLikeAnchorOrder(
+      films,
+      { id: likeAnchor.id, title: likeAnchor.title },
+      seedHit.orderedIds,
+      { allowPartial: true }
+    );
+    if (hydrated) {
+      processOrderCache.set(orderKey, {
+        key: orderKey,
+        expiresAt: now + PROCESS_ORDER_TTL_MS,
+        likeAnchor: hydrated.likeAnchor,
+        orderedIds: hydrated.films.map((film) => film.id),
+      });
+      if (!seedHit.fingerprintMatched) {
+        // Refresh durable/cache in the background when membership changed.
+        void (async () => {
+          try {
+            const ranked = await buildAnimationLikeAnchorRanking({
+              supabase: getAdminSupabase(),
+              films: films.map((film) => ({ id: film.id, title: film.title })),
+              like: likeRaw,
+              loadEmbeddings: loadCachedAnimationAxisEmbeddings,
+            });
+            if (!ranked) {
+              return;
+            }
+            const orderedIds = ranked.films.map((film) => film.id);
+            processOrderCache.set(orderKey, {
+              key: orderKey,
+              expiresAt: Date.now() + PROCESS_ORDER_TTL_MS,
+              likeAnchor: ranked.likeAnchor,
+              orderedIds,
+            });
+            await writeDurableLikeAnchorOrder(
+              likeAnchor.id,
+              catalogKey,
+              orderedIds
+            );
+          } catch (error) {
+            console.warn(
+              "[catalog] like-anchor seed refresh skipped",
+              error
+            );
+          }
+        })();
+      } else {
+        void writeDurableLikeAnchorOrder(
+          likeAnchor.id,
+          catalogKey,
+          seedHit.orderedIds
+        );
+      }
+      return hydrated;
+    }
+  }
+
+  const durableHit = await readDurableLikeAnchorOrder(
+    likeAnchor.id,
+    catalogKey
+  );
+  if (durableHit?.orderedIds?.length) {
+    const hydrated = hydrateLikeAnchorOrder(
+      films,
+      { id: likeAnchor.id, title: likeAnchor.title },
+      durableHit.orderedIds
+    );
+    if (hydrated) {
+      processOrderCache.set(orderKey, {
+        key: orderKey,
+        expiresAt: now + PROCESS_ORDER_TTL_MS,
+        likeAnchor: hydrated.likeAnchor,
+        orderedIds: durableHit.orderedIds,
+      });
+      return hydrated;
+    }
+  }
+
+  const load = unstable_cache(
+    async (): Promise<CachedLikeAnchorOrder | null> => {
+      const ranked = await buildAnimationLikeAnchorRanking({
+        supabase: getAdminSupabase(),
+        films: films.map((film) => ({ id: film.id, title: film.title })),
+        like: likeRaw,
+        loadEmbeddings: loadCachedAnimationAxisEmbeddings,
+      });
+      if (!ranked) {
+        return null;
+      }
+      return {
+        likeAnchor: ranked.likeAnchor,
+        orderedIds: ranked.films.map((film) => film.id),
+      };
+    },
+    ["animation-like-anchor-order-v2", likeAnchor.id, catalogKey],
+    { revalidate: 600 }
+  );
+
+  const cached = await load();
+  if (!cached?.orderedIds?.length) {
+    return null;
+  }
+
+  processOrderCache.set(orderKey, {
+    key: orderKey,
+    expiresAt: now + PROCESS_ORDER_TTL_MS,
+    likeAnchor: cached.likeAnchor,
+    orderedIds: cached.orderedIds,
+  });
+  void writeDurableLikeAnchorOrder(
+    likeAnchor.id,
+    catalogKey,
+    cached.orderedIds
+  );
+
+  return hydrateLikeAnchorOrder(films, cached.likeAnchor, cached.orderedIds);
+}
+
 async function loadPublicCatalogBase(
   mediaType: string
 ): Promise<PublicCatalogBase> {
@@ -598,25 +961,6 @@ export async function loadPublicFilmCatalog(options?: {
   const freshTastePicksEnabled = canAccessFreshTastePicks({
     email: auth?.email,
   });
-  const recentCatalogFilmIdsPromise = freshTastePicksEnabled
-    ? loadRecentCatalogFilmIds()
-    : Promise.resolve(new Set<string>());
-
-  const [
-    publicBaseTimed,
-    personalized,
-    catalogUpdatedLabel,
-    catalogUpdatedShortLabel,
-    recentCatalogFilmIds,
-  ] = await Promise.all([
-    publicBasePromise,
-    personalizedPromise,
-    catalogUpdatedLabelPromise,
-    catalogUpdatedShortLabelPromise,
-    recentCatalogFilmIdsPromise,
-  ]);
-
-  const publicBase = publicBaseTimed.value;
 
   const likeRaw =
     typeof options?.like === "string" ? options.like.trim() : "";
@@ -627,17 +971,44 @@ export async function loadPublicFilmCatalog(options?: {
   let likeAnchorEmbeddingsMs: number | null = null;
 
   if (canLikeAnchor) {
-    const likeTimed = await timeAsyncStage(() =>
-      buildAnimationLikeAnchorRanking({
-        supabase: getAdminSupabase(),
-        films: publicBase.films,
-        like: likeRaw,
-      })
-    );
+    // Start proximity sort as soon as the public base is ready — overlap with
+    // personalized ratings/labels instead of waiting on the serial critical path.
+    const publicBaseTimed = await publicBasePromise;
+    const publicBase = publicBaseTimed.value;
+    const likeTimed = await timeAsyncStage(async () => {
+      const [cachedOrder, personalized, catalogUpdatedLabel, catalogUpdatedShortLabel] =
+        await Promise.all([
+          loadCachedLikeAnchorOrder(publicBase.films, likeRaw),
+          personalizedPromise,
+          catalogUpdatedLabelPromise,
+          catalogUpdatedShortLabelPromise,
+        ]);
+      const likeResult =
+        cachedOrder ??
+        (await buildAnimationLikeAnchorRanking({
+          supabase: getAdminSupabase(),
+          films: publicBase.films,
+          like: likeRaw,
+          loadEmbeddings: loadCachedAnimationAxisEmbeddings,
+        }));
+      return {
+        likeResult,
+        personalized,
+        catalogUpdatedLabel,
+        catalogUpdatedShortLabel,
+      };
+    });
     likeAnchorEmbeddingsMs = likeTimed.ms;
-    if (likeTimed.value) {
-      likeAnchor = likeTimed.value.likeAnchor;
-      const likeOrderedFilms = likeTimed.value.films as Film[];
+    const {
+      likeResult,
+      personalized,
+      catalogUpdatedLabel,
+      catalogUpdatedShortLabel,
+    } = likeTimed.value;
+
+    if (likeResult) {
+      likeAnchor = likeResult.likeAnchor;
+      const likeOrderedFilms = likeResult.films as Film[];
       timer.log({
         viewer: profileId ? "authenticated" : "guest",
         filmsCount: likeOrderedFilms.length,
@@ -682,6 +1053,26 @@ export async function loadPublicFilmCatalog(options?: {
       };
     }
   }
+
+  const recentCatalogFilmIdsPromise = freshTastePicksEnabled
+    ? loadRecentCatalogFilmIds()
+    : Promise.resolve(new Set<string>());
+
+  const [
+    publicBaseTimed,
+    personalized,
+    catalogUpdatedLabel,
+    catalogUpdatedShortLabel,
+    recentCatalogFilmIds,
+  ] = await Promise.all([
+    publicBasePromise,
+    personalizedPromise,
+    catalogUpdatedLabelPromise,
+    catalogUpdatedShortLabelPromise,
+    recentCatalogFilmIdsPromise,
+  ]);
+
+  const publicBase = publicBaseTimed.value;
 
   const ratedFilmIds = new Set(
     personalized.ratings.map((row) => row.film_id).filter(Boolean)

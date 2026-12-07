@@ -10,6 +10,7 @@ import RatingButtons, {
 } from "@/components/RatingButtons";
 import RatingDetailButton from "@/components/RatingDetailButton";
 import WatchlistButton from "@/components/WatchlistButton";
+import CatalogLikeAnchorButton from "@/components/CatalogLikeAnchorButton";
 import SeenItButton from "@/components/SeenItButton";
 import VibeHideButton from "@/components/VibeHideButton";
 import { getFilmPosterUrl } from "@/lib/film-poster";
@@ -109,8 +110,6 @@ export default function FilmCard(props: FilmCardProps) {
     .map((src) => String(src ?? "").trim())
     .filter(Boolean)
     .slice(0, 3);
-  // With stills, keep a small poster beside the title; stills carry the main visual.
-  const compactPoster = cardStills.length > 0;
   const moods = normalizeFilmTagList(film.moods);
   const aestheticTags = normalizeFilmTagList(film.aesthetic_tags);
   const narrativeTags = normalizeFilmTagList(film.narrative_tags);
@@ -132,6 +131,15 @@ export default function FilmCard(props: FilmCardProps) {
   ].filter(Boolean);
   const showInteractionControls =
     props.mode === "profile" || props.mode === "catalog";
+  const showCatalogLikeAnchor =
+    props.mode === "catalog" &&
+    !props.currentGuidePath &&
+    !isLiveAction;
+  // Catalog browse (and guide stills cards): small poster + circular controls.
+  // Guide classic cards without stills keep the wide poster layout.
+  const compactPoster =
+    cardStills.length > 0 ||
+    (props.mode === "catalog" && !props.currentGuidePath);
   const catalogGuideLink =
     props.mode === "catalog" ? getCatalogGuideLink(film.title) : null;
   const showCatalogGuideLink = Boolean(
@@ -453,6 +461,27 @@ export default function FilmCard(props: FilmCardProps) {
                   props.mode === "catalog" ? props.onAuthRequired : undefined
                 }
               />
+              {showCatalogLikeAnchor ? (
+                <CatalogLikeAnchorButton filmTitle={film.title} />
+              ) : null}
+              {props.mode === "catalog" &&
+              props.showRatingDetail &&
+              typeof props.initialRating === "number" ? (
+                <RatingDetailButton
+                  filmId={film.id}
+                  filmTitle={film.title}
+                  overallRating={props.initialRating}
+                  initialDetail={props.ratingDetail ?? null}
+                  onDetailChange={props.onRatingDetailChange}
+                />
+              ) : null}
+              {props.mode === "catalog" && props.onVibeHide ? (
+                <VibeHideButton
+                  filmId={film.id}
+                  filmTitle={film.title}
+                  onHidden={props.onVibeHide}
+                />
+              ) : null}
             </div>
           ) : null}
         </div>
