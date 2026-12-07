@@ -453,7 +453,9 @@ export default function GuidePageClient({
         </div>
       ) : null}
 
-      {!loadError && showGroups && visibleFilmCount > 0 ? (
+      {!loadError &&
+      showGroups &&
+      !(showQuickFilters && visibleFilmCount === 0) ? (
         <GuideEditorialGroups
           groups={visibleGroups}
           profileId={profileId}
