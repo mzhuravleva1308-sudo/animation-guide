@@ -4,26 +4,47 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { lockBodyScroll } from "@/lib/modal-body-scroll-lock";
 import {
+  getCachedVimeoThumbUrl,
+  resolveVimeoThumbUrl,
+  takePreparedTrailerModalIframe,
+  vimeoEmbedSrc,
   youtubeEmbedSrc,
   youtubeThumbUrl,
 } from "@/lib/youtube-embed-warmup";
 
+export type TrailerLightboxProvider = "youtube" | "vimeo";
+
 type TrailerLightboxProps = {
   title: string;
-  youtubeVideoId: string;
-  youtubeWatchUrl: string;
+  provider: TrailerLightboxProvider;
+  videoId: string;
+  watchUrl: string;
   onClose: () => void;
 };
 
 export default function TrailerLightbox({
   title,
-  youtubeVideoId,
-  youtubeWatchUrl,
+  provider,
+  videoId,
+  watchUrl,
   onClose,
 }: TrailerLightboxProps) {
   const titleId = useId();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [playerReady, setPlayerReady] = useState(false);
+  const [vimeoThumb, setVimeoThumb] = useState<string | null>(() =>
+    provider === "vimeo" ? getCachedVimeoThumbUrl(videoId) : null
+  );
+  const openLabel =
+    provider === "vimeo" ? "Open on Vimeo" : "Open on YouTube";
+  const openTestId =
+    provider === "vimeo"
+      ? "trailer-lightbox-open-vimeo"
+      : "trailer-lightbox-open-youtube";
+  const posterSrc =
+    provider === "youtube"
+      ? youtubeThumbUrl(videoId)
+      : vimeoThumb;
 
   useEffect(() => {
     const unlock = lockBodyScroll(window.scrollY);
@@ -42,25 +63,59 @@ export default function TrailerLightbox({
   }, [onClose]);
 
   useEffect(() => {
+    if (provider !== "vimeo") return;
+    let cancelled = false;
+    void resolveVimeoThumbUrl(videoId).then((thumb) => {
+      if (!cancelled && thumb) setVimeoThumb(thumb);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [provider, videoId]);
+
+  useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
 
-    // Always a fresh autoplay iframe. Reusing a hidden warm player goes stale
-    // after a few seconds (YouTube pauses offscreen media) and feels slower.
-    const iframe = document.createElement("iframe");
-    iframe.title = `${title} trailer`;
-    iframe.src = youtubeEmbedSrc(youtubeVideoId, { autoplay: true });
-    iframe.allow =
-      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-    iframe.allowFullscreen = true;
+    // Prefer iframe prepared in the click handler (keeps unmuted autoplay gesture).
+    // Otherwise create a fresh one — Vimeo stays unmuted; browser may require a
+    // second tap inside the player if autoplay without gesture is blocked.
+    const prepared = takePreparedTrailerModalIframe({ provider, videoId });
+    const iframe =
+      prepared ??
+      (() => {
+        const fresh = document.createElement("iframe");
+        fresh.title = `${title} trailer`;
+        fresh.src =
+          provider === "vimeo"
+            ? vimeoEmbedSrc(videoId, {
+                autoplay: true,
+                muted: false,
+                preload: true,
+              })
+            : youtubeEmbedSrc(videoId, { autoplay: true });
+        fresh.allow =
+          provider === "vimeo"
+            ? "autoplay; fullscreen; picture-in-picture; encrypted-media"
+            : "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        fresh.allowFullscreen = true;
+        return fresh;
+      })();
+
     iframe.style.cssText = "width:100%;height:100%;border:0;";
-    iframe.addEventListener("load", () => setPlayerReady(true), { once: true });
+    if (prepared) {
+      // Prepared iframe may already have fired load while parked offscreen.
+      iframe.addEventListener("load", () => setPlayerReady(true), { once: true });
+      setPlayerReady(true);
+    } else {
+      iframe.addEventListener("load", () => setPlayerReady(true), { once: true });
+    }
     host.appendChild(iframe);
 
     return () => {
       iframe.remove();
     };
-  }, [title, youtubeVideoId]);
+  }, [provider, title, videoId]);
 
   if (typeof document === "undefined") {
     return null;
@@ -91,13 +146,13 @@ export default function TrailerLightbox({
           </p>
           <div className="flex shrink-0 items-center gap-2">
             <a
-              href={youtubeWatchUrl}
+              href={watchUrl}
               target="_blank"
               rel="noreferrer"
-              data-testid="trailer-lightbox-open-youtube"
+              data-testid={openTestId}
               className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/25"
             >
-              Open on YouTube
+              {openLabel}
             </a>
             <button
               type="button"
@@ -115,11 +170,15 @@ export default function TrailerLightbox({
         <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-2xl">
           {!playerReady ? (
             <div className="absolute inset-0 z-10">
-              <img
-                src={youtubeThumbUrl(youtubeVideoId)}
-                alt=""
-                className="h-full w-full object-cover opacity-80"
-              />
+              {posterSrc ? (
+                <img
+                  src={posterSrc}
+                  alt=""
+                  className="h-full w-full object-cover opacity-80"
+                />
+              ) : (
+                <div className="h-full w-full bg-black" />
+              )}
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45">
                 <span
                   aria-hidden="true"

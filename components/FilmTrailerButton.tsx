@@ -3,12 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { captureAnalyticsEvent } from "@/lib/analytics";
 import {
+  prepareTrailerModalIframe,
+  warmFirstVimeoEmbedOnPage,
   warmFirstYoutubeEmbedOnPage,
+  warmVimeoEmbedConnections,
   warmYoutubeEmbedConnections,
+  vimeoWatchUrl,
 } from "@/lib/youtube-embed-warmup";
-import { parseYoutubeVideoId } from "@/lib/youtube-trailer-availability.mjs";
+import {
+  parseVimeoVideoId,
+  parseYoutubeVideoId,
+} from "@/lib/youtube-trailer-availability.mjs";
 import TrackedExternalLink from "@/components/TrackedExternalLink";
-import TrailerLightbox from "@/components/TrailerLightbox";
+import TrailerLightbox, {
+  type TrailerLightboxProvider,
+} from "@/components/TrailerLightbox";
 
 type FilmTrailerButtonProps = {
   filmId: string;
@@ -16,7 +25,7 @@ type FilmTrailerButtonProps = {
   trailerUrl: string;
   trailerVideoId?: string | null;
   variant?: "overlay" | "inline";
-  /** `modal` = in-page YouTube lightbox (Flow guide only for now). */
+  /** `modal` = in-page YouTube/Vimeo lightbox. */
   openMode?: "modal" | "external";
 };
 
@@ -37,6 +46,19 @@ function PlayIcon() {
   );
 }
 
+function resolveVimeoId(
+  trailerUrl: string,
+  trailerVideoId?: string | null
+): string | null {
+  const fromUrl = parseVimeoVideoId(trailerUrl);
+  if (fromUrl) return fromUrl;
+  const field =
+    typeof trailerVideoId === "string" ? trailerVideoId.trim() : "";
+  if (!field) return null;
+  if (/^\d+$/.test(field)) return field;
+  return parseVimeoVideoId(field);
+}
+
 export default function FilmTrailerButton({
   filmId,
   filmTitle,
@@ -51,20 +73,35 @@ export default function FilmTrailerButton({
   const youtubeId =
     (fromField && parseYoutubeVideoId(fromField)) ||
     parseYoutubeVideoId(trailerUrl);
+  const vimeoId = youtubeId
+    ? null
+    : resolveVimeoId(trailerUrl, trailerVideoId);
+  const provider: TrailerLightboxProvider | null = youtubeId
+    ? "youtube"
+    : vimeoId
+      ? "vimeo"
+      : null;
+  const videoId = youtubeId || vimeoId;
   const className = variant === "overlay" ? overlayClassName : inlineClassName;
-  const youtubeWatchUrl = youtubeId
+  const watchUrl = youtubeId
     ? `https://www.youtube.com/watch?v=${youtubeId}`
-    : trailerUrl;
-  const useModal = openMode === "modal" && Boolean(youtubeId);
+    : vimeoId
+      ? vimeoWatchUrl(vimeoId)
+      : trailerUrl;
+  const useModal = openMode === "modal" && Boolean(provider && videoId);
 
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    if (!useModal || !youtubeId) return;
-    warmFirstYoutubeEmbedOnPage(youtubeId);
-  }, [useModal, youtubeId]);
+    if (!useModal || !videoId || !provider) return;
+    if (provider === "youtube") {
+      warmFirstYoutubeEmbedOnPage(videoId);
+    } else {
+      warmFirstVimeoEmbedOnPage(videoId);
+    }
+  }, [provider, useModal, videoId]);
 
-  if (!useModal) {
+  if (!useModal || !provider || !videoId) {
     return (
       <TrackedExternalLink
         href={trailerUrl}
@@ -94,21 +131,52 @@ export default function FilmTrailerButton({
         data-testid="film-trailer-link"
         data-guide-click="trailer"
         className={className}
-        onPointerEnter={() => warmYoutubeEmbedConnections(youtubeId)}
-        onFocus={() => warmYoutubeEmbedConnections(youtubeId)}
+        onPointerEnter={() => {
+          if (provider === "youtube") {
+            warmYoutubeEmbedConnections(videoId);
+          } else {
+            warmVimeoEmbedConnections(videoId);
+          }
+        }}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          // Start CDN/player warm before click completes — Vimeo is colder than YT.
+          if (provider === "youtube") {
+            warmYoutubeEmbedConnections(videoId);
+          } else {
+            warmVimeoEmbedConnections(videoId);
+          }
+        }}
+        onFocus={() => {
+          if (provider === "youtube") {
+            warmYoutubeEmbedConnections(videoId);
+          } else {
+            warmVimeoEmbedConnections(videoId);
+          }
+        }}
         onClick={(event) => {
           event.stopPropagation();
-          warmYoutubeEmbedConnections(youtubeId);
+          if (provider === "youtube") {
+            warmYoutubeEmbedConnections(videoId);
+          } else {
+            warmVimeoEmbedConnections(videoId);
+          }
+          // Sync with the click gesture so Vimeo unmuted autoplay is allowed.
+          prepareTrailerModalIframe({
+            provider,
+            videoId,
+            title: filmTitle,
+          });
           captureAnalyticsEvent("trailer_link_clicked", {
             film_id: filmId,
             film_title: filmTitle,
             provider: "film_card_trailer",
             open_mode: "modal",
+            trailer_provider: provider,
             source_path: window.location.pathname,
           });
           setOpen(true);
         }}
-        onPointerDown={(event) => event.stopPropagation()}
       >
         <PlayIcon />
         <span>Trailer</span>
@@ -116,8 +184,9 @@ export default function FilmTrailerButton({
       {open ? (
         <TrailerLightbox
           title={filmTitle}
-          youtubeVideoId={youtubeId!}
-          youtubeWatchUrl={youtubeWatchUrl}
+          provider={provider}
+          videoId={videoId}
+          watchUrl={watchUrl}
           onClose={close}
         />
       ) : null}

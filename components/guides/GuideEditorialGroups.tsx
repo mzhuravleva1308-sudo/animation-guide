@@ -257,6 +257,7 @@ export default function GuideEditorialGroups({
 
           const index = cardIndex;
           cardIndex += 1;
+          const stills = guideItemStills(item);
           const card = (
             <FilmEngageTracker
               filmId={item.film.id}
@@ -268,7 +269,7 @@ export default function GuideEditorialGroups({
                 mode="catalog"
                 film={item.film}
                 lazyLoadPoster={index >= 1}
-                stills={guideItemStills(item)}
+                stills={stills}
                 profileId={profileId}
                 profileSlug={profileSlug}
                 initialRating={filmRatings[item.film.id] ?? null}
@@ -280,11 +281,7 @@ export default function GuideEditorialGroups({
                 hideFestivalBadges={hideFestivalBadges}
                 ratingOnboardingHint={getHintForIndex(index)}
                 onDismissRatingOnboarding={onDismissRatingOnboarding}
-                trailerOpenMode={
-                  currentGuidePath === "/guides/films-like-flow"
-                    ? "modal"
-                    : "external"
-                }
+                trailerOpenMode={stills.length > 0 ? "modal" : "external"}
               />
             </FilmEngageTracker>
           );
