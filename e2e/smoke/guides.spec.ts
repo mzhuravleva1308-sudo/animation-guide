@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const PATH = "/guides/films-like-flow";
 const TITLE = "9 Movies Like Flow | Resonale";
 const DESCRIPTION =
-  "Nine films like Flow to watch next — quiet storytelling, emotional animal characters, and strange, beautiful worlds.";
+  "Loved Flow (2024) for its quiet storytelling, emotional animal characters, or sense of adventure? Find more of what you loved in these 9 animated films.";
 
 test.describe("Films like Flow guide", () => {
   test("has dedicated metadata and noindex when the guide is incomplete", async ({ request }) => {
@@ -11,6 +11,11 @@ test.describe("Films like Flow guide", () => {
 
     expect(response.status()).toBe(200);
     const html = await response.text();
+    const firstHead = html.slice(0, html.indexOf("</head>") + "</head>".length);
+    expect(firstHead).toContain("<title>");
+    expect(firstHead).toMatch(/rel="canonical"/);
+    expect(firstHead).toMatch(/name="robots"/);
+
     const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "").replaceAll(
       "&amp;",
       "&"
@@ -27,12 +32,18 @@ test.describe("Films like Flow guide", () => {
     const unavailable = html.includes("This guide is temporarily unavailable.");
     if (unavailable) {
       expect(html).toMatch(/noindex/i);
+      expect(firstHead).toMatch(/noindex/i);
     } else {
       expect(html).not.toMatch(/noindex/i);
+      expect(firstHead).toMatch(/content="index,/);
       expect(html).toMatch(/CollectionPage/);
       expect(html).toMatch(/ItemList/);
       expect(html).toContain("https://resonale.com/#maria");
       expect(html).toMatch(/"@type":"Person"/);
+      // Editorial body in HTML without relying on Suspense $RC replacement.
+      expect(html).toContain('data-testid="film-list"');
+      expect(html).toContain('data-testid="guide-film-note"');
+      expect(html).not.toContain('data-testid="guide-page-pending"');
     }
   });
 

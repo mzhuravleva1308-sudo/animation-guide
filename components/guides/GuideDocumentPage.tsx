@@ -1,6 +1,4 @@
-import { Suspense } from "react";
 import GuidePageClient from "@/components/guides/GuidePageClient";
-import GuidePagePendingShell from "@/components/guides/GuidePagePendingShell";
 import type { FestivalYearOption } from "@/components/festivals/FestivalYearSwitcher";
 import {
   buildGuideJsonLd,
@@ -202,11 +200,14 @@ async function GuideDocumentBody({
 }
 
 /**
- * Guide + festival award document: paint static top immediately, stream films.
- * Sync wrapper so soft-nav hits Suspense fallback without waiting on auth/DB.
- * Pending shell is not GuidePageClient (avoids soft-nav stuck pending).
+ * Guide + festival award document.
+ * Awaits catalog + auth in one pass so the initial HTML includes the full
+ * editorial body (no Suspense/$RC hidden slot). Segment loading.tsx was
+ * removed so async generateMetadata can land in the first </head> together
+ * with a correct noindex completeness check — a loading boundary was
+ * flushing an empty head before metadata resolved.
  */
-export default function GuideDocumentPage({
+export default async function GuideDocumentPage({
   guide,
   path,
   description,
@@ -214,31 +215,14 @@ export default function GuideDocumentPage({
   pageTestId = "guide-page",
   yearSwitcher = null,
 }: GuideDocumentPageProps) {
-  const attribution = guideAttribution(guide.slug);
-
   return (
-    <Suspense
-      fallback={
-        <GuidePagePendingShell
-          auth={null}
-          content={guide}
-          postAuthPath={path}
-          sectionLink={sectionLink}
-          pageTestId={pageTestId}
-          yearSwitcher={yearSwitcher}
-          authorName={attribution.authorName}
-          updatedAt={attribution.updatedAt}
-        />
-      }
-    >
-      <GuideDocumentBody
-        guide={guide}
-        path={path}
-        description={description}
-        sectionLink={sectionLink}
-        pageTestId={pageTestId}
-        yearSwitcher={yearSwitcher}
-      />
-    </Suspense>
+    <GuideDocumentBody
+      guide={guide}
+      path={path}
+      description={description}
+      sectionLink={sectionLink}
+      pageTestId={pageTestId}
+      yearSwitcher={yearSwitcher}
+    />
   );
 }

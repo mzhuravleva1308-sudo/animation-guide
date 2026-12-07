@@ -57,6 +57,24 @@ test.describe("Public SEO basics", () => {
     expect(body).not.toMatch(/Disallow:\s*\/_next/i);
   });
 
+  test("films-like-flow puts title canonical robots in the first head", async ({
+    request,
+  }) => {
+    const response = await request.get("/guides/films-like-flow");
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    const headEnd = html.indexOf("</head>");
+    expect(headEnd).toBeGreaterThan(0);
+    const firstHead = html.slice(0, headEnd);
+    expect(firstHead).toContain("9 Movies Like Flow | Resonale");
+    expect(firstHead).toContain('rel="canonical"');
+    expect(firstHead).toContain("films-like-flow");
+    expect(firstHead).toMatch(/name="robots"/);
+    expect(firstHead).not.toMatch(/noindex/i);
+    expect(html).toContain('data-testid="film-list"');
+    expect(html).not.toContain('data-testid="guide-page-pending"');
+  });
+
   test("sitemap.xml lists the public homepage and editorial guides, not legal pages", async ({
     request,
   }) => {

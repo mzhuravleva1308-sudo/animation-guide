@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import {
   GUIDE_DOCUMENT_AUTHOR,
 } from "@/lib/guides/guide-document-attribution.mjs";
+import {
+  checkGuideCatalogCompleteness,
+  resolveEarlyGuideShareImage,
+} from "@/lib/guides/check-guide-catalog-completeness";
 import { findPublicGuideLinkBySlug } from "@/lib/guides/public-guide-links.mjs";
 import { resolveGuidePrimaryImage } from "@/lib/guides/resolve-guide-primary-image.mjs";
-import { loadGuidePage } from "@/lib/load-guide-page";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/public-site-origin";
 import { SITE_OG_IMAGE_PATH } from "@/lib/site-seo";
 import type { Film } from "@/types/film";
@@ -115,12 +118,18 @@ export function buildGuideDocumentMetadata({
   };
 }
 
-type GuideRouteContent = Parameters<typeof loadGuidePage>[0];
+type GuideRouteContent = {
+  slug: string;
+  h1: string;
+  anchorTitle?: string;
+  catalogFilter?: unknown;
+  groups: unknown[];
+};
 
 /**
- * Dynamic guide/festival metadata: poster (or site OG fallback).
- * noindex only when listed films are missing from the catalog (incomplete
- * document). Transient load failures throw → 5xx instead of noindex.
+ * Guide/festival metadata without full loadGuidePage (no auth/ratings/watchlists).
+ * Uses a lightweight catalog title check so incomplete guides stay noindex.
+ * Transient title-query failures throw → 5xx (same contract as body).
  */
 export async function buildGuideRouteMetadata({
   guide,
@@ -133,11 +142,13 @@ export async function buildGuideRouteMetadata({
   description: string;
   titleH1?: string;
 }): Promise<Metadata> {
-  const page = await loadGuidePage(guide);
-  assertGuideFilmsLoaded(page);
-  const indexable = page.missingTitles.length === 0;
-  const imageUrl =
-    resolveGuideShareImage(page, { slug: guide.slug }) ?? SITE_OG_IMAGE_PATH;
+  const completeness = await checkGuideCatalogCompleteness(
+    guide as Parameters<typeof checkGuideCatalogCompleteness>[0]
+  );
+  assertGuideFilmsLoaded(completeness);
+
+  const indexable = completeness.missingTitles.length === 0;
+  const imageUrl = await resolveEarlyGuideShareImage(guide);
   const indexMeta = findPublicGuideLinkBySlug(guide.slug);
 
   return buildGuideDocumentMetadata({
