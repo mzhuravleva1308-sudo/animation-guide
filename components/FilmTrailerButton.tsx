@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { captureAnalyticsEvent } from "@/lib/analytics";
 import {
-  prepareTrailerModalIframe,
+  playTrailerPlayerInHost,
   warmFirstVimeoEmbedOnPage,
   warmFirstYoutubeEmbedOnPage,
+  warmTrailerPlayerInHost,
   warmVimeoEmbedConnections,
   warmYoutubeEmbedConnections,
   vimeoWatchUrl,
@@ -68,6 +70,8 @@ export default function FilmTrailerButton({
   openMode = "external",
 }: FilmTrailerButtonProps) {
   const [open, setOpen] = useState(false);
+  const [shellMounted, setShellMounted] = useState(false);
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const fromField =
     typeof trailerVideoId === "string" ? trailerVideoId.trim() : "";
   const youtubeId =
@@ -92,6 +96,29 @@ export default function FilmTrailerButton({
 
   const close = useCallback(() => setOpen(false), []);
 
+  const warmIntoHost = useCallback(() => {
+    if (!provider || !videoId || !hostRef.current) return;
+    warmTrailerPlayerInHost({
+      provider,
+      videoId,
+      title: filmTitle,
+      host: hostRef.current,
+    });
+  }, [filmTitle, provider, videoId]);
+
+  const ensureShellAndWarm = useCallback(() => {
+    if (!provider || !videoId) return;
+    if (provider === "youtube") {
+      warmYoutubeEmbedConnections(videoId);
+    } else {
+      warmVimeoEmbedConnections(videoId);
+    }
+    if (!shellMounted) {
+      flushSync(() => setShellMounted(true));
+    }
+    warmIntoHost();
+  }, [provider, shellMounted, videoId, warmIntoHost]);
+
   useEffect(() => {
     if (!useModal || !videoId || !provider) return;
     if (provider === "youtube") {
@@ -100,6 +127,37 @@ export default function FilmTrailerButton({
       warmFirstVimeoEmbedOnPage(videoId);
     }
   }, [provider, useModal, videoId]);
+
+  // Mount the player host early (idle) so iOS can play unmuted on the first tap.
+  // Creating the iframe only inside click loses the gesture across the cross-origin load.
+  useEffect(() => {
+    if (!useModal || shellMounted) return;
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number }
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+    const mount = () => setShellMounted(true);
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(mount, { timeout: 1200 });
+    } else {
+      timeoutId = window.setTimeout(mount, 400);
+    }
+    return () => {
+      if (idleId != null) win.cancelIdleCallback?.(idleId);
+      if (timeoutId != null) window.clearTimeout(timeoutId);
+    };
+  }, [shellMounted, useModal]);
+
+  // After the lightbox shell mounts, warm into its host (desktop hover / iOS prep).
+  useEffect(() => {
+    if (!shellMounted) return;
+    warmIntoHost();
+  }, [shellMounted, warmIntoHost]);
 
   if (!useModal || !provider || !videoId) {
     return (
@@ -131,42 +189,28 @@ export default function FilmTrailerButton({
         data-testid="film-trailer-link"
         data-guide-click="trailer"
         className={className}
-        onPointerEnter={() => {
-          if (provider === "youtube") {
-            warmYoutubeEmbedConnections(videoId);
-          } else {
-            warmVimeoEmbedConnections(videoId);
-          }
-        }}
+        onPointerEnter={ensureShellAndWarm}
         onPointerDown={(event) => {
           event.stopPropagation();
-          // Start CDN/player warm before click completes — Vimeo is colder than YT.
-          if (provider === "youtube") {
-            warmYoutubeEmbedConnections(videoId);
-          } else {
-            warmVimeoEmbedConnections(videoId);
-          }
+          ensureShellAndWarm();
         }}
-        onFocus={() => {
-          if (provider === "youtube") {
-            warmYoutubeEmbedConnections(videoId);
-          } else {
-            warmVimeoEmbedConnections(videoId);
-          }
-        }}
+        onFocus={ensureShellAndWarm}
         onClick={(event) => {
           event.stopPropagation();
-          if (provider === "youtube") {
-            warmYoutubeEmbedConnections(videoId);
-          } else {
-            warmVimeoEmbedConnections(videoId);
+          // Mount shell + open lightbox in this gesture turn, then play in-host.
+          if (!shellMounted) {
+            flushSync(() => setShellMounted(true));
           }
-          // Sync with the click gesture so Vimeo unmuted autoplay is allowed.
-          prepareTrailerModalIframe({
-            provider,
-            videoId,
-            title: filmTitle,
-          });
+          flushSync(() => setOpen(true));
+          const host = hostRef.current;
+          if (host) {
+            playTrailerPlayerInHost({
+              provider,
+              videoId,
+              title: filmTitle,
+              host,
+            });
+          }
           captureAnalyticsEvent("trailer_link_clicked", {
             film_id: filmId,
             film_title: filmTitle,
@@ -175,19 +219,28 @@ export default function FilmTrailerButton({
             trailer_provider: provider,
             source_path: window.location.pathname,
           });
-          setOpen(true);
         }}
       >
         <PlayIcon />
         <span>Trailer</span>
       </button>
-      {open ? (
+      {shellMounted ? (
         <TrailerLightbox
           title={filmTitle}
           provider={provider}
           videoId={videoId}
           watchUrl={watchUrl}
+          open={open}
           onClose={close}
+          onHostReady={(host) => {
+            hostRef.current = host;
+            warmTrailerPlayerInHost({
+              provider,
+              videoId,
+              title: filmTitle,
+              host,
+            });
+          }}
         />
       ) : null}
     </>

@@ -21,6 +21,28 @@ const preloadIframes = new Map<string, HTMLIFrameElement>();
 const vimeoThumbCache = new Map<string, string>();
 const vimeoThumbInflight = new Map<string, Promise<string | null>>();
 
+type TrailerProvider = "youtube" | "vimeo";
+
+type PreparedTrailerPlayer = {
+  key: string;
+  provider: TrailerProvider;
+  videoId: string;
+  iframe: HTMLIFrameElement;
+  host: HTMLElement;
+  ready: boolean;
+  // YouTube IFrame API player, when available.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ytPlayer?: any;
+  // Vimeo Player API instance, when available.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  vimeoPlayer?: any;
+};
+
+const preparedPlayers = new Map<string, PreparedTrailerPlayer>();
+
+let youtubeApiPromise: Promise<void> | null = null;
+let vimeoApiPromise: Promise<void> | null = null;
+
 function appendPreconnect(hrefs: readonly string[]): void {
   if (typeof document === "undefined") return;
   for (const href of hrefs) {
@@ -54,15 +76,25 @@ function youtubeThumbUrl(videoId: string) {
 
 export function youtubeEmbedSrc(
   videoId: string,
-  options: { autoplay?: boolean } = {}
+  options: { autoplay?: boolean; muted?: boolean } = {}
 ) {
   const params = new URLSearchParams({
     rel: "0",
     playsinline: "1",
     enablejsapi: "1",
   });
+  if (typeof window !== "undefined" && window.location?.origin) {
+    params.set("origin", window.location.origin);
+  }
   if (options.autoplay) {
     params.set("autoplay", "1");
+  }
+  // Explicit mute flag: mobile browsers often ignore unmuted autoplay without a
+  // sticky gesture / Player API play() call.
+  if (options.muted === true) {
+    params.set("mute", "1");
+  } else if (options.muted === false) {
+    params.set("mute", "0");
   }
   return `https://www.youtube.com/embed/${encodeURIComponent(
     videoId
@@ -84,114 +116,15 @@ export function vimeoEmbedSrc(
   if (options.autoplay) {
     params.set("autoplay", "1");
   }
-  // Default unmuted. Pass muted:true only as a no-gesture fallback.
-  if (options.muted) {
-    params.set("muted", "1");
-  }
+  // Always set muted explicitly — omitting it is treated as muted on some mobile WebViews.
+  params.set("muted", options.muted ? "1" : "0");
   return `https://player.vimeo.com/video/${encodeURIComponent(
     videoId
   )}?${params.toString()}`;
 }
 
-type PreparedModalIframe = {
-  key: string;
-  iframe: HTMLIFrameElement;
-};
-
-/** Created synchronously in the click handler so unmuted autoplay keeps user gesture. */
-let preparedModalIframe: PreparedModalIframe | null = null;
-
-function trailerModalKey(
-  provider: "youtube" | "vimeo",
-  videoId: string
-): string {
+function trailerPlayerKey(provider: TrailerProvider, videoId: string): string {
   return `${provider}:${videoId}`;
-}
-
-function buildTrailerIframe(options: {
-  provider: "youtube" | "vimeo";
-  videoId: string;
-  title: string;
-  muted?: boolean;
-}): HTMLIFrameElement {
-  const { provider, videoId, title, muted = false } = options;
-  const iframe = document.createElement("iframe");
-  iframe.title = `${title} trailer`;
-  iframe.src =
-    provider === "vimeo"
-      ? vimeoEmbedSrc(videoId, {
-          autoplay: true,
-          muted,
-          preload: true,
-        })
-      : youtubeEmbedSrc(videoId, { autoplay: true });
-  iframe.allow =
-    provider === "vimeo"
-      ? "autoplay; fullscreen; picture-in-picture; encrypted-media"
-      : "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  iframe.allowFullscreen = true;
-  iframe.style.cssText = "width:100%;height:100%;border:0;";
-  return iframe;
-}
-
-/**
- * Must run inside the click handler (same turn as user activation) so Vimeo
- * unmuted autoplay is allowed. Append to the document immediately, then
- * TrailerLightbox moves the same iframe into the modal host.
- */
-export function prepareTrailerModalIframe(options: {
-  provider: "youtube" | "vimeo";
-  videoId: string;
-  title: string;
-}): void {
-  if (typeof document === "undefined") return;
-  const { provider, videoId, title } = options;
-  const id =
-    provider === "vimeo"
-      ? normalizeVimeoId(videoId)
-      : normalizeYoutubeId(videoId);
-  if (!id) return;
-
-  if (preparedModalIframe) {
-    preparedModalIframe.iframe.remove();
-    preparedModalIframe = null;
-  }
-
-  const iframe = buildTrailerIframe({
-    provider,
-    videoId: id,
-    title,
-    muted: false,
-  });
-  // Park in the DOM during the click turn so unmuted autoplay is granted.
-  iframe.style.cssText =
-    "position:fixed;width:1px;height:1px;left:-100vw;top:0;opacity:0;pointer-events:none;border:0;";
-  document.body.appendChild(iframe);
-
-  preparedModalIframe = {
-    key: trailerModalKey(provider, id),
-    iframe,
-  };
-}
-
-export function takePreparedTrailerModalIframe(options: {
-  provider: "youtube" | "vimeo";
-  videoId: string;
-}): HTMLIFrameElement | null {
-  const { provider, videoId } = options;
-  const id =
-    provider === "vimeo"
-      ? normalizeVimeoId(videoId)
-      : normalizeYoutubeId(videoId);
-  if (!id || !preparedModalIframe) return null;
-  if (preparedModalIframe.key !== trailerModalKey(provider, id)) return null;
-  const iframe = preparedModalIframe.iframe;
-  preparedModalIframe = null;
-  return iframe;
-}
-
-export function vimeoWatchUrl(videoId: string) {
-  return `https://vimeo.com/${encodeURIComponent(videoId)}`;
 }
 
 function normalizeYoutubeId(videoId?: string | null): string | null {
@@ -204,6 +137,414 @@ function normalizeVimeoId(videoId?: string | null): string | null {
   const id = typeof videoId === "string" ? videoId.trim() : "";
   if (!id || !/^\d+$/.test(id)) return null;
   return id;
+}
+
+function loadScript(src: string, id: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof document === "undefined") {
+      reject(new Error("no document"));
+      return;
+    }
+    const existing = document.getElementById(id) as HTMLScriptElement | null;
+    if (existing) {
+      if (existing.dataset.loaded === "1") {
+        resolve();
+        return;
+      }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener(
+        "error",
+        () => reject(new Error(`Failed to load ${src}`)),
+        { once: true }
+      );
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = id;
+    script.src = src;
+    script.async = true;
+    script.addEventListener(
+      "load",
+      () => {
+        script.dataset.loaded = "1";
+        resolve();
+      },
+      { once: true }
+    );
+    script.addEventListener(
+      "error",
+      () => reject(new Error(`Failed to load ${src}`)),
+      { once: true }
+    );
+    document.head.appendChild(script);
+  });
+}
+
+function ensureYoutubeApi(): Promise<void> {
+  if (typeof window === "undefined") return Promise.reject(new Error("no window"));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const w = window as any;
+  if (w.YT?.Player) return Promise.resolve();
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise((resolve, reject) => {
+    const prior = w.onYouTubeIframeAPIReady;
+    w.onYouTubeIframeAPIReady = () => {
+      try {
+        if (typeof prior === "function") prior();
+      } finally {
+        resolve();
+      }
+    };
+    loadScript("https://www.youtube.com/iframe_api", "youtube-iframe-api").catch(
+      reject
+    );
+    // API may already be mid-load from another copy of the script.
+    const started = Date.now();
+    const poll = window.setInterval(() => {
+      if (w.YT?.Player) {
+        window.clearInterval(poll);
+        resolve();
+      } else if (Date.now() - started > 15000) {
+        window.clearInterval(poll);
+        reject(new Error("YouTube API timeout"));
+      }
+    }, 50);
+  });
+
+  return youtubeApiPromise;
+}
+
+function ensureVimeoApi(): Promise<void> {
+  if (typeof window === "undefined") return Promise.reject(new Error("no window"));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const w = window as any;
+  if (w.Vimeo?.Player) return Promise.resolve();
+  if (vimeoApiPromise) return vimeoApiPromise;
+
+  vimeoApiPromise = loadScript(
+    "https://player.vimeo.com/api/player.js",
+    "vimeo-player-api"
+  ).then(() => {
+    if (!w.Vimeo?.Player) throw new Error("Vimeo API missing after load");
+  });
+
+  return vimeoApiPromise;
+}
+
+function buildBareIframe(options: {
+  provider: TrailerProvider;
+  videoId: string;
+  title: string;
+  autoplay: boolean;
+  muted: boolean;
+}): HTMLIFrameElement {
+  const { provider, videoId, title, autoplay, muted } = options;
+  const iframe = document.createElement("iframe");
+  iframe.title = `${title} trailer`;
+  iframe.src =
+    provider === "vimeo"
+      ? vimeoEmbedSrc(videoId, {
+          autoplay,
+          muted,
+          preload: true,
+        })
+      : youtubeEmbedSrc(videoId, { autoplay, muted });
+  iframe.allow =
+    provider === "vimeo"
+      ? "autoplay; fullscreen; picture-in-picture; encrypted-media"
+      : "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+  iframe.style.cssText = "width:100%;height:100%;border:0;";
+  iframe.dataset.trailerPlayer = trailerPlayerKey(provider, videoId);
+  return iframe;
+}
+
+/**
+ * Prepare a player inside `host` before the tap finishes loading media.
+ * Never move the iframe after attach — relocating reloads it and drops iOS gestures.
+ */
+export function warmTrailerPlayerInHost(options: {
+  provider: TrailerProvider;
+  videoId: string;
+  title: string;
+  host: HTMLElement;
+}): void {
+  if (typeof document === "undefined") return;
+  const { provider, title, host } = options;
+  const id =
+    provider === "vimeo"
+      ? normalizeVimeoId(options.videoId)
+      : normalizeYoutubeId(options.videoId);
+  if (!id) return;
+
+  const key = trailerPlayerKey(provider, id);
+  const existing = preparedPlayers.get(key);
+  if (existing) {
+    if (existing.host !== host && !host.contains(existing.iframe)) {
+      // Already living in another host — leave it (avoid reload).
+      return;
+    }
+    if (!host.contains(existing.iframe)) {
+      host.appendChild(existing.iframe);
+      existing.host = host;
+    }
+    return;
+  }
+
+  if (provider === "youtube") ensureYoutubePreconnect();
+  else ensureVimeoPreconnect();
+
+  // Clear stale children from a previous video in this host.
+  while (host.firstChild) host.removeChild(host.firstChild);
+
+  const iframe = buildBareIframe({
+    provider,
+    videoId: id,
+    title,
+    autoplay: false,
+    muted: false,
+  });
+  iframe.id = `trailer-player-${provider}-${id}`;
+  host.appendChild(iframe);
+
+  const prepared: PreparedTrailerPlayer = {
+    key,
+    provider,
+    videoId: id,
+    iframe,
+    host,
+    ready: false,
+  };
+  preparedPlayers.set(key, prepared);
+
+  if (provider === "youtube") {
+    void ensureYoutubeApi()
+      .then(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const YT = (window as any).YT;
+        if (!YT?.Player || !preparedPlayers.has(key)) return;
+        prepared.ytPlayer = new YT.Player(iframe, {
+          events: {
+            onReady: () => {
+              const current = preparedPlayers.get(key);
+              if (current) current.ready = true;
+            },
+          },
+        });
+      })
+      .catch(() => {
+        // Fallback path uses autoplay URL params on click.
+        const current = preparedPlayers.get(key);
+        if (current) current.ready = true;
+      });
+    return;
+  }
+
+  void ensureVimeoApi()
+    .then(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const Vimeo = (window as any).Vimeo;
+      if (!Vimeo?.Player || !preparedPlayers.has(key)) return;
+      const player = new Vimeo.Player(iframe);
+      prepared.vimeoPlayer = player;
+      void player
+        .ready()
+        .then(() => {
+          const current = preparedPlayers.get(key);
+          if (current) current.ready = true;
+        })
+        .catch(() => {
+          const current = preparedPlayers.get(key);
+          if (current) current.ready = true;
+        });
+    })
+    .catch(() => {
+      const current = preparedPlayers.get(key);
+      if (current) current.ready = true;
+    });
+}
+
+/**
+ * Must run inside the user-gesture turn (after flushSync mounts the host).
+ * Returns true when a play command was issued.
+ */
+export function playTrailerPlayerInHost(options: {
+  provider: TrailerProvider;
+  videoId: string;
+  title: string;
+  host: HTMLElement;
+}): boolean {
+  if (typeof document === "undefined") return false;
+  const { provider, title, host } = options;
+  const id =
+    provider === "vimeo"
+      ? normalizeVimeoId(options.videoId)
+      : normalizeYoutubeId(options.videoId);
+  if (!id) return false;
+
+  const key = trailerPlayerKey(provider, id);
+  let prepared = preparedPlayers.get(key);
+
+  if (!prepared || !host.contains(prepared.iframe)) {
+    // Cold path: create autoplay unmuted iframe once, in the final host.
+    while (host.firstChild) host.removeChild(host.firstChild);
+    const iframe = buildBareIframe({
+      provider,
+      videoId: id,
+      title,
+      autoplay: true,
+      muted: false,
+    });
+    host.appendChild(iframe);
+    prepared = {
+      key,
+      provider,
+      videoId: id,
+      iframe,
+      host,
+      ready: false,
+    };
+    preparedPlayers.set(key, prepared);
+
+    if (provider === "youtube") {
+      void ensureYoutubeApi()
+        .then(() => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const YT = (window as any).YT;
+          if (!YT?.Player || !preparedPlayers.has(key)) return;
+          prepared!.ytPlayer = new YT.Player(iframe, {
+            events: {
+              onReady: (event: { target: { unMute: () => void; playVideo: () => void } }) => {
+                const current = preparedPlayers.get(key);
+                if (current) current.ready = true;
+                try {
+                  event.target.unMute();
+                  event.target.playVideo();
+                } catch {
+                  /* ignore */
+                }
+              },
+            },
+          });
+        })
+        .catch(() => {});
+    } else {
+      void ensureVimeoApi()
+        .then(() => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const Vimeo = (window as any).Vimeo;
+          if (!Vimeo?.Player || !preparedPlayers.has(key)) return;
+          const player = new Vimeo.Player(iframe);
+          prepared!.vimeoPlayer = player;
+          void player.setMuted(false);
+          void player.setVolume(1);
+          void player.play();
+          prepared!.ready = true;
+        })
+        .catch(() => {});
+    }
+    return true;
+  }
+
+  // Prepared path (best for iOS): API play inside the gesture turn.
+  if (provider === "youtube" && prepared.ytPlayer?.playVideo) {
+    try {
+      prepared.ytPlayer.unMute?.();
+      prepared.ytPlayer.setVolume?.(100);
+      prepared.ytPlayer.seekTo?.(0, true);
+      prepared.ytPlayer.playVideo();
+      return true;
+    } catch {
+      /* fall through */
+    }
+  }
+
+  if (provider === "vimeo" && prepared.vimeoPlayer) {
+    try {
+      void prepared.vimeoPlayer.setMuted(false);
+      void prepared.vimeoPlayer.setVolume(1);
+      void prepared.vimeoPlayer.play();
+      return true;
+    } catch {
+      /* fall through */
+    }
+  }
+
+  // Iframe present but Player API not ready yet: replace with an autoplay
+  // unmuted embed in this same gesture turn (do not poke src on a bound player).
+  try {
+    prepared.ytPlayer?.destroy?.();
+    void prepared.vimeoPlayer?.unload?.();
+  } catch {
+    /* ignore */
+  }
+  prepared.iframe.remove();
+  preparedPlayers.delete(key);
+
+  while (host.firstChild) host.removeChild(host.firstChild);
+  const iframe = buildBareIframe({
+    provider,
+    videoId: id,
+    title,
+    autoplay: true,
+    muted: false,
+  });
+  host.appendChild(iframe);
+  preparedPlayers.set(key, {
+    key,
+    provider,
+    videoId: id,
+    iframe,
+    host,
+    ready: false,
+  });
+  return true;
+}
+
+export function pauseTrailerPlayer(options: {
+  provider: TrailerProvider;
+  videoId: string;
+}): void {
+  const id =
+    options.provider === "vimeo"
+      ? normalizeVimeoId(options.videoId)
+      : normalizeYoutubeId(options.videoId);
+  if (!id) return;
+  const prepared = preparedPlayers.get(trailerPlayerKey(options.provider, id));
+  if (!prepared) return;
+  try {
+    prepared.ytPlayer?.pauseVideo?.();
+    void prepared.vimeoPlayer?.pause?.();
+  } catch {
+    /* ignore */
+  }
+}
+
+export function destroyTrailerPlayer(options: {
+  provider: TrailerProvider;
+  videoId: string;
+}): void {
+  const id =
+    options.provider === "vimeo"
+      ? normalizeVimeoId(options.videoId)
+      : normalizeYoutubeId(options.videoId);
+  if (!id) return;
+  const key = trailerPlayerKey(options.provider, id);
+  const prepared = preparedPlayers.get(key);
+  if (!prepared) return;
+  try {
+    prepared.ytPlayer?.destroy?.();
+    void prepared.vimeoPlayer?.unload?.();
+  } catch {
+    /* ignore */
+  }
+  prepared.iframe.remove();
+  preparedPlayers.delete(key);
+}
+
+export function vimeoWatchUrl(videoId: string) {
+  return `https://vimeo.com/${encodeURIComponent(videoId)}`;
 }
 
 function preloadImage(href: string): void {
@@ -265,9 +606,7 @@ export function getCachedVimeoThumbUrl(videoId?: string | null): string | null {
 
 /**
  * Eagerly warm the first trailer on the page: preconnect + load the embed shell
- * (no autoplay). Modal always creates a fresh autoplay iframe — adopting a
- * hidden player goes stale after a few seconds (YouTube pauses offscreen media)
- * and feels slower. Vimeo still benefits from the player JS / CDN warm.
+ * (no autoplay). Modal playback uses a host-bound prepared player.
  */
 export function warmFirstYoutubeEmbedOnPage(videoId?: string | null): void {
   if (typeof document === "undefined") return;
@@ -278,6 +617,7 @@ export function warmFirstYoutubeEmbedOnPage(videoId?: string | null): void {
   if (!id) return;
 
   firstYoutubeEmbedWarmStarted = true;
+  void ensureYoutubeApi().catch(() => {});
   window.requestAnimationFrame(() => {
     window.setTimeout(() => {
       warmYoutubeEmbedConnections(id);
@@ -294,6 +634,8 @@ export function warmFirstVimeoEmbedOnPage(videoId?: string | null): void {
   if (!id) return;
 
   firstVimeoEmbedWarmStarted = true;
+  void ensureVimeoApi().catch(() => {});
+  void resolveVimeoThumbUrl(id);
   window.requestAnimationFrame(() => {
     window.setTimeout(() => {
       warmVimeoEmbedConnections(id);
@@ -305,6 +647,7 @@ export function warmFirstVimeoEmbedOnPage(videoId?: string | null): void {
 export function warmYoutubeEmbedConnections(videoId?: string | null): void {
   if (typeof document === "undefined") return;
   ensureYoutubePreconnect();
+  void ensureYoutubeApi().catch(() => {});
 
   const id = normalizeYoutubeId(videoId);
   if (!id) return;
@@ -314,7 +657,7 @@ export function warmYoutubeEmbedConnections(videoId?: string | null): void {
   if (preloadIframes.has(`yt:${id}`)) return;
 
   const iframe = document.createElement("iframe");
-  iframe.src = youtubeEmbedSrc(id, { autoplay: false });
+  iframe.src = youtubeEmbedSrc(id, { autoplay: false, muted: false });
   iframe.title = "YouTube trailer preload";
   iframe.tabIndex = -1;
   iframe.setAttribute("aria-hidden", "true");
@@ -329,6 +672,7 @@ export function warmYoutubeEmbedConnections(videoId?: string | null): void {
 export function warmVimeoEmbedConnections(videoId?: string | null): void {
   if (typeof document === "undefined") return;
   ensureVimeoPreconnect();
+  void ensureVimeoApi().catch(() => {});
 
   const id = normalizeVimeoId(videoId);
   if (!id) return;
@@ -339,7 +683,7 @@ export function warmVimeoEmbedConnections(videoId?: string | null): void {
 
   // Keep a small but non-1px frame — some players skip media preload when tiny.
   const iframe = document.createElement("iframe");
-  iframe.src = vimeoEmbedSrc(id, { autoplay: false, preload: true });
+  iframe.src = vimeoEmbedSrc(id, { autoplay: false, muted: false, preload: true });
   iframe.title = "Vimeo trailer preload";
   iframe.tabIndex = -1;
   iframe.setAttribute("aria-hidden", "true");
