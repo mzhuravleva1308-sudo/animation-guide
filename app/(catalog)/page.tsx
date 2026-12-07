@@ -28,6 +28,7 @@ type HomeSearchParams = {
   media?: string;
   sort?: string;
   filter?: string;
+  like?: string;
 };
 
 type HomePageProps = {
@@ -80,6 +81,7 @@ async function HomeCatalogBody({
   const catalog = await loadPublicFilmCatalog({
     media: params.media,
     sort: params.sort,
+    like: params.like,
     reuseAuth: auth,
   });
 
@@ -90,6 +92,7 @@ async function HomeCatalogBody({
       films={catalog.films}
       freshTastePicks={catalog.freshTastePicks}
       rankingMode={catalog.rankingMode}
+      likeAnchor={catalog.likeAnchor}
       awardWinningFilmIds={catalog.awardWinningFilmIds}
       pageSize={catalog.pageSize}
       loadError={catalog.loadError}

@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArchiveRestore } from "lucide-react";
+import { ArchiveRestore, X } from "lucide-react";
 import { Film } from "@/types/film";
 import CatalogFilmCount from "@/components/CatalogFilmCount";
 import CatalogHeroBanner from "@/components/CatalogHeroBanner";
@@ -28,6 +28,11 @@ import type { AuthRequiredAction } from "@/lib/auth/auth-modal-copy";
 import { useRatingOnboarding } from "@/lib/use-rating-onboarding";
 import { MEDIA_TYPE, type MediaType } from "@/lib/media-type";
 import { useToast } from "@/components/ToastProvider";
+
+type CatalogLikeAnchor = {
+  id: string;
+  title: string;
+};
 
 type FilmCatalogInteractionProps = {
   profileId?: string;
@@ -57,7 +62,11 @@ type FilmCatalogProps = {
   /** Recent arrivals matched to taste; hidden while search/filter is active. */
   freshTastePicks?: Film[];
   /** When smart/smart-cross, label the main queue as taste-sorted. */
-  rankingMode?: "smart" | "smart-cross" | "cold-start";
+  rankingMode?: "smart" | "smart-cross" | "cold-start" | "like-anchor";
+  /** Active Movies-like anchor when rankingMode is like-anchor. */
+  likeAnchor?: CatalogLikeAnchor | null;
+  /** Clear ?like= and restore the normal catalog order. */
+  onClearLikeAnchor?: () => void;
   awardWinningFilmIds: string[];
   pageSize: number;
   loadError?: string | null;
@@ -131,6 +140,8 @@ export default function FilmCatalog({
   films,
   freshTastePicks = [],
   rankingMode = "cold-start",
+  likeAnchor = null,
+  onClearLikeAnchor,
   awardWinningFilmIds,
   pageSize,
   loadError,
@@ -449,11 +460,18 @@ export default function FilmCatalog({
     !loadError;
   const isTasteSorted =
     rankingMode === "smart" || rankingMode === "smart-cross";
+  const isLikeAnchorSorted =
+    rankingMode === "like-anchor" && Boolean(likeAnchor);
   const showTasteSortedHeading =
     isTasteSorted &&
     !isSearchActive &&
     !loadError &&
     (visibleFilms.length > 0 || showFreshTastePicks);
+  const showLikeAnchorHeading =
+    isLikeAnchorSorted &&
+    !isSearchActive &&
+    !loadError &&
+    visibleFilms.length > 0;
 
   const searchLoading = activeSearch.isLoading || (vibeReady && vibeState.isLoading);
   const catalogFilmCount =
@@ -765,9 +783,33 @@ export default function FilmCatalog({
       <section
         data-testid={isShowingSearchResults ? "film-search-results" : "film-list"}
         aria-labelledby={
-          showTasteSortedHeading ? "taste-sorted-catalog-heading" : undefined
+          showLikeAnchorHeading
+            ? "like-anchor-catalog-heading"
+            : showTasteSortedHeading
+              ? "taste-sorted-catalog-heading"
+              : undefined
         }
       >
+        {showLikeAnchorHeading && likeAnchor ? (
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <CatalogSectionHeading
+              id="like-anchor-catalog-heading"
+              title={`Movies like ${likeAnchor.title}`}
+            />
+            {onClearLikeAnchor ? (
+              <button
+                type="button"
+                onClick={onClearLikeAnchor}
+                className="inline-flex items-center gap-1 rounded-full border border-[#e4e4ec] bg-white px-2.5 py-1 font-sans text-[12px] font-medium tracking-tight text-[#5c5d6e] antialiased transition hover:border-[#cfcfd8] hover:text-[#2f3040] [font-synthesis:none]"
+                data-testid="clear-like-anchor"
+                aria-label={`Clear movies like ${likeAnchor.title}`}
+              >
+                Clear
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {showTasteSortedHeading ? (
           <CatalogSectionHeading
             id="taste-sorted-catalog-heading"
@@ -777,9 +819,11 @@ export default function FilmCatalog({
         {!showFreshTastePicks ? (
           <CatalogSectionMeta
             description={
-              showTasteSortedHeading
-                ? "The rest of the catalog, ranked for you."
-                : undefined
+              showLikeAnchorHeading
+                ? "The whole catalog, ranked by proximity."
+                : showTasteSortedHeading
+                  ? "The rest of the catalog, ranked for you."
+                  : undefined
             }
             trailing={catalogFilmCount}
           />

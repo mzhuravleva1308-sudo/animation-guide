@@ -27,6 +27,7 @@ import {
   sortFilmsByColdStart,
   sortFilmsForDualModeCatalog,
 } from "@/lib/profile-film-scoring";
+import { buildAnimationLikeAnchorRanking } from "@/lib/catalog-like-anchor-ranking.mjs";
 import { buildLiveActionPerLikeRerank } from "@/lib/live-action-per-like-rerank.mjs";
 import {
   assertCacheablePublicCatalogBase,
@@ -103,10 +104,24 @@ function compactFilmForPublicCatalogClient(film: Film): Film {
   };
 }
 
-export type CatalogRankingMode = "smart" | "smart-cross" | "cold-start";
+export type CatalogRankingMode =
+  | "smart"
+  | "smart-cross"
+  | "cold-start"
+  | "like-anchor";
+
+export type CatalogLikeAnchor = {
+  id: string;
+  title: string;
+};
 
 function normalizeCatalogRankingMode(value: unknown): CatalogRankingMode {
-  if (value === "smart" || value === "smart-cross" || value === "cold-start") {
+  if (
+    value === "smart" ||
+    value === "smart-cross" ||
+    value === "cold-start" ||
+    value === "like-anchor"
+  ) {
     return value;
   }
   return "cold-start";
@@ -548,6 +563,8 @@ export function resolveCatalogRankingForViewer(
 export async function loadPublicFilmCatalog(options?: {
   media?: string | null;
   sort?: string | null;
+  /** Animation-only: reorder catalog by proximity to this film id or exact title. */
+  like?: string | null;
   /**
    * When the property is present (including `null`), skip session lookup and
    * reuse this auth — e.g. homepage already resolved auth for the shell.
@@ -600,6 +617,71 @@ export async function loadPublicFilmCatalog(options?: {
   ]);
 
   const publicBase = publicBaseTimed.value;
+
+  const likeRaw =
+    typeof options?.like === "string" ? options.like.trim() : "";
+  const canLikeAnchor =
+    ranking.mediaType === MEDIA_TYPE.animation && likeRaw.length > 0;
+
+  let likeAnchor: CatalogLikeAnchor | null = null;
+  let likeAnchorEmbeddingsMs: number | null = null;
+
+  if (canLikeAnchor) {
+    const likeTimed = await timeAsyncStage(() =>
+      buildAnimationLikeAnchorRanking({
+        supabase: getAdminSupabase(),
+        films: publicBase.films,
+        like: likeRaw,
+      })
+    );
+    likeAnchorEmbeddingsMs = likeTimed.ms;
+    if (likeTimed.value) {
+      likeAnchor = likeTimed.value.likeAnchor;
+      const likeOrderedFilms = likeTimed.value.films as Film[];
+      timer.log({
+        viewer: profileId ? "authenticated" : "guest",
+        filmsCount: likeOrderedFilms.length,
+        likedHighRatedCount: 0,
+        scoresRowCount: null,
+        rankingMode: "like-anchor",
+        scoresFallbackCause: null,
+        authMs: authTimed.ms,
+        filmsMs: publicBase.filmsMs,
+        awardIdsMs: publicBase.awardIdsMs,
+        festivalBadgesMs: publicBase.festivalBadgesMs,
+        ratingsMs: profileId ? personalized.ratingsMs : null,
+        scoresMs: personalized.scoresMs,
+        perLikeEmbeddingsMs: null,
+        likeAnchorEmbeddingsMs,
+        normalizeSortMs: 0,
+      });
+
+      return {
+        auth,
+        films: likeOrderedFilms.map(compactFilmForPublicCatalogClient),
+        freshTastePicks: [],
+        rankingMode: "like-anchor" as const,
+        likeAnchor,
+        awardWinningFilmIds: publicBase.awardWinningFilmIds,
+        loadError: publicBase.loadError,
+        pageSize: PUBLIC_CATALOG_PAGE_SIZE,
+        initialFilmRatings: ratingsRecordFromRows(personalized.ratings),
+        initialSavedFilmIds: personalized.savedFilmIds,
+        initialRatingUpdatedAtMs: ratingUpdatedAtMsFromRows(
+          personalized.ratings
+        ),
+        initialSavedAtMs: personalized.savedAtMs,
+        scoresLastComputedAt: personalized.scoresLastComputedAt,
+        catalogUpdatedLabel,
+        catalogUpdatedShortLabel,
+        mediaType: ranking.mediaType,
+        scoreMode: normalizeScoreMode(ranking.scoreMode),
+        sourceMedia: ranking.sourceMedia,
+        sortParam: ranking.sortParam,
+        showLiveActionTab: ranking.showLiveActionTab,
+      };
+    }
+  }
 
   const ratedFilmIds = new Set(
     personalized.ratings.map((row) => row.film_id).filter(Boolean)
@@ -720,6 +802,7 @@ export async function loadPublicFilmCatalog(options?: {
     ratingsMs: profileId ? personalized.ratingsMs : null,
     scoresMs: personalized.scoresMs,
     perLikeEmbeddingsMs,
+    likeAnchorEmbeddingsMs,
     normalizeSortMs,
   });
 
@@ -728,6 +811,7 @@ export async function loadPublicFilmCatalog(options?: {
     films: films.map(compactFilmForPublicCatalogClient),
     freshTastePicks: freshTastePicks.map(compactFilmForPublicCatalogClient),
     rankingMode,
+    likeAnchor: null,
     awardWinningFilmIds: publicBase.awardWinningFilmIds,
     loadError: publicBase.loadError,
     pageSize: PUBLIC_CATALOG_PAGE_SIZE,

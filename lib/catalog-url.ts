@@ -3,6 +3,7 @@ import type { MediaType } from "@/lib/media-type";
 import {
   CATALOG_FILTER_QUERY_PARAM as CATALOG_FILTER_QUERY_PARAM_RAW,
   buildCatalogPath as buildCatalogPathRaw,
+  parseCatalogLikeParam as parseCatalogLikeParamRaw,
   parseCatalogQuickFilter as parseCatalogQuickFilterRaw,
   syncCatalogUrl as syncCatalogUrlRaw,
 } from "./catalog-url.mjs";
@@ -17,9 +18,14 @@ export function parseCatalogQuickFilter(
   return parseCatalogQuickFilterRaw(raw, mediaType) as QuickFilter;
 }
 
+export function parseCatalogLikeParam(raw: unknown): string | null {
+  return parseCatalogLikeParamRaw(raw);
+}
+
 export function buildCatalogPath(input?: {
   media?: string | null;
   filter?: string | null;
+  like?: string | null;
 }): string {
   return buildCatalogPathRaw(input);
 }
@@ -27,6 +33,7 @@ export function buildCatalogPath(input?: {
 export function syncCatalogUrl(input: {
   media?: string | null;
   filter?: string | null;
+  like?: string | null;
 }): void {
   syncCatalogUrlRaw(input);
 }

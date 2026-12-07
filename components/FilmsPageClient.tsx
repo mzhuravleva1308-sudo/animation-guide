@@ -51,12 +51,22 @@ import { consumeScrollHomeToTop } from "@/lib/scroll-home-to-top";
 import { useCatalogFilmInteraction } from "@/lib/use-catalog-film-interaction";
 import { Film } from "@/types/film";
 
-type CatalogRankingMode = "smart" | "smart-cross" | "cold-start";
+type CatalogRankingMode =
+  | "smart"
+  | "smart-cross"
+  | "cold-start"
+  | "like-anchor";
+
+type CatalogLikeAnchor = {
+  id: string;
+  title: string;
+};
 
 type CatalogSlice = {
   films: Film[];
   freshTastePicks: Film[];
   rankingMode: CatalogRankingMode;
+  likeAnchor: CatalogLikeAnchor | null;
   awardWinningFilmIds: string[];
   loadError: string | null;
 };
@@ -65,6 +75,7 @@ type CatalogApiPayload = {
   films?: Film[];
   freshTastePicks?: Film[];
   rankingMode?: CatalogRankingMode;
+  likeAnchor?: CatalogLikeAnchor | null;
   awardWinningFilmIds?: string[];
   loadError?: string | null;
   scoresLastComputedAt?: string | null;
@@ -92,19 +103,25 @@ function formatScoresLastComputedAt(iso: string): string {
   });
 }
 
-function catalogQuery(media: MediaType): string {
+function catalogQuery(
+  media: MediaType,
+  like?: string | null
+): string {
   const params = new URLSearchParams();
   if (media !== MEDIA_TYPE.animation) {
     params.set("media", media);
+  } else if (typeof like === "string" && like.trim()) {
+    params.set("like", like.trim());
   }
   return params.toString();
 }
 
 async function fetchCatalogPayload(
-  media: MediaType
+  media: MediaType,
+  like?: string | null
 ): Promise<CatalogApiPayload | null> {
   try {
-    const query = catalogQuery(media);
+    const query = catalogQuery(media, like);
     const response = await fetch(
       query ? `/api/catalog?${query}` : "/api/catalog"
     );
@@ -124,9 +141,18 @@ function catalogSliceFromPayload(payload: CatalogApiPayload): CatalogSlice {
     films: payload.films ?? [],
     freshTastePicks: payload.freshTastePicks ?? [],
     rankingMode: payload.rankingMode ?? "cold-start",
+    likeAnchor: payload.likeAnchor ?? null,
     awardWinningFilmIds: payload.awardWinningFilmIds ?? [],
     loadError: payload.loadError ?? null,
   };
+}
+
+function likeParamForUrl(anchor: CatalogLikeAnchor | null): string | null {
+  if (!anchor) {
+    return null;
+  }
+  const title = anchor.title?.trim();
+  return title || anchor.id;
 }
 
 function newerTimestamp(
@@ -186,6 +212,8 @@ type FilmsPageClientProps = {
   freshTastePicks?: Film[];
   /** How the main catalog queue was ranked for this viewer. */
   rankingMode?: CatalogRankingMode;
+  /** Active Movies-like anchor when rankingMode is like-anchor. */
+  likeAnchor?: CatalogLikeAnchor | null;
   awardWinningFilmIds: string[];
   pageSize: number;
   loadError: string | null;
@@ -235,6 +263,7 @@ export default function FilmsPageClient({
   films,
   freshTastePicks: initialFreshTastePicks = [],
   rankingMode: initialRankingMode = "cold-start",
+  likeAnchor: initialLikeAnchor = null,
   awardWinningFilmIds,
   pageSize,
   loadError,
@@ -267,9 +296,14 @@ export default function FilmsPageClient({
   const [activeMedia, setActiveMedia] = useState<MediaType>(initialMediaType);
   const [activeQuickFilter, setActiveQuickFilter] =
     useState<QuickFilter>(initialQuickFilter);
+  const [likeAnchor, setLikeAnchor] = useState<CatalogLikeAnchor | null>(
+    initialLikeAnchor
+  );
+  const catalogLikeParam = likeParamForUrl(likeAnchor);
   const catalogPostAuthPath = buildCatalogPath({
     media: activeMedia,
     filter: activeQuickFilter,
+    like: catalogLikeParam,
   });
   const {
     auth,
@@ -323,6 +357,7 @@ export default function FilmsPageClient({
       films,
       freshTastePicks: initialFreshTastePicks,
       rankingMode: initialRankingMode,
+      likeAnchor: initialLikeAnchor,
       awardWinningFilmIds,
       loadError,
     },
@@ -350,6 +385,9 @@ export default function FilmsPageClient({
         }
         return { ...current, [key]: slice };
       });
+      if (media === MEDIA_TYPE.animation && overwrite) {
+        setLikeAnchor(slice.likeAnchor);
+      }
       const nextComputedAt = newerTimestamp(
         scoresLastComputedAtRef.current,
         payload.scoresLastComputedAt
@@ -375,7 +413,8 @@ export default function FilmsPageClient({
       }
 
       const request = (async (): Promise<CatalogSlice | null> => {
-        const payload = await fetchCatalogPayload(media);
+        // Prefetch never carries like — only SSR / explicit clear/refetch does.
+        const payload = await fetchCatalogPayload(media, null);
         if (!payload) {
           return null;
         }
@@ -399,34 +438,64 @@ export default function FilmsPageClient({
         setCatalogLoading(false);
       }
       const nextFilter = parseCatalogQuickFilter(activeQuickFilter, media);
+      const nextLike =
+        media === MEDIA_TYPE.animation ? likeParamForUrl(likeAnchor) : null;
+      if (media !== MEDIA_TYPE.animation) {
+        setLikeAnchor(null);
+      }
       setActiveMedia(media);
       setActiveTab(media === MEDIA_TYPE.liveAction ? "films" : "all");
       setActiveQuickFilter(nextFilter);
-      syncCatalogUrl({ media, filter: nextFilter });
+      syncCatalogUrl({ media, filter: nextFilter, like: nextLike });
     },
-    [activeQuickFilter, ensureCatalog]
+    [activeQuickFilter, ensureCatalog, likeAnchor]
   );
 
   const handleQuickFilterChange = useCallback(
     (filter: QuickFilter) => {
       setActiveQuickFilter(filter);
-      syncCatalogUrl({ media: activeMedia, filter });
+      syncCatalogUrl({
+        media: activeMedia,
+        filter,
+        like: catalogLikeParam,
+      });
     },
-    [activeMedia]
+    [activeMedia, catalogLikeParam]
   );
 
+  const clearLikeAnchor = useCallback(async () => {
+    setLikeAnchor(null);
+    syncCatalogUrl({
+      media: activeMedia,
+      filter: activeQuickFilter,
+      like: null,
+    });
+    setCatalogLoading(true);
+    const payload = await fetchCatalogPayload(MEDIA_TYPE.animation, null);
+    if (payload) {
+      applyCatalogPayload(MEDIA_TYPE.animation, payload, { overwrite: true });
+    }
+    setCatalogLoading(false);
+  }, [activeMedia, activeQuickFilter, applyCatalogPayload]);
+
   useEffect(() => {
-    syncCatalogUrl({ media: initialMediaType, filter: initialQuickFilter });
-  }, [initialMediaType, initialQuickFilter]);
+    syncCatalogUrl({
+      media: initialMediaType,
+      filter: initialQuickFilter,
+      like: likeParamForUrl(initialLikeAnchor),
+    });
+  }, [initialMediaType, initialQuickFilter, initialLikeAnchor]);
 
   useEffect(() => {
     const key = catalogSliceKey(initialMediaType);
+    setLikeAnchor(initialLikeAnchor);
     setCatalogSlices((current) => ({
       ...current,
       [key]: {
         films,
         freshTastePicks: initialFreshTastePicks,
         rankingMode: initialRankingMode,
+        likeAnchor: initialLikeAnchor,
         awardWinningFilmIds,
         loadError,
       },
@@ -436,6 +505,7 @@ export default function FilmsPageClient({
     films,
     initialFreshTastePicks,
     initialRankingMode,
+    initialLikeAnchor,
     awardWinningFilmIds,
     loadError,
   ]);
@@ -463,7 +533,12 @@ export default function FilmsPageClient({
       ? [MEDIA_TYPE.animation, MEDIA_TYPE.liveAction]
       : [activeMedia];
     const payloads = await Promise.all(
-      medias.map((media) => fetchCatalogPayload(media))
+      medias.map((media) =>
+        fetchCatalogPayload(
+          media,
+          media === MEDIA_TYPE.animation ? catalogLikeParam : null
+        )
+      )
     );
     payloads.forEach((payload, index) => {
       const media = medias[index];
@@ -472,7 +547,12 @@ export default function FilmsPageClient({
       }
       applyCatalogPayload(media, payload, { overwrite: true });
     });
-  }, [activeMedia, applyCatalogPayload, showLiveActionTab]);
+  }, [
+    activeMedia,
+    applyCatalogPayload,
+    catalogLikeParam,
+    showLiveActionTab,
+  ]);
 
   const clearScoresCatalogPoll = useCallback(() => {
     for (const timeoutId of scoresPollTimeoutsRef.current) {
@@ -846,9 +926,17 @@ export default function FilmsPageClient({
       {isCatalogTab ? (
         <div className={showCatalogSubtitle ? undefined : "mt-[18px]"}>
           <FilmCatalog
-            films={unratedFilms}
-            freshTastePicks={unratedFreshTastePicks}
+            films={
+              catalogRankingMode === "like-anchor" ? catalogFilms : unratedFilms
+            }
+            freshTastePicks={
+              catalogRankingMode === "like-anchor"
+                ? []
+                : unratedFreshTastePicks
+            }
             rankingMode={catalogRankingMode}
+            likeAnchor={likeAnchor}
+            onClearLikeAnchor={clearLikeAnchor}
             awardWinningFilmIds={catalogAwardIds}
             pageSize={pageSize}
             loadError={catalogLoadError}

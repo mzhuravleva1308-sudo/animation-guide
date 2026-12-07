@@ -7,6 +7,8 @@ export type CatalogPageLoadStageMs = {
   scoresMs: number | null;
   /** Live-action per-like embedding fetch; null when skipped. */
   perLikeEmbeddingsMs?: number | null;
+  /** Animation like-anchor embedding fetch; null when skipped. */
+  likeAnchorEmbeddingsMs?: number | null;
   normalizeSortMs: number;
   totalMs: number;
 };

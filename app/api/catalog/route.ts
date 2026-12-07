@@ -13,8 +13,9 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const media = searchParams.get("media");
     const sort = searchParams.get("sort");
+    const like = searchParams.get("like");
 
-    const catalog = await loadPublicFilmCatalog({ media, sort });
+    const catalog = await loadPublicFilmCatalog({ media, sort, like });
 
     if (
       media === MEDIA_TYPE.liveAction &&
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
       films: catalog.films,
       freshTastePicks: catalog.freshTastePicks,
       rankingMode: catalog.rankingMode,
+      likeAnchor: catalog.likeAnchor,
       awardWinningFilmIds: catalog.awardWinningFilmIds,
       loadError: catalog.loadError,
       pageSize: catalog.pageSize,
