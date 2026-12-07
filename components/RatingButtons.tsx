@@ -36,8 +36,11 @@ type RatingButtonsProps = {
     options?: RatingChangeOptions
   ) => void;
   onAuthRequired?: (action: AuthRequiredAction) => void;
-  /** `row` keeps 1–10 on one line (e.g. compact popovers). */
-  layout?: "wrap" | "row";
+  /**
+   * `row` — one line of 1–10 when space allows.
+   * `stack` — always two rows of five (compact popovers on narrow screens).
+   */
+  layout?: "wrap" | "row" | "stack";
 };
 
 type RatingOnboardingHintChipProps = {
@@ -194,32 +197,37 @@ export default function RatingButtons({
   return (
     <div
       data-guide-click="rating"
-      className="relative z-10 min-w-0 flex-1"
+      className={
+        layout === "row" || layout === "stack"
+          ? "relative z-10 min-w-0"
+          : "relative z-10 min-w-0 flex-1"
+      }
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      {rating != null && layout !== "row" ? (
+      {rating != null && layout === "wrap" ? (
         <p className="mb-3 text-sm text-gray-500">My rating: {rating}/10</p>
       ) : null}
 
       <div
         className={
-          layout === "row"
-            ? "flex flex-nowrap gap-1"
-            : "flex min-w-0 flex-wrap gap-1.5"
+          layout === "stack"
+            ? "flex w-max max-w-full flex-col items-center gap-1"
+            : layout === "row"
+              ? "flex w-max max-w-full flex-wrap justify-center gap-1"
+              : "flex min-w-0 flex-wrap gap-1.5"
         }
       >
-        {(layout === "row"
-          ? [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]
-          : [
-              [1, 2, 3, 4, 5],
-              [6, 7, 8, 9, 10],
-            ]
-        ).map((group) => (
+        {[
+          [1, 2, 3, 4, 5],
+          [6, 7, 8, 9, 10],
+        ].map((group) => (
           <div
             key={group[0]}
             className={
-              layout === "row" ? "flex flex-nowrap gap-1" : "flex gap-1.5"
+              layout === "row" || layout === "stack"
+                ? "flex flex-nowrap gap-1"
+                : "flex gap-1.5"
             }
           >
             {group.map((value) => {
