@@ -23,7 +23,7 @@ import type { RatingOnboardingHint } from "@/lib/rating-onboarding";
 import { FestivalBadgeList } from "@/components/FestivalBadge";
 import FilmWatchAvailability from "@/components/FilmWatchAvailability";
 import FilmCardStills from "@/components/FilmCardStills";
-import TrackedExternalLink from "@/components/TrackedExternalLink";
+import FilmTrailerButton from "@/components/FilmTrailerButton";
 import CopyableFilmTitle from "@/components/CopyableFilmTitle";
 import {
   getCatalogGuideLink,
@@ -38,6 +38,8 @@ type FilmCardBaseProps = {
   lazyLoadPoster?: boolean;
   /** Optional curated stills (e.g. guide pages), shown above synopsis. */
   stills?: string[];
+  /** YouTube modal trailer; default opens YouTube in a new tab. */
+  trailerOpenMode?: "modal" | "external";
 };
 
 type FilmCardProfileProps = FilmCardBaseProps & {
@@ -98,6 +100,7 @@ export default function FilmCard(props: FilmCardProps) {
     showDebugScores = false,
     lazyLoadPoster = false,
     stills = [],
+    trailerOpenMode = "external",
   } = props;
 
   const cardStills = stills
@@ -146,33 +149,14 @@ export default function FilmCard(props: FilmCardProps) {
 
   const trailerLink = (variant: "overlay" | "inline") =>
     film.trailer_url ? (
-      <TrackedExternalLink
-        href={film.trailer_url}
-        target="_blank"
-        rel="noreferrer"
-        data-testid="film-trailer-link"
-        data-guide-click="trailer"
-        eventName="trailer_link_clicked"
-        eventProperties={{
-          film_id: film.id,
-          film_title: film.title,
-          provider: "film_card_trailer",
-        }}
-        className={
-          variant === "overlay"
-            ? "pointer-events-auto inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1A1B2E] px-3.5 py-1.5 text-sm font-medium leading-none text-white shadow-sm transition hover:bg-[#2f3040]"
-            : "inline-flex w-max max-w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1A1B2E] px-3 py-1.5 text-sm font-medium leading-none text-white transition hover:bg-[#2f3040]"
-        }
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="h-4 w-4 shrink-0 fill-current"
-        >
-          <path d="M8 5v14l11-7z" />
-        </svg>
-        <span>Trailer</span>
-      </TrackedExternalLink>
+      <FilmTrailerButton
+        filmId={film.id}
+        filmTitle={film.title}
+        trailerUrl={film.trailer_url}
+        trailerVideoId={film.trailer_video_id}
+        variant={variant}
+        openMode={trailerOpenMode}
+      />
     ) : null;
 
   return (

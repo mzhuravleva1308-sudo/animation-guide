@@ -280,6 +280,11 @@ export default function GuideEditorialGroups({
                 hideFestivalBadges={hideFestivalBadges}
                 ratingOnboardingHint={getHintForIndex(index)}
                 onDismissRatingOnboarding={onDismissRatingOnboarding}
+                trailerOpenMode={
+                  currentGuidePath === "/guides/films-like-flow"
+                    ? "modal"
+                    : "external"
+                }
               />
             </FilmEngageTracker>
           );
