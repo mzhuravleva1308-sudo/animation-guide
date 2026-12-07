@@ -16,6 +16,7 @@ import VibeSearch, { vibeSearchUiConstants } from "@/components/VibeSearch";
 import FilmCard from "@/components/FilmCard";
 import FilmEngageTracker from "@/components/FilmEngageTracker";
 import { usePathname } from "next/navigation";
+import { getCatalogFilmStills } from "@/lib/catalog-film-stills.mjs";
 import { filmSearchConstants } from "@/lib/film-search.mjs";
 import QuickFilters, { QuickFilter } from "@/components/QuickFilters";
 import { getAwardFestivalFiltersForFilms } from "@/lib/award-festival-filters.mjs";
@@ -28,6 +29,10 @@ import type { AuthRequiredAction } from "@/lib/auth/auth-modal-copy";
 import { useRatingOnboarding } from "@/lib/use-rating-onboarding";
 import { MEDIA_TYPE, type MediaType } from "@/lib/media-type";
 import { useToast } from "@/components/ToastProvider";
+
+function getCatalogCardStills(film: Film) {
+  return getCatalogFilmStills(film.id);
+}
 
 type CatalogLikeAnchor = {
   id: string;
@@ -123,14 +128,12 @@ function CatalogSectionMeta({
   }
 
   return (
-    <div className="mb-1 flex items-end justify-between gap-x-3 gap-y-0.5">
+    <div className="mb-1 flex flex-wrap items-end gap-x-3 gap-y-0.5">
       {description ? (
         <p className="min-w-0 max-w-xl font-sans text-[13px] font-normal leading-snug tracking-tight text-[#8b8c9e] antialiased [font-synthesis:none]">
           {description}
         </p>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {trailing}
     </div>
   );
@@ -727,6 +730,7 @@ export default function FilmCatalog({
                 <FilmCard
                   mode={interaction ? "catalog" : "public"}
                   film={film}
+                  stills={getCatalogCardStills(film)}
                   lazyLoadPoster={index >= 1}
                   profileId={interaction?.profileId}
                   profileSlug={interaction?.profileSlug}
@@ -844,6 +848,7 @@ export default function FilmCatalog({
                 <FilmCard
                   mode={interaction ? "catalog" : "public"}
                   film={film}
+                  stills={getCatalogCardStills(film)}
                   lazyLoadPoster={onboardingIndex >= 1}
                   profileId={interaction?.profileId}
                   profileSlug={interaction?.profileSlug}
@@ -883,7 +888,10 @@ export default function FilmCatalog({
           {currentPage > 1 ? (
             <button
               type="button"
-              onClick={() => setPage(currentPage - 1)}
+              onClick={() => {
+                setPage(currentPage - 1);
+                window.scrollTo(0, 0);
+              }}
               className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Previous
@@ -901,7 +909,10 @@ export default function FilmCatalog({
           {currentPage < totalPages ? (
             <button
               type="button"
-              onClick={() => setPage(currentPage + 1)}
+              onClick={() => {
+                setPage(currentPage + 1);
+                window.scrollTo(0, 0);
+              }}
               className="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Next

@@ -1,0 +1,15 @@
+---
+description: Catalog stills prefer press/distributor over trailers
+alwaysApply: true
+---
+
+# Catalog stills: press before trailers
+
+When choosing or replacing catalog card stills (`public/catalog/stills`, `lib/catalog-film-stills.json`):
+
+1. **Prefer** distributor / festival / studio **press stills** and clean TMDB scene backdrops (no title, no key-art crop of the poster).
+2. **Do not** use YouTube/trailer frame grabs when a real still exists — even if the trailer is faster.
+3. Trailers are a **last resort** only: TMDB (and press searches) have no usable second scene still, and the gap would otherwise leave a film with one card image.
+4. If a still was filled from a trailer, **revisit** with press/distributor sources and replace when a proper still is found.
+
+Same bar as guide stills: no poster copies, no title overlays, no “piece of the poster.”

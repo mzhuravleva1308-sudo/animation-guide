@@ -3,23 +3,57 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 
+export type FilmCardStillSource =
+  | string
+  | {
+      src: string;
+      /** Higher-res URL for lightbox; thumb `src` stays for the card. */
+      fullSrc?: string;
+    };
+
+type NormalizedStill = {
+  src: string;
+  fullSrc: string;
+};
+
 type FilmCardStillsProps = {
   title: string;
-  stills: string[];
+  stills: FilmCardStillSource[];
   className?: string;
+  /** Horizontal 3-up strip (guides) or vertical stack (catalog left column). */
+  layout?: "strip" | "stack";
 };
+
+function normalizeStills(stills: FilmCardStillSource[]): NormalizedStill[] {
+  return stills
+    .map((still) => {
+      if (typeof still === "string") {
+        const src = still.trim();
+        return src ? { src, fullSrc: src } : null;
+      }
+      const src = String(still?.src ?? "").trim();
+      if (!src) return null;
+      const fullSrc = String(still.fullSrc ?? "").trim() || src;
+      return { src, fullSrc };
+    })
+    .filter((still): still is NormalizedStill => Boolean(still));
+}
 
 /**
  * Guide/catalog still strip with a simple click-to-enlarge lightbox.
+ * Lightbox prefers `fullSrc` and only fetches it when opened.
  */
 export default function FilmCardStills({
   title,
   stills,
   className = "",
+  layout = "strip",
 }: FilmCardStillsProps) {
   const titleId = useId();
+  const normalized = normalizeStills(stills);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [fullReady, setFullReady] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setMounted(true);
@@ -35,7 +69,7 @@ export default function FilmCardStills({
       }
       if (event.key === "ArrowRight") {
         setActiveIndex((current) =>
-          current === null ? current : (current + 1) % stills.length
+          current === null ? current : (current + 1) % normalized.length
         );
         return;
       }
@@ -43,7 +77,7 @@ export default function FilmCardStills({
         setActiveIndex((current) =>
           current === null
             ? current
-            : (current - 1 + stills.length) % stills.length
+            : (current - 1 + normalized.length) % normalized.length
         );
       }
     }
@@ -55,21 +89,68 @@ export default function FilmCardStills({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [activeIndex, stills.length]);
+  }, [activeIndex, normalized.length]);
 
-  if (stills.length === 0) return null;
+  // Prefetch the active (and next) full-res still only after lightbox opens.
+  useEffect(() => {
+    if (activeIndex === null || normalized.length === 0) return;
 
-  const activeSrc = activeIndex === null ? null : stills[activeIndex];
+    const indexes = [
+      activeIndex,
+      (activeIndex + 1) % normalized.length,
+      (activeIndex - 1 + normalized.length) % normalized.length,
+    ];
+
+    for (const index of indexes) {
+      const still = normalized[index];
+      if (!still || still.fullSrc === still.src) continue;
+      if (fullReady[still.fullSrc]) continue;
+      const image = new window.Image();
+      image.decoding = "async";
+      image.onload = () => {
+        setFullReady((current) =>
+          current[still.fullSrc] ? current : { ...current, [still.fullSrc]: true }
+        );
+      };
+      image.src = still.fullSrc;
+    }
+  }, [activeIndex, fullReady, normalized]);
+
+  if (normalized.length === 0) return null;
+
+  const activeStill =
+    activeIndex === null ? null : normalized[activeIndex] ?? null;
+  const activeFullReady = Boolean(
+    activeStill &&
+      (activeStill.fullSrc === activeStill.src ||
+        fullReady[activeStill.fullSrc])
+  );
+  const lightboxSrc = activeStill
+    ? activeFullReady
+      ? activeStill.fullSrc
+      : activeStill.src
+    : null;
 
   return (
     <>
       <div
         data-testid="film-card-stills"
-        className={`grid grid-cols-3 gap-1.5 ${className}`}
+        data-stills-layout={layout}
+        className={
+          layout === "stack"
+            ? `grid grid-cols-1 gap-2 ${className}`
+            : `grid gap-1.5 ${
+                normalized.length <= 1
+                  ? "grid-cols-1"
+                  : normalized.length === 2
+                    ? "grid-cols-2"
+                    : "grid-cols-3"
+              } ${className}`
+        }
       >
-        {stills.map((src, stillIndex) => (
+        {normalized.map((still, stillIndex) => (
           <button
-            key={`${src}-${stillIndex}`}
+            key={`${still.src}-${stillIndex}`}
             type="button"
             data-guide-click="still"
             data-still-index={stillIndex + 1}
@@ -80,7 +161,7 @@ export default function FilmCardStills({
             className="overflow-hidden rounded-md bg-[#ebe6dd] text-left transition hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1B2E]"
           >
             <img
-              src={src}
+              src={still.src}
               alt={`${title} still ${stillIndex + 1}`}
               width={480}
               height={270}
@@ -92,7 +173,7 @@ export default function FilmCardStills({
         ))}
       </div>
 
-      {mounted && activeSrc
+      {mounted && activeStill && lightboxSrc
         ? createPortal(
             <div
               className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-3 sm:p-8"
@@ -125,13 +206,14 @@ export default function FilmCardStills({
                 </button>
                 <div className="relative max-h-[calc(100dvh-1.5rem)] max-w-full">
                   <img
-                    src={activeSrc}
+                    key={lightboxSrc}
+                    src={lightboxSrc}
                     alt={`${title} still ${
                       activeIndex === null ? "" : activeIndex + 1
                     }`}
                     className="max-h-[calc(100dvh-1.5rem)] w-auto max-w-full rounded-lg object-contain shadow-2xl"
                   />
-                  {stills.length > 1 ? (
+                  {normalized.length > 1 ? (
                     <>
                       <button
                         type="button"
@@ -140,7 +222,8 @@ export default function FilmCardStills({
                           setActiveIndex((current) =>
                             current === null
                               ? 0
-                              : (current - 1 + stills.length) % stills.length
+                              : (current - 1 + normalized.length) %
+                                normalized.length
                           )
                         }
                         className="absolute top-1/2 left-2 z-10 inline-flex h-9 min-w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 px-3 text-sm font-medium text-black shadow-sm transition hover:bg-white sm:left-3"
@@ -154,7 +237,7 @@ export default function FilmCardStills({
                           setActiveIndex((current) =>
                             current === null
                               ? 0
-                              : (current + 1) % stills.length
+                              : (current + 1) % normalized.length
                           )
                         }
                         className="absolute top-1/2 right-2 z-10 inline-flex h-9 min-w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 px-3 text-sm font-medium text-black shadow-sm transition hover:bg-white sm:right-3"
@@ -162,7 +245,7 @@ export default function FilmCardStills({
                         →
                       </button>
                       <span className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/55 px-2.5 py-1 text-xs text-white/95 backdrop-blur-sm sm:bottom-3 sm:text-sm">
-                        {(activeIndex ?? 0) + 1} / {stills.length}
+                        {(activeIndex ?? 0) + 1} / {normalized.length}
                       </span>
                     </>
                   ) : null}

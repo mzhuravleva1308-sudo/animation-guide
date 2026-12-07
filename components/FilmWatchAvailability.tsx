@@ -13,7 +13,7 @@ export function googleWhereToWatchUrl(title: string) {
 export default function FilmWatchAvailability({
   film,
   variant = "inline",
-  /** Visible label; keep a short "Watch" on classic (non-stills) cards. */
+  /** Visible label. */
   label = "Where to watch",
 }: {
   film: Film;

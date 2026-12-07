@@ -32,10 +32,7 @@ import {
   resetE2eProfile,
   resetE2eProfileFilmRating,
 } from "../helpers/reset-e2e-profile";
-import {
-  expectTrailerOverlayLayout,
-  findFilmCardWithTrailerInList,
-} from "../helpers/film-card-layout";
+import { findFilmCardWithTrailerInList } from "../helpers/film-card-layout";
 
 test.describe("Profile page", () => {
   test("retired share links redirect to login", async ({ page }) => {
@@ -484,7 +481,7 @@ test.describe("Profile page", () => {
       await expect(dropdown).not.toBeVisible();
     });
 
-    test("keeps trailer overlay compact and centered on the poster", async ({
+    test("places Trailer in the text column, not over the poster", async ({
       page,
     }) => {
       await gotoProfilePage(page, credentials);
@@ -497,17 +494,27 @@ test.describe("Profile page", () => {
 
       await expect(cardWithTrailer!).toBeVisible();
 
-      await page.setViewportSize({ width: 1280, height: 800 });
-      await expectTrailerOverlayLayout(cardWithTrailer!, {
-        maxWidthRatio: 0.48,
-        maxHeight: 32,
-      });
+      const poster = cardWithTrailer!.getByTestId("film-poster");
+      const trailer = cardWithTrailer!.getByTestId("film-trailer-link");
 
-      await page.setViewportSize({ width: 390, height: 844 });
-      await expectTrailerOverlayLayout(cardWithTrailer!, {
-        maxWidthRatio: 0.35,
-        maxHeight: 32,
-      });
+      for (const viewport of [
+        { width: 1280, height: 800 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await expect(trailer).toBeVisible();
+
+        const posterBox = await poster.boundingBox();
+        const trailerBox = await trailer.boundingBox();
+        expect(posterBox).not.toBeNull();
+        expect(trailerBox).not.toBeNull();
+        if (posterBox && trailerBox) {
+          // Compact card: Trailer sits under the small poster, not over artwork.
+          expect(trailerBox.y).toBeGreaterThanOrEqual(
+            posterBox.y + posterBox.height - 4
+          );
+        }
+      }
     });
   });
 });

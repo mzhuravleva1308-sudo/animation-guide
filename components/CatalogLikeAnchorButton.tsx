@@ -3,10 +3,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { buildCatalogPath } from "@/lib/catalog-url";
-import {
-  CATALOG_CONTROL_SIZE_PX,
-  catalogCircleControlClass,
-} from "@/lib/catalog-control-size";
 import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
 
 type CatalogLikeAnchorButtonProps = {
@@ -23,7 +19,6 @@ export default function CatalogLikeAnchorButton({
 
   const href = buildCatalogPath({ like: title });
   const label = `More like this — ${title}`;
-  const iconSize = Math.round(CATALOG_CONTROL_SIZE_PX * (16 / 40));
 
   return (
     <Link
@@ -36,15 +31,16 @@ export default function CatalogLikeAnchorButton({
         markScrollHomeToTop();
         window.scrollTo(0, 0);
       }}
-      className={`inline-flex ${catalogCircleControlClass} shrink-0 items-center justify-center rounded-full border border-gray-300 bg-white p-0 text-gray-600 transition hover:bg-gray-50`}
+      className="inline-flex w-max max-w-full cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium leading-none text-black transition hover:bg-stone-50"
     >
       <Search
-        width={iconSize}
-        height={iconSize}
+        width={16}
+        height={16}
         strokeWidth={2}
         aria-hidden="true"
         className="shrink-0"
       />
+      More like this
     </Link>
   );
 }

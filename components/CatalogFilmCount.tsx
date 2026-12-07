@@ -14,7 +14,7 @@ export default function CatalogFilmCount({
 
   return (
     <p
-      className="shrink-0 whitespace-nowrap text-right font-sans text-[13px] font-normal leading-none tracking-tight text-[#5c5d6e] antialiased [font-synthesis:none]"
+      className="shrink-0 whitespace-nowrap text-left font-sans text-[13px] font-normal leading-none tracking-tight text-[#5c5d6e] antialiased [font-synthesis:none]"
       data-testid="catalog-film-count"
     >
       {count} {count === 1 ? "film" : "films"}

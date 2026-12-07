@@ -23,7 +23,9 @@ import type { FilmRatingDetail } from "@/lib/rating-detail";
 import type { RatingOnboardingHint } from "@/lib/rating-onboarding";
 import { FestivalBadgeList } from "@/components/FestivalBadge";
 import FilmWatchAvailability from "@/components/FilmWatchAvailability";
-import FilmCardStills from "@/components/FilmCardStills";
+import FilmCardStills, {
+  type FilmCardStillSource,
+} from "@/components/FilmCardStills";
 import FilmTrailerButton from "@/components/FilmTrailerButton";
 import CopyableFilmTitle from "@/components/CopyableFilmTitle";
 import {
@@ -40,7 +42,7 @@ type FilmCardBaseProps = {
   showDebugScores?: boolean;
   lazyLoadPoster?: boolean;
   /** Optional curated stills (e.g. guide pages), shown above synopsis. */
-  stills?: string[];
+  stills?: FilmCardStillSource[];
   /** YouTube modal trailer; default opens YouTube in a new tab. */
   trailerOpenMode?: "modal" | "external";
 };
@@ -106,10 +108,19 @@ export default function FilmCard(props: FilmCardProps) {
     trailerOpenMode = "external",
   } = props;
 
-  const cardStills = stills
-    .map((src) => String(src ?? "").trim())
-    .filter(Boolean)
-    .slice(0, 3);
+  const cardStills = stills.slice(0, 3);
+  // Catalog browse trial: left column on desktop; mobile/tablet use the
+  // movies-like-flow strip (same as guide cards).
+  const catalogBrowseStills =
+    cardStills.length > 0 &&
+    (props.mode === "catalog" || props.mode === "public") &&
+    !(props.mode === "catalog" && props.currentGuidePath)
+      ? cardStills.slice(0, 2)
+      : [];
+  const leftSideStills = catalogBrowseStills;
+  const inlineStills =
+    catalogBrowseStills.length > 0 ? catalogBrowseStills : cardStills;
+  const hasCatalogBrowseStills = catalogBrowseStills.length > 0;
   const moods = normalizeFilmTagList(film.moods);
   const aestheticTags = normalizeFilmTagList(film.aesthetic_tags);
   const narrativeTags = normalizeFilmTagList(film.narrative_tags);
@@ -135,11 +146,13 @@ export default function FilmCard(props: FilmCardProps) {
     props.mode === "catalog" &&
     !props.currentGuidePath &&
     !isLiveAction;
-  // Catalog browse (and guide stills cards): small poster + circular controls.
-  // Guide classic cards without stills keep the wide poster layout.
+  // Compact card (small poster + circle controls): guide stills, or catalog/profile browse.
+  // Guide classic entries without stills keep the wide poster layout.
   const compactPoster =
     cardStills.length > 0 ||
-    (props.mode === "catalog" && !props.currentGuidePath);
+    (showInteractionControls &&
+      (props.mode === "profile" ||
+        (props.mode === "catalog" && !props.currentGuidePath)));
   const catalogGuideLink =
     props.mode === "catalog" ? getCatalogGuideLink(film.title) : null;
   const showCatalogGuideLink = Boolean(
@@ -174,16 +187,201 @@ export default function FilmCard(props: FilmCardProps) {
       />
     ) : null;
 
+  const cardBody = (
+    <div
+      className={
+        compactPoster
+          ? "flex min-h-0 flex-col pt-2.5"
+          : "col-span-2 flex min-h-0 flex-col pt-3 min-[900px]:col-span-1 min-[900px]:col-start-2 min-[900px]:px-5 min-[900px]:pb-5 min-[900px]:pt-2.5"
+      }
+    >
+      {inlineStills.length > 0 ? (
+        <FilmCardStills
+          title={film.title}
+          stills={inlineStills}
+          className={[
+            showMediaActions || synopsis || mood ? "mb-2.5" : "",
+            // Mobile: full-width strip. Tablet: fixed mid size between phone and desktop.
+            // Desktop catalog: hidden (left stack takes over).
+            hasCatalogBrowseStills
+              ? "min-[900px]:hidden min-[640px]:max-[899px]:w-[min(100%,26rem)]"
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
+      ) : null}
+
+      {showMediaActions || showCatalogLikeAnchor ? (
+        <div
+          className={`flex flex-wrap gap-2 ${
+            synopsis || mood ? "mb-2.5" : ""
+          }`}
+        >
+          {trailerLink("inline")}
+          {showWatchButton ? <FilmWatchAvailability film={film} /> : null}
+          {showCatalogLikeAnchor ? (
+            <CatalogLikeAnchorButton filmTitle={film.title} />
+          ) : null}
+        </div>
+      ) : null}
+
+      {(synopsis || mood) && (
+        <div className="space-y-2">
+          {synopsis && (
+            <p className="text-sm leading-6 text-gray-900">{synopsis}</p>
+          )}
+
+          {mood && (
+            <div className="border-l-2 border-[#ead8c7] pl-4">
+              <p className="text-sm italic leading-6 text-[#8a5b2d] [font-style:oblique_7deg]">
+                {mood}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {showDebugScores && (
+        <div className="mt-4 space-y-3">
+          {moods.length ? (
+            <div>
+              <div className="flex flex-wrap gap-2">
+                {moods.map((moodTag) => (
+                  <span
+                    key={moodTag}
+                    className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
+                  >
+                    {moodTag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {aestheticTags.length ? (
+            <div>
+              <div className="flex flex-wrap gap-2">
+                {aestheticTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {narrativeTags.length ? (
+            <div>
+              <div className="flex flex-wrap gap-2">
+                {narrativeTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-amber-50 px-3 py-1 text-sm text-amber-800"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {film.technique && (
+            <div>
+              <span className="inline-flex rounded-full bg-gray-50 px-3 py-1 text-sm text-gray-500">
+                {film.technique}
+              </span>
+            </div>
+          )}
+
+          {film.material_fact && (
+            <div>
+              <span className="inline-flex rounded-full bg-stone-50 px-3 py-1 text-sm text-stone-600">
+                {film.material_fact}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {showInteractionControls && !compactPoster ? (
+        <div className="mt-auto flex flex-col gap-2 pt-4">
+          <RatingOnboardingHintChip
+            hint={props.ratingOnboardingHint}
+            onDismiss={props.onDismissRatingOnboarding}
+          />
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 sm:gap-x-6">
+            <RatingButtons
+              filmId={film.id}
+              filmTitle={film.title}
+              profileId={props.profileId}
+              initialRating={props.initialRating}
+              onRatingChange={props.onRatingChange}
+              onAuthRequired={
+                props.mode === "catalog" ? props.onAuthRequired : undefined
+              }
+            />
+            <div className="flex shrink-0 items-center gap-2">
+              {props.mode === "catalog" &&
+              props.showRatingDetail &&
+              typeof props.initialRating === "number" ? (
+                <RatingDetailButton
+                  filmId={film.id}
+                  filmTitle={film.title}
+                  overallRating={props.initialRating}
+                  initialDetail={props.ratingDetail ?? null}
+                  onDetailChange={props.onRatingDetailChange}
+                />
+              ) : null}
+              <WatchlistButton
+                filmId={film.id}
+                filmTitle={film.title}
+                profileSlug={props.profileSlug}
+                profileId={props.profileId}
+                isSaved={props.savedFilmIds.has(film.id)}
+                onSavedChange={(saved) => props.onSavedChange(film, saved)}
+                onAuthRequired={
+                  props.mode === "catalog" ? props.onAuthRequired : undefined
+                }
+              />
+              {props.mode === "catalog" && props.onVibeHide ? (
+                <VibeHideButton
+                  filmId={film.id}
+                  filmTitle={film.title}
+                  onHidden={props.onVibeHide}
+                />
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
     <article
       data-testid="film-card"
       data-film-id={film.id}
       className={
         compactPoster
-          ? "mr-auto grid w-full max-w-[44rem] grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:px-5 min-[900px]:py-4"
+          ? hasCatalogBrowseStills
+            ? "mr-auto grid w-full max-w-[44rem] grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:max-w-[58rem] min-[900px]:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] min-[900px]:gap-x-4 min-[900px]:gap-y-0 min-[900px]:px-5 min-[900px]:py-4"
+            : "mr-auto grid w-full max-w-[44rem] grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:px-5 min-[900px]:py-4"
           : "mx-auto grid w-full max-w-[1520px] grid-cols-[96px_minmax(0,1fr)] gap-x-3 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:grid-cols-[140px_minmax(0,1fr)] min-[900px]:gap-x-0 min-[900px]:p-0 min-[1100px]:grid-cols-[190px_minmax(0,1fr)]"
       }
     >
+      {leftSideStills.length > 0 ? (
+        <FilmCardStills
+          title={film.title}
+          stills={leftSideStills}
+          layout="stack"
+          className="hidden self-start min-[900px]:grid"
+        />
+      ) : null}
+
       {compactPoster ? null : (
         <div
           data-testid="film-poster"
@@ -205,25 +403,15 @@ export default function FilmCard(props: FilmCardProps) {
             </div>
           )}
 
-          {showMediaActions ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 hidden justify-center gap-2 px-3 min-[900px]:flex">
-              {trailerLink("overlay")}
-              {showWatchButton ? (
-                <FilmWatchAvailability
-                  film={film}
-                  variant="overlay"
-                  label="Watch"
-                />
-              ) : null}
-            </div>
-          ) : null}
         </div>
       )}
 
       <div
         className={
           compactPoster
-            ? "min-w-0 self-start"
+            ? hasCatalogBrowseStills
+              ? "flex min-w-0 flex-col self-start"
+              : "min-w-0 self-start"
             : "min-w-0 self-start min-[900px]:px-5 min-[900px]:pt-5"
         }
       >
@@ -461,9 +649,6 @@ export default function FilmCard(props: FilmCardProps) {
                   props.mode === "catalog" ? props.onAuthRequired : undefined
                 }
               />
-              {showCatalogLikeAnchor ? (
-                <CatalogLikeAnchorButton filmTitle={film.title} />
-              ) : null}
               {props.mode === "catalog" &&
               props.showRatingDetail &&
               typeof props.initialRating === "number" ? (
@@ -486,177 +671,10 @@ export default function FilmCard(props: FilmCardProps) {
           ) : null}
         </div>
 
-        {showMediaActions && !compactPoster ? (
-          <div className="mt-2.5 flex flex-wrap gap-2 min-[900px]:hidden">
-            {trailerLink("inline")}
-            {showWatchButton ? (
-              <FilmWatchAvailability film={film} label="Watch" />
-            ) : null}
-          </div>
-        ) : null}
+        {compactPoster ? cardBody : null}
       </div>
 
-      <div
-        className={
-          compactPoster
-            ? "flex min-h-0 flex-col pt-2.5"
-            : "col-span-2 flex min-h-0 flex-col pt-3 min-[900px]:col-span-1 min-[900px]:col-start-2 min-[900px]:px-5 min-[900px]:pb-5 min-[900px]:pt-2.5"
-        }
-      >
-        {cardStills.length > 0 ? (
-          <FilmCardStills
-            title={film.title}
-            stills={cardStills}
-            className={
-              showMediaActions || synopsis || mood ? "mb-2.5" : ""
-            }
-          />
-        ) : null}
-
-        {showMediaActions && compactPoster ? (
-          <div
-            className={`flex flex-wrap gap-2 ${
-              synopsis || mood ? "mb-2.5" : ""
-            }`}
-          >
-            {trailerLink("inline")}
-            {showWatchButton ? <FilmWatchAvailability film={film} /> : null}
-          </div>
-        ) : null}
-
-        {(synopsis || mood) && (
-          <div className="space-y-2">
-            {synopsis && (
-              <p className="text-sm leading-6 text-gray-900">{synopsis}</p>
-            )}
-
-            {mood && (
-              <div className="border-l-2 border-[#ead8c7] pl-4">
-                <p className="text-sm italic leading-6 text-[#8a5b2d] [font-style:oblique_7deg]">
-                  {mood}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {showDebugScores && (
-          <div className="mt-4 space-y-3">
-            {moods.length ? (
-              <div>
-                <div className="flex flex-wrap gap-2">
-                  {moods.map((moodTag) => (
-                    <span
-                      key={moodTag}
-                      className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
-                    >
-                      {moodTag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {aestheticTags.length ? (
-              <div>
-                <div className="flex flex-wrap gap-2">
-                  {aestheticTags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {narrativeTags.length ? (
-              <div>
-                <div className="flex flex-wrap gap-2">
-                  {narrativeTags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-amber-50 px-3 py-1 text-sm text-amber-800"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {film.technique && (
-              <div>
-                <span className="inline-flex rounded-full bg-gray-50 px-3 py-1 text-sm text-gray-500">
-                  {film.technique}
-                </span>
-              </div>
-            )}
-
-            {film.material_fact && (
-              <div>
-                <span className="inline-flex rounded-full bg-stone-50 px-3 py-1 text-sm text-stone-600">
-                  {film.material_fact}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {showInteractionControls && !compactPoster ? (
-          <div className="mt-auto flex flex-col gap-2 pt-4">
-            <RatingOnboardingHintChip
-              hint={props.ratingOnboardingHint}
-              onDismiss={props.onDismissRatingOnboarding}
-            />
-            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 sm:gap-x-6">
-              <RatingButtons
-                filmId={film.id}
-                filmTitle={film.title}
-                profileId={props.profileId}
-                initialRating={props.initialRating}
-                onRatingChange={props.onRatingChange}
-                onAuthRequired={
-                  props.mode === "catalog" ? props.onAuthRequired : undefined
-                }
-              />
-              <div className="flex shrink-0 items-center gap-2">
-                {props.mode === "catalog" &&
-                props.showRatingDetail &&
-                typeof props.initialRating === "number" ? (
-                  <RatingDetailButton
-                    filmId={film.id}
-                    filmTitle={film.title}
-                    overallRating={props.initialRating}
-                    initialDetail={props.ratingDetail ?? null}
-                    onDetailChange={props.onRatingDetailChange}
-                  />
-                ) : null}
-                <WatchlistButton
-                  filmId={film.id}
-                  filmTitle={film.title}
-                  profileSlug={props.profileSlug}
-                  profileId={props.profileId}
-                  isSaved={props.savedFilmIds.has(film.id)}
-                  onSavedChange={(saved) => props.onSavedChange(film, saved)}
-                  onAuthRequired={
-                    props.mode === "catalog" ? props.onAuthRequired : undefined
-                  }
-                />
-                {props.mode === "catalog" && props.onVibeHide ? (
-                  <VibeHideButton
-                    filmId={film.id}
-                    filmTitle={film.title}
-                    onHidden={props.onVibeHide}
-                  />
-                ) : null}
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </div>
+      {compactPoster ? null : cardBody}
     </article>
   );
 }
