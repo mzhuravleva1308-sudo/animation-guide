@@ -148,7 +148,7 @@ export async function buildGuideRouteMetadata({
   assertGuideFilmsLoaded(completeness);
 
   const indexable = completeness.missingTitles.length === 0;
-  const imageUrl = await resolveEarlyGuideShareImage(guide);
+  const imageUrl = resolveEarlyGuideShareImage(guide);
   const indexMeta = findPublicGuideLinkBySlug(guide.slug);
 
   return buildGuideDocumentMetadata({
