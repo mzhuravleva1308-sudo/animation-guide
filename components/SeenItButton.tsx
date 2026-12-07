@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Eye } from "lucide-react";
-import RatingButtons from "@/components/RatingButtons";
+import { ThumbsUp } from "lucide-react";
+import RatingButtons, {
+  RatingOnboardingHintChip,
+} from "@/components/RatingButtons";
 import type { AuthRequiredAction } from "@/lib/auth/auth-modal-copy";
 import {
   CATALOG_CONTROL_SIZE_PX,
   catalogCircleControlClass,
 } from "@/lib/catalog-control-size";
+import type { RatingOnboardingHint } from "@/lib/rating-onboarding";
 
 type RatingChangeOptions = {
   skipOrderUpdate?: boolean;
@@ -24,6 +27,9 @@ type SeenItButtonProps = {
     options?: RatingChangeOptions
   ) => void;
   onAuthRequired?: (action: AuthRequiredAction) => void;
+  /** Compact cards: temporary tip anchored under the thumbs-up. */
+  ratingOnboardingHint?: RatingOnboardingHint;
+  onDismissRatingOnboarding?: () => void;
 };
 
 const RATING_ROW_GAP_PX = 4;
@@ -57,13 +63,48 @@ export default function SeenItButton({
   initialRating = null,
   onRatingChange,
   onAuthRequired,
+  ratingOnboardingHint = null,
+  onDismissRatingOnboarding,
 }: SeenItButtonProps) {
   const [open, setOpen] = useState(false);
   const [stackRating, setStackRating] = useState(false);
   const [placement, setPlacement] = useState<PanelPlacement | null>(null);
+  const [hintRevealed, setHintRevealed] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const hasSeen = typeof initialRating === "number";
   const iconSize = Math.round(CATALOG_CONTROL_SIZE_PX * (18 / 40));
+  const showOnboardingHint =
+    ratingOnboardingHint === "extended" || ratingOnboardingHint === "short";
+
+  useEffect(() => {
+    if (!showOnboardingHint) {
+      setHintRevealed(false);
+      return;
+    }
+
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") {
+      setHintRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setHintRevealed(true);
+          observer.disconnect();
+        }
+      },
+      {
+        threshold: 0.55,
+        // Wait until the control is meaningfully on-screen, not just peeking.
+        rootMargin: "0px 0px -12% 0px",
+      }
+    );
+
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [showOnboardingHint, filmId]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -83,7 +124,7 @@ export default function SeenItButton({
 
       const panelWidth = fitsOneLine ? oneLineWidth : ratingStackWidthPx();
       const top = button.bottom + 8;
-      // Prefer under the eye (right edges aligned). Center only when that
+      // Prefer under the control (right edges aligned). Center only when that
       // would push the sheet past the left viewport gutter.
       const anchoredLeft = button.right - panelWidth;
       if (anchoredLeft < PANEL_VIEWPORT_GUTTER_PX) {
@@ -160,7 +201,7 @@ export default function SeenItButton({
             : "border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
         }`}
       >
-        <Eye
+        <ThumbsUp
           aria-hidden="true"
           width={iconSize}
           height={iconSize}
@@ -168,6 +209,23 @@ export default function SeenItButton({
           className="shrink-0"
         />
       </button>
+
+      {!open && showOnboardingHint ? (
+        <div
+          className={`absolute left-1/2 top-[calc(100%+8px)] z-30 -translate-x-1/2 transition-[opacity,transform] duration-300 ease-out ${
+            hintRevealed
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-1.5 opacity-0"
+          }`}
+        >
+          <RatingOnboardingHintChip
+            hint={ratingOnboardingHint}
+            onDismiss={onDismissRatingOnboarding}
+            layout="compact"
+            onActivate={() => setOpen(true)}
+          />
+        </div>
+      ) : null}
 
       {open && placement ? (
         <div

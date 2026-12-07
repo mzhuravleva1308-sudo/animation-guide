@@ -5,6 +5,7 @@ import { PartyPopper, ThumbsDown } from "lucide-react";
 import { persistFilmRating } from "@/lib/film-profile-mutations";
 import type { AuthRequiredAction } from "@/lib/auth/auth-modal-copy";
 import {
+  RATING_ONBOARDING_COMPACT_HINT_COPY,
   RATING_ONBOARDING_HINT_COPY,
   type RatingOnboardingHint,
 } from "@/lib/rating-onboarding";
@@ -46,6 +47,10 @@ type RatingButtonsProps = {
 type RatingOnboardingHintChipProps = {
   hint?: RatingOnboardingHint;
   onDismiss?: () => void;
+  /** Compact stills cards point at the thumbs-up control. */
+  layout?: "classic" | "compact";
+  /** Compact: tap the tip itself to open rating (not only the icon). */
+  onActivate?: () => void;
 };
 
 function normalizeRating(value: number | null | undefined): number | null {
@@ -59,33 +64,73 @@ function normalizeRating(value: number | null | undefined): number | null {
 export function RatingOnboardingHintChip({
   hint = null,
   onDismiss,
+  layout = "classic",
+  onActivate,
 }: RatingOnboardingHintChipProps) {
   if (hint !== "extended" && hint !== "short") {
     return null;
   }
+
+  const copy =
+    layout === "compact"
+      ? RATING_ONBOARDING_COMPACT_HINT_COPY[hint]
+      : RATING_ONBOARDING_HINT_COPY[hint];
+  const isCompact = layout === "compact";
 
   return (
     <div
       data-testid="rating-onboarding-hint"
       data-guide-click="rating_tip"
       data-hint-variant={hint}
+      data-hint-layout={layout}
+      role={onActivate ? "button" : undefined}
+      tabIndex={onActivate ? 0 : undefined}
       className={
-        hint === "extended"
-          ? "flex w-fit max-w-full items-center gap-1 rounded-[10px] border border-hint-panel-border bg-hint-panel py-1 pl-2.5 pr-0.5"
-          : "flex w-fit max-w-full items-center gap-0.5 rounded-[9px] border border-hint-panel-border-subtle bg-hint-panel-subtle py-0.5 pl-2 pr-0.5"
+        isCompact
+          ? "relative flex w-max max-w-[min(100vw-2rem,14rem)] cursor-pointer items-center gap-0.5 rounded-[10px] border border-hint-panel-border-compact bg-hint-panel-compact py-1 pl-2.5 pr-0.5 shadow-sm"
+          : hint === "extended"
+            ? "flex w-fit max-w-full items-center gap-1 rounded-[10px] border border-hint-panel-border bg-hint-panel py-1 pl-2.5 pr-0.5"
+            : "flex w-fit max-w-full items-center gap-0.5 rounded-[9px] border border-hint-panel-border-subtle bg-hint-panel-subtle py-0.5 pl-2 pr-0.5"
       }
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        onActivate?.();
+      }}
+      onKeyDown={
+        onActivate
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                event.stopPropagation();
+                onActivate();
+              }
+            }
+          : undefined
+      }
       onPointerDown={(event) => event.stopPropagation()}
     >
+      {isCompact ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-l border-t border-hint-panel-border-compact bg-hint-panel-compact"
+        />
+      ) : null}
       <p className="min-w-0 text-[11px] leading-snug tracking-tight text-pretty text-hint-panel-fg sm:whitespace-nowrap">
-        {RATING_ONBOARDING_HINT_COPY[hint]}
+        {copy}
       </p>
       <button
         type="button"
         aria-label="Dismiss rating tip"
         data-testid="rating-onboarding-hint-dismiss"
-        onClick={onDismiss}
-        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] leading-none text-hint-panel-fg-muted transition hover:bg-hint-panel-hover/50 hover:text-hint-panel-fg"
+        onClick={(event) => {
+          event.stopPropagation();
+          onDismiss?.();
+        }}
+        className={
+          isCompact
+            ? "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] leading-none text-hint-panel-fg-muted transition hover:bg-hint-panel-hover-compact/70 hover:text-hint-panel-fg"
+            : "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] leading-none text-hint-panel-fg-muted transition hover:bg-hint-panel-hover/50 hover:text-hint-panel-fg"
+        }
       >
         ×
       </button>

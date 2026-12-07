@@ -23,6 +23,10 @@
   --hint-panel-bg-subtle: #f7f8fc;
   --hint-panel-border-subtle: #eceef5;
   --hint-panel-hover: #e5e7f4;
+  /* Compact tip: slightly darker so it reads as a temporary layer */
+  --hint-panel-bg-compact: #e4e6ef;
+  --hint-panel-border-compact: #cfd2de;
+  --hint-panel-hover-compact: #d5d8e4;
 }
 
 @theme inline {
@@ -40,6 +44,9 @@
   --color-hint-panel-subtle: var(--hint-panel-bg-subtle);
   --color-hint-panel-border-subtle: var(--hint-panel-border-subtle);
   --color-hint-panel-hover: var(--hint-panel-hover);
+  --color-hint-panel-compact: var(--hint-panel-bg-compact);
+  --color-hint-panel-border-compact: var(--hint-panel-border-compact);
+  --color-hint-panel-hover-compact: var(--hint-panel-hover-compact);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

@@ -419,6 +419,8 @@ export default function FilmCard(props: FilmCardProps) {
                 onAuthRequired={
                   props.mode === "catalog" ? props.onAuthRequired : undefined
                 }
+                ratingOnboardingHint={props.ratingOnboardingHint}
+                onDismissRatingOnboarding={props.onDismissRatingOnboarding}
               />
               <WatchlistButton
                 filmId={film.id}
