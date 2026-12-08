@@ -10,7 +10,7 @@ import {
   youtubeThumbUrl,
 } from "@/lib/youtube-embed-warmup";
 
-export type TrailerLightboxProvider = "youtube" | "vimeo";
+export type TrailerLightboxProvider = "youtube" | "vimeo" | "html5";
 
 type TrailerLightboxProps = {
   title: string;
@@ -19,9 +19,23 @@ type TrailerLightboxProps = {
   watchUrl: string;
   open: boolean;
   onClose: () => void;
+  /** Direct MP4/poster for html5 (e.g. Mubi CDN). */
+  posterUrl?: string | null;
   /** Fires when the player host node is available for warm/play (same node across opens). */
   onHostReady?: (host: HTMLDivElement) => void;
 };
+
+function openOnLabel(provider: TrailerLightboxProvider) {
+  if (provider === "vimeo") return "Open on Vimeo";
+  if (provider === "html5") return "Open on Mubi";
+  return "Open on YouTube";
+}
+
+function openOnTestId(provider: TrailerLightboxProvider) {
+  if (provider === "vimeo") return "trailer-lightbox-open-vimeo";
+  if (provider === "html5") return "trailer-lightbox-open-mubi";
+  return "trailer-lightbox-open-youtube";
+}
 
 export default function TrailerLightbox({
   title,
@@ -30,6 +44,7 @@ export default function TrailerLightbox({
   watchUrl,
   open,
   onClose,
+  posterUrl = null,
   onHostReady,
 }: TrailerLightboxProps) {
   const titleId = useId();
@@ -37,14 +52,14 @@ export default function TrailerLightbox({
   const [vimeoThumb, setVimeoThumb] = useState<string | null>(() =>
     provider === "vimeo" ? getCachedVimeoThumbUrl(videoId) : null
   );
-  const openLabel =
-    provider === "vimeo" ? "Open on Vimeo" : "Open on YouTube";
-  const openTestId =
-    provider === "vimeo"
-      ? "trailer-lightbox-open-vimeo"
-      : "trailer-lightbox-open-youtube";
+  const openLabel = openOnLabel(provider);
+  const openTestId = openOnTestId(provider);
   const posterSrc =
-    provider === "youtube" ? youtubeThumbUrl(videoId) : vimeoThumb;
+    provider === "youtube"
+      ? youtubeThumbUrl(videoId)
+      : provider === "vimeo"
+        ? vimeoThumb
+        : posterUrl;
 
   useEffect(() => {
     if (!open) return;
@@ -76,8 +91,8 @@ export default function TrailerLightbox({
 
   useEffect(() => {
     if (open) return;
-    pauseTrailerPlayer({ provider, videoId });
-  }, [open, provider, videoId]);
+    pauseTrailerPlayer({ provider, videoId, title });
+  }, [open, provider, title, videoId]);
 
   const setHostNode = (node: HTMLDivElement | null) => {
     hostRef.current = node;
@@ -153,7 +168,7 @@ export default function TrailerLightbox({
           </div>
         </div>
         <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-2xl">
-          {open && posterSrc ? (
+          {open && posterSrc && provider !== "html5" ? (
             <img
               src={posterSrc}
               alt=""

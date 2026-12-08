@@ -21,15 +21,17 @@ const preloadIframes = new Map<string, HTMLIFrameElement>();
 const vimeoThumbCache = new Map<string, string>();
 const vimeoThumbInflight = new Map<string, Promise<string | null>>();
 
-type TrailerProvider = "youtube" | "vimeo";
+type TrailerProvider = "youtube" | "vimeo" | "html5";
 
 type PreparedTrailerPlayer = {
   key: string;
   provider: TrailerProvider;
   videoId: string;
-  iframe: HTMLIFrameElement;
+  iframe?: HTMLIFrameElement;
+  video?: HTMLVideoElement;
   host: HTMLElement;
   ready: boolean;
+  mediaUrl?: string;
   // YouTube IFrame API player, when available.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ytPlayer?: any;
@@ -264,39 +266,99 @@ function buildBareIframe(options: {
  * Prepare a player inside `host` before the tap finishes loading media.
  * Never move the iframe after attach — relocating reloads it and drops iOS gestures.
  */
+function buildHtml5Video(options: {
+  mediaUrl: string;
+  title: string;
+  posterUrl?: string | null;
+}): HTMLVideoElement {
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.src = options.mediaUrl;
+  if (options.posterUrl) video.poster = options.posterUrl;
+  video.setAttribute("title", `${options.title} — Trailer`);
+  video.style.cssText = "width:100%;height:100%;border:0;background:#000;object-fit:contain;";
+  video.dataset.trailerPlayer = trailerPlayerKey("html5", options.mediaUrl);
+  return video;
+}
+
+function normalizeTrailerId(
+  provider: TrailerProvider,
+  videoId: string
+): string | null {
+  if (provider === "html5") {
+    const id = String(videoId ?? "").trim();
+    return id || null;
+  }
+  if (provider === "vimeo") return normalizeVimeoId(videoId);
+  return normalizeYoutubeId(videoId);
+}
+
+function hostContainsPlayer(
+  host: HTMLElement,
+  prepared: PreparedTrailerPlayer
+): boolean {
+  if (prepared.video) return host.contains(prepared.video);
+  if (prepared.iframe) return host.contains(prepared.iframe);
+  return false;
+}
+
 export function warmTrailerPlayerInHost(options: {
   provider: TrailerProvider;
   videoId: string;
   title: string;
   host: HTMLElement;
+  mediaUrl?: string | null;
+  posterUrl?: string | null;
 }): void {
   if (typeof document === "undefined") return;
   const { provider, title, host } = options;
-  const id =
-    provider === "vimeo"
-      ? normalizeVimeoId(options.videoId)
-      : normalizeYoutubeId(options.videoId);
+  const id = normalizeTrailerId(provider, options.videoId);
   if (!id) return;
 
   const key = trailerPlayerKey(provider, id);
   const existing = preparedPlayers.get(key);
   if (existing) {
-    if (existing.host !== host && !host.contains(existing.iframe)) {
+    const node = existing.video ?? existing.iframe;
+    if (existing.host !== host && node && !host.contains(node)) {
       // Already living in another host — leave it (avoid reload).
       return;
     }
-    if (!host.contains(existing.iframe)) {
-      host.appendChild(existing.iframe);
+    if (node && !host.contains(node)) {
+      host.appendChild(node);
       existing.host = host;
     }
     return;
   }
 
-  if (provider === "youtube") ensureYoutubePreconnect();
-  else ensureVimeoPreconnect();
-
   // Clear stale children from a previous video in this host.
   while (host.firstChild) host.removeChild(host.firstChild);
+
+  if (provider === "html5") {
+    const mediaUrl = String(options.mediaUrl ?? "").trim();
+    if (!mediaUrl) return;
+    const video = buildHtml5Video({
+      mediaUrl,
+      title,
+      posterUrl: options.posterUrl,
+    });
+    video.id = `trailer-player-html5-${id.replace(/[^a-z0-9_-]+/gi, "").slice(0, 48)}`;
+    host.appendChild(video);
+    preparedPlayers.set(key, {
+      key,
+      provider,
+      videoId: id,
+      video,
+      host,
+      ready: true,
+      mediaUrl,
+    });
+    return;
+  }
+
+  if (provider === "youtube") ensureYoutubePreconnect();
+  else ensureVimeoPreconnect();
 
   const iframe = buildBareIframe({
     provider,
@@ -374,19 +436,52 @@ export function playTrailerPlayerInHost(options: {
   videoId: string;
   title: string;
   host: HTMLElement;
+  mediaUrl?: string | null;
+  posterUrl?: string | null;
 }): boolean {
   if (typeof document === "undefined") return false;
   const { provider, title, host } = options;
-  const id =
-    provider === "vimeo"
-      ? normalizeVimeoId(options.videoId)
-      : normalizeYoutubeId(options.videoId);
+  const id = normalizeTrailerId(provider, options.videoId);
   if (!id) return false;
 
   const key = trailerPlayerKey(provider, id);
   let prepared = preparedPlayers.get(key);
 
-  if (!prepared || !host.contains(prepared.iframe)) {
+  if (provider === "html5") {
+    const mediaUrl = String(options.mediaUrl ?? prepared?.mediaUrl ?? "").trim();
+    if (!mediaUrl) return false;
+    if (!prepared || !hostContainsPlayer(host, prepared) || !prepared.video) {
+      while (host.firstChild) host.removeChild(host.firstChild);
+      const video = buildHtml5Video({
+        mediaUrl,
+        title,
+        posterUrl: options.posterUrl,
+      });
+      host.appendChild(video);
+      prepared = {
+        key,
+        provider,
+        videoId: id,
+        video,
+        host,
+        ready: true,
+        mediaUrl,
+      };
+      preparedPlayers.set(key, prepared);
+    }
+    const video = prepared.video;
+    if (!video) return false;
+    try {
+      video.muted = false;
+      video.currentTime = 0;
+      void video.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  if (!prepared || !prepared.iframe || !host.contains(prepared.iframe)) {
     // Cold path: create autoplay unmuted iframe once, in the final host.
     while (host.firstChild) host.removeChild(host.firstChild);
     const iframe = buildBareIframe({
@@ -479,7 +574,7 @@ export function playTrailerPlayerInHost(options: {
   } catch {
     /* ignore */
   }
-  prepared.iframe.remove();
+  prepared.iframe?.remove();
   preparedPlayers.delete(key);
 
   while (host.firstChild) host.removeChild(host.firstChild);
@@ -502,22 +597,89 @@ export function playTrailerPlayerInHost(options: {
   return true;
 }
 
+function postMessagePause(iframe: HTMLIFrameElement | undefined, provider: TrailerProvider) {
+  if (!iframe?.contentWindow) return;
+  try {
+    if (provider === "youtube") {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
+        "*"
+      );
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "mute", args: [] }),
+        "*"
+      );
+      return;
+    }
+    if (provider === "vimeo") {
+      iframe.contentWindow.postMessage(JSON.stringify({ method: "pause" }), "*");
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ method: "setVolume", value: 0 }),
+        "*"
+      );
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Stop audible playback immediately. Falls back to resetting the embed when the
+ * Player API never bound (common after the autoplay-iframe cold path).
+ */
 export function pauseTrailerPlayer(options: {
   provider: TrailerProvider;
   videoId: string;
+  title?: string;
 }): void {
-  const id =
-    options.provider === "vimeo"
-      ? normalizeVimeoId(options.videoId)
-      : normalizeYoutubeId(options.videoId);
+  const id = normalizeTrailerId(options.provider, options.videoId);
   if (!id) return;
-  const prepared = preparedPlayers.get(trailerPlayerKey(options.provider, id));
+  const key = trailerPlayerKey(options.provider, id);
+  const prepared = preparedPlayers.get(key);
   if (!prepared) return;
+
   try {
     prepared.ytPlayer?.pauseVideo?.();
+    prepared.ytPlayer?.mute?.();
     void prepared.vimeoPlayer?.pause?.();
+    void prepared.vimeoPlayer?.setVolume?.(0);
+    if (prepared.video) {
+      prepared.video.pause();
+      prepared.video.currentTime = 0;
+    }
   } catch {
     /* ignore */
+  }
+
+  postMessagePause(prepared.iframe, options.provider);
+
+  // Always drop autoplay on close. The Player API may be missing after the
+  // autoplay-iframe cold path, and pauseVideo alone is not reliable enough.
+  if (
+    (options.provider === "youtube" || options.provider === "vimeo") &&
+    prepared.iframe
+  ) {
+    const title = options.title?.trim() || "Trailer";
+    try {
+      prepared.ytPlayer?.destroy?.();
+      void prepared.vimeoPlayer?.unload?.();
+    } catch {
+      /* ignore */
+    }
+    prepared.ytPlayer = undefined;
+    prepared.vimeoPlayer = undefined;
+    prepared.ready = false;
+    try {
+      prepared.iframe.src = buildBareIframe({
+        provider: options.provider,
+        videoId: id,
+        title,
+        autoplay: false,
+        muted: true,
+      }).src;
+    } catch {
+      /* ignore */
+    }
   }
 }
 
@@ -525,10 +687,7 @@ export function destroyTrailerPlayer(options: {
   provider: TrailerProvider;
   videoId: string;
 }): void {
-  const id =
-    options.provider === "vimeo"
-      ? normalizeVimeoId(options.videoId)
-      : normalizeYoutubeId(options.videoId);
+  const id = normalizeTrailerId(options.provider, options.videoId);
   if (!id) return;
   const key = trailerPlayerKey(options.provider, id);
   const prepared = preparedPlayers.get(key);
@@ -536,10 +695,12 @@ export function destroyTrailerPlayer(options: {
   try {
     prepared.ytPlayer?.destroy?.();
     void prepared.vimeoPlayer?.unload?.();
+    prepared.video?.pause?.();
   } catch {
     /* ignore */
   }
-  prepared.iframe.remove();
+  prepared.iframe?.remove();
+  prepared.video?.remove();
   preparedPlayers.delete(key);
 }
 

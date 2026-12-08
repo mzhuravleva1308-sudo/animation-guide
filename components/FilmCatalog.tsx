@@ -72,6 +72,9 @@ type FilmCatalogProps = {
   likeAnchor?: CatalogLikeAnchor | null;
   /** Clear ?like= and restore the normal catalog order. */
   onClearLikeAnchor?: () => void;
+  /** In-place “More like this” without a full document navigation. */
+  onSelectLikeAnchor?: (filmTitle: string) => void;
+  onPrefetchLikeAnchor?: (filmTitle: string) => void;
   awardWinningFilmIds: string[];
   pageSize: number;
   loadError?: string | null;
@@ -145,6 +148,8 @@ export default function FilmCatalog({
   rankingMode = "cold-start",
   likeAnchor = null,
   onClearLikeAnchor,
+  onSelectLikeAnchor,
+  onPrefetchLikeAnchor,
   awardWinningFilmIds,
   pageSize,
   loadError,
@@ -754,6 +759,12 @@ export default function FilmCatalog({
                   onVibeHide={
                     vibeArchiveEnabled ? handleVibeHide : undefined
                   }
+                  onSelectLikeAnchor={
+                    interaction ? onSelectLikeAnchor : undefined
+                  }
+                  onPrefetchLikeAnchor={
+                    interaction ? onPrefetchLikeAnchor : undefined
+                  }
                 />
               </FilmEngageTracker>
             ))}
@@ -871,6 +882,12 @@ export default function FilmCatalog({
                   onDismissRatingOnboarding={onDismissRatingOnboarding}
                   onVibeHide={
                     vibeArchiveEnabled ? handleVibeHide : undefined
+                  }
+                  onSelectLikeAnchor={
+                    interaction ? onSelectLikeAnchor : undefined
+                  }
+                  onPrefetchLikeAnchor={
+                    interaction ? onPrefetchLikeAnchor : undefined
                   }
                 />
               </FilmEngageTracker>

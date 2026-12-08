@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { captureAnalyticsEvent } from "@/lib/analytics";
+import { parseMubiFilmSlug } from "@/lib/mubi-trailer-media.mjs";
 import {
+  pauseTrailerPlayer,
   playTrailerPlayerInHost,
   warmFirstVimeoEmbedOnPage,
   warmFirstYoutubeEmbedOnPage,
@@ -27,8 +29,21 @@ type FilmTrailerButtonProps = {
   trailerUrl: string;
   trailerVideoId?: string | null;
   variant?: "overlay" | "inline";
-  /** `modal` = in-page YouTube/Vimeo lightbox. */
+  /**
+   * Prefer in-page lightbox for YouTube / Vimeo / Mubi. Falls back to a new
+   * tab only when the URL cannot be played in-modal.
+   */
   openMode?: "modal" | "external";
+  /** Override default button classes (e.g. guide short outline style). */
+  className?: string;
+  testId?: string;
+  analyticsProvider?: string;
+};
+
+type Html5Media = {
+  mediaUrl: string;
+  posterUrl: string | null;
+  pageUrl: string;
 };
 
 const overlayClassName =
@@ -61,17 +76,46 @@ function resolveVimeoId(
   return parseVimeoVideoId(field);
 }
 
+async function fetchHtml5TrailerMedia(trailerUrl: string): Promise<Html5Media | null> {
+  const response = await fetch(
+    `/api/trailer-media?url=${encodeURIComponent(trailerUrl)}`,
+    { headers: { Accept: "application/json" } }
+  );
+  if (!response.ok) return null;
+  const data = (await response.json()) as {
+    mediaUrl?: string;
+    posterUrl?: string | null;
+    pageUrl?: string;
+  };
+  const mediaUrl = typeof data.mediaUrl === "string" ? data.mediaUrl.trim() : "";
+  if (!mediaUrl) return null;
+  return {
+    mediaUrl,
+    posterUrl: typeof data.posterUrl === "string" ? data.posterUrl : null,
+    pageUrl:
+      typeof data.pageUrl === "string" && data.pageUrl
+        ? data.pageUrl
+        : trailerUrl,
+  };
+}
+
 export default function FilmTrailerButton({
   filmId,
   filmTitle,
   trailerUrl,
   trailerVideoId = null,
   variant = "inline",
-  openMode = "external",
+  openMode = "modal",
+  className: classNameOverride,
+  testId = "film-trailer-link",
+  analyticsProvider = "film_card_trailer",
 }: FilmTrailerButtonProps) {
   const [open, setOpen] = useState(false);
   const [shellMounted, setShellMounted] = useState(false);
+  const [html5Media, setHtml5Media] = useState<Html5Media | null>(null);
+  const [html5Failed, setHtml5Failed] = useState(false);
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const html5PromiseRef = useRef<Promise<Html5Media | null> | null>(null);
   const fromField =
     typeof trailerVideoId === "string" ? trailerVideoId.trim() : "";
   const youtubeId =
@@ -80,98 +124,149 @@ export default function FilmTrailerButton({
   const vimeoId = youtubeId
     ? null
     : resolveVimeoId(trailerUrl, trailerVideoId);
+  const mubiSlug =
+    youtubeId || vimeoId ? null : parseMubiFilmSlug(trailerUrl);
+
   const provider: TrailerLightboxProvider | null = youtubeId
     ? "youtube"
     : vimeoId
       ? "vimeo"
-      : null;
-  const videoId = youtubeId || vimeoId;
-  const className = variant === "overlay" ? overlayClassName : inlineClassName;
+      : mubiSlug && !html5Failed
+        ? "html5"
+        : null;
+  const videoId = youtubeId || vimeoId || (mubiSlug ? `mubi:${mubiSlug}` : null);
+  const className =
+    classNameOverride ??
+    (variant === "overlay" ? overlayClassName : inlineClassName);
   const watchUrl = youtubeId
     ? `https://www.youtube.com/watch?v=${youtubeId}`
     : vimeoId
       ? vimeoWatchUrl(vimeoId)
-      : trailerUrl;
-  const useModal = openMode === "modal" && Boolean(provider && videoId);
+      : html5Media?.pageUrl || trailerUrl;
+  const useModal =
+    openMode === "modal" &&
+    ((provider === "youtube" || provider === "vimeo"
+      ? Boolean(videoId)
+      : false) ||
+      (provider === "html5" && Boolean(mubiSlug)));
 
-  const close = useCallback(() => setOpen(false), []);
-
-  const warmIntoHost = useCallback(() => {
-    if (!provider || !videoId || !hostRef.current) return;
-    warmTrailerPlayerInHost({
-      provider,
-      videoId,
-      title: filmTitle,
-      host: hostRef.current,
-    });
+  const close = useCallback(() => {
+    if (provider && videoId) {
+      pauseTrailerPlayer({ provider, videoId, title: filmTitle });
+    }
+    setOpen(false);
   }, [filmTitle, provider, videoId]);
+
+  const ensureHtml5Media = useCallback(async () => {
+    if (!mubiSlug || html5Failed) return null;
+    if (html5Media) return html5Media;
+    if (!html5PromiseRef.current) {
+      html5PromiseRef.current = fetchHtml5TrailerMedia(trailerUrl)
+        .then((media) => {
+          if (!media) {
+            setHtml5Failed(true);
+            return null;
+          }
+          setHtml5Media(media);
+          return media;
+        })
+        .catch(() => {
+          setHtml5Failed(true);
+          return null;
+        })
+        .finally(() => {
+          html5PromiseRef.current = null;
+        });
+    }
+    return html5PromiseRef.current;
+  }, [html5Failed, html5Media, mubiSlug, trailerUrl]);
+
+  const warmIntoHost = useCallback(
+    (media?: Html5Media | null) => {
+      if (!provider || !videoId || !hostRef.current) return;
+      if (provider === "html5") {
+        const resolved = media ?? html5Media;
+        if (!resolved) return;
+        warmTrailerPlayerInHost({
+          provider,
+          videoId,
+          title: filmTitle,
+          host: hostRef.current,
+          mediaUrl: resolved.mediaUrl,
+          posterUrl: resolved.posterUrl,
+        });
+        return;
+      }
+      warmTrailerPlayerInHost({
+        provider,
+        videoId,
+        title: filmTitle,
+        host: hostRef.current,
+      });
+    },
+    [filmTitle, html5Media, provider, videoId]
+  );
 
   const ensureShellAndWarm = useCallback(() => {
     if (!provider || !videoId) return;
     if (provider === "youtube") {
       warmYoutubeEmbedConnections(videoId);
-    } else {
+    } else if (provider === "vimeo") {
       warmVimeoEmbedConnections(videoId);
+    } else {
+      void ensureHtml5Media().then((media) => {
+        if (!media) return;
+        if (!shellMounted) setShellMounted(true);
+        warmIntoHost(media);
+      });
+      return;
     }
     if (!shellMounted) {
       flushSync(() => setShellMounted(true));
     }
     warmIntoHost();
-  }, [provider, shellMounted, videoId, warmIntoHost]);
+  }, [
+    ensureHtml5Media,
+    provider,
+    shellMounted,
+    videoId,
+    warmIntoHost,
+  ]);
+
+  useEffect(() => {
+    if (!useModal || !mubiSlug || html5Media || html5Failed) return;
+    void ensureHtml5Media();
+  }, [ensureHtml5Media, html5Failed, html5Media, mubiSlug, useModal]);
 
   useEffect(() => {
     if (!useModal || !videoId || !provider) return;
+    // Page-level: warm API/preconnect once — do not mount a player per card.
     if (provider === "youtube") {
       warmFirstYoutubeEmbedOnPage(videoId);
-    } else {
+    } else if (provider === "vimeo") {
       warmFirstVimeoEmbedOnPage(videoId);
     }
   }, [provider, useModal, videoId]);
 
-  // Mount the player host early (idle) so iOS can play unmuted on the first tap.
-  // Creating the iframe only inside click loses the gesture across the cross-origin load.
-  useEffect(() => {
-    if (!useModal || shellMounted) return;
-    const win = window as Window & {
-      requestIdleCallback?: (
-        cb: () => void,
-        opts?: { timeout: number }
-      ) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let idleId: number | null = null;
-    let timeoutId: number | null = null;
-    const mount = () => setShellMounted(true);
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(mount, { timeout: 1200 });
-    } else {
-      timeoutId = window.setTimeout(mount, 400);
-    }
-    return () => {
-      if (idleId != null) win.cancelIdleCallback?.(idleId);
-      if (timeoutId != null) window.clearTimeout(timeoutId);
-    };
-  }, [shellMounted, useModal]);
-
-  // After the lightbox shell mounts, warm into its host (desktop hover / iOS prep).
+  // After the lightbox shell mounts (on hover/focus/click only), warm its host.
   useEffect(() => {
     if (!shellMounted) return;
     warmIntoHost();
   }, [shellMounted, warmIntoHost]);
 
-  if (!useModal || !provider || !videoId) {
+  if (!useModal || !provider || !videoId || (provider === "html5" && html5Failed)) {
     return (
       <TrackedExternalLink
         href={trailerUrl}
         target="_blank"
         rel="noreferrer"
-        data-testid="film-trailer-link"
+        data-testid={testId}
         data-guide-click="trailer"
         eventName="trailer_link_clicked"
         eventProperties={{
           film_id: filmId,
           film_title: filmTitle,
-          provider: "film_card_trailer",
+          provider: analyticsProvider,
           open_mode: "external",
         }}
         className={className}
@@ -186,7 +281,7 @@ export default function FilmTrailerButton({
     <>
       <button
         type="button"
-        data-testid="film-trailer-link"
+        data-testid={testId}
         data-guide-click="trailer"
         className={className}
         onPointerEnter={ensureShellAndWarm}
@@ -197,28 +292,44 @@ export default function FilmTrailerButton({
         onFocus={ensureShellAndWarm}
         onClick={(event) => {
           event.stopPropagation();
-          // Mount shell + open lightbox in this gesture turn, then play in-host.
-          if (!shellMounted) {
-            flushSync(() => setShellMounted(true));
-          }
-          flushSync(() => setOpen(true));
-          const host = hostRef.current;
-          if (host) {
-            playTrailerPlayerInHost({
-              provider,
-              videoId,
-              title: filmTitle,
-              host,
+          const playWithMedia = (media?: Html5Media | null) => {
+            if (!shellMounted) {
+              flushSync(() => setShellMounted(true));
+            }
+            flushSync(() => setOpen(true));
+            const host = hostRef.current;
+            if (host) {
+              playTrailerPlayerInHost({
+                provider,
+                videoId,
+                title: filmTitle,
+                host,
+                mediaUrl: media?.mediaUrl ?? html5Media?.mediaUrl,
+                posterUrl: media?.posterUrl ?? html5Media?.posterUrl,
+              });
+            }
+            captureAnalyticsEvent("trailer_link_clicked", {
+              film_id: filmId,
+              film_title: filmTitle,
+              provider: analyticsProvider,
+              open_mode: "modal",
+              trailer_provider: provider,
+              source_path: window.location.pathname,
             });
+          };
+
+          if (provider === "html5" && !html5Media) {
+            void ensureHtml5Media().then((media) => {
+              if (!media) {
+                window.open(trailerUrl, "_blank", "noopener,noreferrer");
+                return;
+              }
+              playWithMedia(media);
+            });
+            return;
           }
-          captureAnalyticsEvent("trailer_link_clicked", {
-            film_id: filmId,
-            film_title: filmTitle,
-            provider: "film_card_trailer",
-            open_mode: "modal",
-            trailer_provider: provider,
-            source_path: window.location.pathname,
-          });
+
+          playWithMedia(html5Media);
         }}
       >
         <PlayIcon />
@@ -232,14 +343,10 @@ export default function FilmTrailerButton({
           watchUrl={watchUrl}
           open={open}
           onClose={close}
+          posterUrl={html5Media?.posterUrl ?? null}
           onHostReady={(host) => {
             hostRef.current = host;
-            warmTrailerPlayerInHost({
-              provider,
-              videoId,
-              title: filmTitle,
-              host,
-            });
+            warmIntoHost();
           }}
         />
       ) : null}

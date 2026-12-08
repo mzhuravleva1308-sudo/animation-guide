@@ -43,7 +43,10 @@ type FilmCardBaseProps = {
   lazyLoadPoster?: boolean;
   /** Optional curated stills (e.g. guide pages), shown above synopsis. */
   stills?: FilmCardStillSource[];
-  /** YouTube modal trailer; default opens YouTube in a new tab. */
+  /**
+   * Trailer open mode. Default is in-page modal; use `external` only when a
+   * surface must force a new tab.
+   */
   trailerOpenMode?: "modal" | "external";
 };
 
@@ -91,6 +94,9 @@ type FilmCardCatalogProps = FilmCardBaseProps & {
   showRatingDetail?: boolean;
   ratingDetail?: FilmRatingDetail | null;
   onRatingDetailChange?: (filmId: string, detail: FilmRatingDetail) => void;
+  /** In-place catalog “More like this” (avoids full document navigation). */
+  onSelectLikeAnchor?: (filmTitle: string) => void;
+  onPrefetchLikeAnchor?: (filmTitle: string) => void;
 };
 
 export type FilmCardProps =
@@ -105,7 +111,7 @@ export default function FilmCard(props: FilmCardProps) {
     showDebugScores = false,
     lazyLoadPoster = false,
     stills = [],
-    trailerOpenMode = "external",
+    trailerOpenMode = "modal",
   } = props;
 
   const cardStills = stills.slice(0, 3);
@@ -221,7 +227,19 @@ export default function FilmCard(props: FilmCardProps) {
           {trailerLink("inline")}
           {showWatchButton ? <FilmWatchAvailability film={film} /> : null}
           {showCatalogLikeAnchor ? (
-            <CatalogLikeAnchorButton filmTitle={film.title} />
+            <CatalogLikeAnchorButton
+              filmTitle={film.title}
+              onSelectLike={
+                props.mode === "catalog"
+                  ? props.onSelectLikeAnchor
+                  : undefined
+              }
+              onPrefetchLike={
+                props.mode === "catalog"
+                  ? props.onPrefetchLikeAnchor
+                  : undefined
+              }
+            />
           ) : null}
         </div>
       ) : null}

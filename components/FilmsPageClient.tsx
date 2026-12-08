@@ -47,7 +47,10 @@ import {
   type MediaType,
 } from "@/lib/media-type";
 import { resolveProfileListTabView } from "@/lib/profile-list-tab-view.mjs";
-import { consumeScrollHomeToTop } from "@/lib/scroll-home-to-top";
+import {
+  consumeScrollHomeToTop,
+  markScrollHomeToTop,
+} from "@/lib/scroll-home-to-top";
 import { useCatalogFilmInteraction } from "@/lib/use-catalog-film-interaction";
 import { Film } from "@/types/film";
 
@@ -477,6 +480,62 @@ export default function FilmsPageClient({
     }
     setCatalogLoading(false);
   }, [activeMedia, activeQuickFilter, applyCatalogPayload]);
+
+  const likePrefetchRef = useRef(
+    new Map<string, Promise<CatalogApiPayload | null>>()
+  );
+
+  const prefetchLikeAnchor = useCallback((filmTitle: string) => {
+    const title = filmTitle.trim();
+    if (!title) {
+      return;
+    }
+    const key = title.toLowerCase();
+    if (likePrefetchRef.current.has(key)) {
+      return;
+    }
+    likePrefetchRef.current.set(
+      key,
+      fetchCatalogPayload(MEDIA_TYPE.animation, title).then((payload) => {
+        if (!payload) {
+          likePrefetchRef.current.delete(key);
+        }
+        return payload;
+      })
+    );
+  }, []);
+
+  const selectLikeAnchor = useCallback(
+    async (filmTitle: string) => {
+      const title = filmTitle.trim();
+      if (!title) {
+        return;
+      }
+      markScrollHomeToTop();
+      window.scrollTo(0, 0);
+      setActiveMedia(MEDIA_TYPE.animation);
+      setActiveTab("all");
+      setCatalogLoading(true);
+      syncCatalogUrl({
+        media: MEDIA_TYPE.animation,
+        filter: parseCatalogQuickFilter(activeQuickFilter, MEDIA_TYPE.animation),
+        like: title,
+      });
+
+      const key = title.toLowerCase();
+      prefetchLikeAnchor(title);
+      const payload =
+        (await likePrefetchRef.current.get(key)) ??
+        (await fetchCatalogPayload(MEDIA_TYPE.animation, title));
+
+      if (payload) {
+        applyCatalogPayload(MEDIA_TYPE.animation, payload, { overwrite: true });
+        setLikeAnchor(payload.likeAnchor ?? { id: "", title });
+      }
+      setCatalogLoading(false);
+    },
+    [activeQuickFilter, applyCatalogPayload, prefetchLikeAnchor]
+  );
 
   useEffect(() => {
     syncCatalogUrl({
@@ -937,6 +996,8 @@ export default function FilmsPageClient({
             rankingMode={catalogRankingMode}
             likeAnchor={likeAnchor}
             onClearLikeAnchor={clearLikeAnchor}
+            onSelectLikeAnchor={selectLikeAnchor}
+            onPrefetchLikeAnchor={prefetchLikeAnchor}
             awardWinningFilmIds={catalogAwardIds}
             pageSize={pageSize}
             loadError={catalogLoadError}
@@ -952,9 +1013,7 @@ export default function FilmsPageClient({
                 : () => openAuthModal(authTriggerRef.current, "vibe_search")
             }
             showArchive={Boolean(auth)}
-            filmsPending={
-              catalogPending || (catalogLoading && !currentSlice)
-            }
+            filmsPending={catalogPending || catalogLoading}
             hero={
               showCatalogSubtitle
                 ? {

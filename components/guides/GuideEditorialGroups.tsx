@@ -281,7 +281,6 @@ export default function GuideEditorialGroups({
                 hideFestivalBadges={hideFestivalBadges}
                 ratingOnboardingHint={getHintForIndex(index)}
                 onDismissRatingOnboarding={onDismissRatingOnboarding}
-                trailerOpenMode={stills.length > 0 ? "modal" : "external"}
               />
             </FilmEngageTracker>
           );

@@ -1,6 +1,7 @@
 "use client";
 
 import FilmEngageTracker from "@/components/FilmEngageTracker";
+import FilmTrailerButton from "@/components/FilmTrailerButton";
 import GuideProseText from "@/components/guides/GuideProseText";
 import TrackedExternalLink from "@/components/TrackedExternalLink";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
@@ -142,28 +143,14 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
           {item.trailerUrl ? (
-            <TrackedExternalLink
-              href={item.trailerUrl}
-              target="_blank"
-              rel="noreferrer"
-              data-testid="guide-short-trailer-link"
-              data-guide-click="trailer"
-              eventName="trailer_link_clicked"
-              eventProperties={{
-                film_title: item.title,
-                provider: "guide_short_trailer",
-              }}
+            <FilmTrailerButton
+              filmId={`short:${guideShortFilmAnchorId(item.title) || item.title}`}
+              filmTitle={item.title}
+              trailerUrl={item.trailerUrl}
               className={trailerButtonClassName}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="h-4 w-4 shrink-0 fill-current"
-              >
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              Trailer
-            </TrackedExternalLink>
+              testId="guide-short-trailer-link"
+              analyticsProvider="guide_short_trailer"
+            />
           ) : null}
           <TrackedExternalLink
             href={item.watchUrl}

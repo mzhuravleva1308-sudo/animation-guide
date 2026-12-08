@@ -55,7 +55,9 @@
     "cache-posters": "node scripts/cache-posters.mjs",
     "analyze:films": "node scripts/analyze-film-catalog.mjs",
     "sync:local-from-hosted": "node scripts/sync-hosted-catalog-to-local.mjs",
-    "sync:local-festival-claims": "node scripts/ensure-local-festival-schema.mjs && node scripts/sync-hosted-catalog-to-local.mjs --claims-only"
+    "sync:local-festival-claims": "node scripts/ensure-local-festival-schema.mjs && node scripts/sync-hosted-catalog-to-local.mjs --claims-only",
+    "catalog:like-orders": "node scripts/rebuild-film-catalog-like-orders.mjs",
+    "catalog:like-orders:seed": "node scripts/rebuild-film-catalog-like-orders.mjs --write-seed --titles Flow"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

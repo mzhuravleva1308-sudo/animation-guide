@@ -563,6 +563,10 @@ function hydrateLikeAnchorOrder(
   const seen = new Set<string>();
   const orderedFilms: Film[] = [];
   for (const id of orderedIds) {
+    // Seed/cache may still pin the anchor first — never show it in "Movies like".
+    if (id === likeAnchor.id) {
+      continue;
+    }
     const film = byId.get(id);
     if (!film || seen.has(id)) {
       continue;
@@ -571,7 +575,11 @@ function hydrateLikeAnchorOrder(
     orderedFilms.push(film);
   }
 
-  if (orderedFilms.length === films.length) {
+  const catalogWithoutAnchor = films.filter(
+    (film) => film.id !== likeAnchor.id
+  );
+
+  if (orderedFilms.length === catalogWithoutAnchor.length) {
     return { likeAnchor, films: orderedFilms };
   }
 
@@ -581,7 +589,7 @@ function hydrateLikeAnchorOrder(
 
   // Catalog drifted vs seed/cache — keep proximity order for known ids,
   // append newcomers by title so the page still responds instantly.
-  const remainder = films
+  const remainder = catalogWithoutAnchor
     .filter((film) => !seen.has(film.id))
     .sort((a, b) => {
       const titleCmp = String(a.title ?? "").localeCompare(
@@ -628,16 +636,15 @@ function markDurableLikeOrdersUnavailable(error: unknown) {
 async function readDurableLikeAnchorOrder(
   anchorFilmId: string,
   catalogFingerprint: string
-): Promise<CachedLikeAnchorOrder | null> {
+): Promise<(CachedLikeAnchorOrder & { fingerprintMatched: boolean }) | null> {
   if (durableLikeOrdersUnavailable) {
     return null;
   }
   try {
     const { data, error } = await getAdminSupabase()
       .from("film_catalog_like_orders")
-      .select("ordered_film_ids, updated_at")
+      .select("ordered_film_ids, catalog_fingerprint, updated_at")
       .eq("anchor_film_id", anchorFilmId)
-      .eq("catalog_fingerprint", catalogFingerprint)
       .maybeSingle();
     if (error) {
       markDurableLikeOrdersUnavailable(error);
@@ -646,17 +653,11 @@ async function readDurableLikeAnchorOrder(
     if (!data?.ordered_film_ids?.length) {
       return null;
     }
-    const updatedAtMs = Date.parse(String(data.updated_at ?? ""));
-    // Stale after 24h — recompute quietly.
-    if (
-      Number.isFinite(updatedAtMs) &&
-      Date.now() - updatedAtMs > 24 * 60 * 60 * 1000
-    ) {
-      return null;
-    }
     return {
       likeAnchor: { id: anchorFilmId, title: "" },
       orderedIds: data.ordered_film_ids.map(String),
+      fingerprintMatched:
+        String(data.catalog_fingerprint ?? "") === catalogFingerprint,
     };
   } catch (error) {
     markDurableLikeOrdersUnavailable(error);
@@ -682,7 +683,7 @@ async function writeDurableLikeAnchorOrder(
           ordered_film_ids: orderedIds,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "anchor_film_id,catalog_fingerprint" }
+        { onConflict: "anchor_film_id" }
       );
     if (error) {
       markDurableLikeOrdersUnavailable(error);
@@ -709,7 +710,7 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
 
   const filmIds = films.map((film) => film.id);
   const catalogKey = hashFilmIdsForCache([...filmIds].sort());
-  const orderKey = `${likeAnchor.id}:${catalogKey}`;
+  const orderKey = `v4:${likeAnchor.id}:${catalogKey}`;
   const now = Date.now();
 
   const memoryHit = processOrderCache.get(orderKey);
@@ -724,8 +725,63 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
     }
   }
 
-  // Baked seed first (e.g. Flow CTA): sync, no round trip. Prefer this over
-  // probing film_catalog_like_orders when that table is not on hosted yet.
+  const refreshLikeOrderInBackground = () => {
+    void (async () => {
+      try {
+        const ranked = await buildAnimationLikeAnchorRanking({
+          supabase: getAdminSupabase(),
+          films: films.map((film) => ({ id: film.id, title: film.title })),
+          like: likeRaw,
+          loadEmbeddings: loadCachedAnimationAxisEmbeddings,
+        });
+        if (!ranked) {
+          return;
+        }
+        const orderedIds = ranked.films.map((film) => film.id);
+        processOrderCache.set(orderKey, {
+          key: orderKey,
+          expiresAt: Date.now() + PROCESS_ORDER_TTL_MS,
+          likeAnchor: ranked.likeAnchor,
+          orderedIds,
+        });
+        await writeDurableLikeAnchorOrder(
+          likeAnchor.id,
+          catalogKey,
+          orderedIds
+        );
+      } catch (error) {
+        console.warn("[catalog] like-anchor background refresh skipped", error);
+      }
+    })();
+  };
+
+  // Precomputed durable orders are the normal path for every film.
+  const durableHit = await readDurableLikeAnchorOrder(
+    likeAnchor.id,
+    catalogKey
+  );
+  if (durableHit?.orderedIds?.length) {
+    const hydrated = hydrateLikeAnchorOrder(
+      films,
+      { id: likeAnchor.id, title: likeAnchor.title },
+      durableHit.orderedIds,
+      { allowPartial: true }
+    );
+    if (hydrated) {
+      processOrderCache.set(orderKey, {
+        key: orderKey,
+        expiresAt: now + PROCESS_ORDER_TTL_MS,
+        likeAnchor: hydrated.likeAnchor,
+        orderedIds: hydrated.films.map((film) => film.id),
+      });
+      if (!durableHit.fingerprintMatched) {
+        refreshLikeOrderInBackground();
+      }
+      return hydrated;
+    }
+  }
+
+  // Baked seed (Flow CTA) when the durable table is empty/unavailable.
   const seedHit = readSeedLikeAnchorOrder(likeAnchor.id, catalogKey);
   if (seedHit?.orderedIds?.length) {
     const hydrated = hydrateLikeAnchorOrder(
@@ -741,70 +797,12 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
         likeAnchor: hydrated.likeAnchor,
         orderedIds: hydrated.films.map((film) => film.id),
       });
-      if (!seedHit.fingerprintMatched) {
-        // Refresh durable/cache in the background when membership changed.
-        void (async () => {
-          try {
-            const ranked = await buildAnimationLikeAnchorRanking({
-              supabase: getAdminSupabase(),
-              films: films.map((film) => ({ id: film.id, title: film.title })),
-              like: likeRaw,
-              loadEmbeddings: loadCachedAnimationAxisEmbeddings,
-            });
-            if (!ranked) {
-              return;
-            }
-            const orderedIds = ranked.films.map((film) => film.id);
-            processOrderCache.set(orderKey, {
-              key: orderKey,
-              expiresAt: Date.now() + PROCESS_ORDER_TTL_MS,
-              likeAnchor: ranked.likeAnchor,
-              orderedIds,
-            });
-            await writeDurableLikeAnchorOrder(
-              likeAnchor.id,
-              catalogKey,
-              orderedIds
-            );
-          } catch (error) {
-            console.warn(
-              "[catalog] like-anchor seed refresh skipped",
-              error
-            );
-          }
-        })();
-      } else {
-        void writeDurableLikeAnchorOrder(
-          likeAnchor.id,
-          catalogKey,
-          seedHit.orderedIds
-        );
-      }
+      refreshLikeOrderInBackground();
       return hydrated;
     }
   }
 
-  const durableHit = await readDurableLikeAnchorOrder(
-    likeAnchor.id,
-    catalogKey
-  );
-  if (durableHit?.orderedIds?.length) {
-    const hydrated = hydrateLikeAnchorOrder(
-      films,
-      { id: likeAnchor.id, title: likeAnchor.title },
-      durableHit.orderedIds
-    );
-    if (hydrated) {
-      processOrderCache.set(orderKey, {
-        key: orderKey,
-        expiresAt: now + PROCESS_ORDER_TTL_MS,
-        likeAnchor: hydrated.likeAnchor,
-        orderedIds: durableHit.orderedIds,
-      });
-      return hydrated;
-    }
-  }
-
+  // Rare fallback before the rebuild job has filled the table.
   const load = unstable_cache(
     async (): Promise<CachedLikeAnchorOrder | null> => {
       const ranked = await buildAnimationLikeAnchorRanking({
@@ -821,7 +819,7 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
         orderedIds: ranked.films.map((film) => film.id),
       };
     },
-    ["animation-like-anchor-order-v2", likeAnchor.id, catalogKey],
+    ["animation-like-anchor-order-v4", likeAnchor.id, catalogKey],
     { revalidate: 600 }
   );
 
@@ -842,7 +840,9 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
     cached.orderedIds
   );
 
-  return hydrateLikeAnchorOrder(films, cached.likeAnchor, cached.orderedIds);
+  return hydrateLikeAnchorOrder(films, cached.likeAnchor, cached.orderedIds, {
+    allowPartial: true,
+  });
 }
 
 async function loadPublicCatalogBase(
