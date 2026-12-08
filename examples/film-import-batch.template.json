@@ -40,7 +40,7 @@
 
       "notes": "Editorial notes only. This field is not imported into films.",
 
-      "quick_filters": ["sci-fi", "sarcasm", "distance"],
+      "quick_filters": ["sci-fi", "sarcasm", "family-friendly", "distance"],
 
       "catalog_visible": true
     }

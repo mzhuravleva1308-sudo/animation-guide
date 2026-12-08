@@ -86,6 +86,8 @@ export type Film = {
     emotional_intensity?: number | null;
     weirdness?: number | null;
     kid_safety?: string | null;
+    /** Recommended minimum child age for Family-friendly (3|5|7|9|12). */
+    family_min_age?: 3 | 5 | 7 | 9 | 12 | null;
     why_i_might_like_it?: string | null;
     what_it_is?: string | null;
     the_mood?: string | null;

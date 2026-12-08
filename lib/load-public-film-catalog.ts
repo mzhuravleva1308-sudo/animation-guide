@@ -59,8 +59,10 @@ import {
   PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH,
+  isMissingFamilyMinAgeColumnError,
   isMissingProductionCountriesColumnError,
   isMissingWatchAvailabilityColumnError,
+  resolvePublicCatalogFilmSelect,
 } from "@/lib/films-select-fields.mjs";
 import { normalizeWatchAvailability } from "@/lib/film-watch-availability.mjs";
 import { Film } from "@/types/film";
@@ -384,15 +386,10 @@ async function loadPublicCatalogFilms(mediaType: string) {
   if (
     result.error &&
     (isMissingWatchAvailabilityColumnError(result.error.message) ||
-      isMissingProductionCountriesColumnError(result.error.message))
+      isMissingProductionCountriesColumnError(result.error.message) ||
+      isMissingFamilyMinAgeColumnError(result.error.message))
   ) {
-    if (isMissingProductionCountriesColumnError(result.error.message)) {
-      select = isMissingWatchAvailabilityColumnError(result.error.message)
-        ? PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH
-        : PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH;
-    } else {
-      select = PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH;
-    }
+    select = resolvePublicCatalogFilmSelect(result.error.message);
     result = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
       mediaType
@@ -411,6 +408,17 @@ async function loadPublicCatalogFilms(mediaType: string) {
           .from("films")
           .select(PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH)
       ),
+      mediaType
+    );
+  }
+
+  // family_min_age may still be missing after a production-countries legacy path.
+  if (result.error && isMissingFamilyMinAgeColumnError(result.error.message)) {
+    select = resolvePublicCatalogFilmSelect(result.error.message, {
+      withWatch: !isMissingWatchAvailabilityColumnError(result.error.message),
+    });
+    result = await applyPublicCatalogMediaTypeFilter(
+      applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
       mediaType
     );
   }

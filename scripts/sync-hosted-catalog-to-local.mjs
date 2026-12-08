@@ -33,6 +33,7 @@ const LOCAL_SYNC_FILM_COLUMNS = [
   "emotional_intensity",
   "weirdness",
   "kid_safety",
+  "family_min_age",
   "why_i_might_like_it",
   "what_it_is",
   "the_mood",

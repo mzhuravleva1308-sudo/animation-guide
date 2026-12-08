@@ -1,0 +1,556 @@
+{
+  "updated_at": "2026-12-08",
+  "ages": "Recommended minimum child age for shared family viewing: 3|5|7|9|12.",
+  "films": {
+    "9ad075ef-f4fc-4624-9d73-510b2e5b4db7": {
+      "title": "Whisper of the Heart",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "b2bb0ff1-cbfc-4384-958d-73723c0c5a05": {
+      "title": "A Cat in Paris",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "e1ca8bbc-3ff3-484b-8e13-d8f8727af903": {
+      "title": "Boy and the World",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "6557a0ef-adf1-4c1c-9457-5adf00497a10": {
+      "title": "Wolfwalkers",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "2f6870c8-6402-436f-b5c6-518f3fa8e382": {
+      "title": "Ernest & Celestine",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "faebbb5e-5176-40fb-a542-256f3ed5a941": {
+      "title": "Flow",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "86f48b3d-7049-4fcb-89a7-e3b265b24965": {
+      "title": "Frankenweenie",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "adc0b4b4-ad95-4ccb-bff3-b9a11c6fcce2": {
+      "title": "Kirikou and the Sorceress",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "40d25d15-49d4-4e8a-8ca0-5b52afe22e55": {
+      "title": "Marcel the Shell with Shoes On",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "b5a0bbd1-7f35-4b78-bc0a-f282db66fc45": {
+      "title": "Nobody",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "b9f98376-acad-4853-baa1-c3cf3d5aedb3": {
+      "title": "Okko's Inn",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "8d9b5d04-082f-4872-83bf-db73e5100366": {
+      "title": "Phantom Boy",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "f3d97ca6-536f-4403-989b-076302a0359b": {
+      "title": "Oink",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "ef126513-760b-466a-b459-245048cf924b": {
+      "title": "The Legend of Hei",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "5d25c417-fd0e-4edb-b2c3-8f6515815869": {
+      "title": "The Point",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "52d728cc-0555-4ccd-abb6-a3d9d7dcc8dc": {
+      "title": "Nahuel and the Magic Book",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "989bb14a-095c-4d38-8d31-b1de9c8aefc5": {
+      "title": "Tito and the Birds",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "9277581e-abd6-4257-b495-45dd9dbf0bdf": {
+      "title": "Zarafa",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "305a415d-8717-4c32-8096-dad150252bb4": {
+      "title": "Iron Boy",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "7265dde4-9dad-464e-88a0-91cc6f88e0af": {
+      "title": "A Letter to Momo",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "60a0daca-f8d1-4753-ba5e-9875d4ab13da": {
+      "title": "Yuku and the Himalayan Flower",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "a04b1e94-eab1-4ec3-81be-1767460d86ba": {
+      "title": "ChaO",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "a30e0219-3d5f-481a-ba05-16dc6fd1c80c": {
+      "title": "Kubo and the Two Strings",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "2506bd2a-e851-43c3-b280-c94fc5b1011d": {
+      "title": "Big Fish & Begonia",
+      "family_min_age": 9,
+      "source": "db"
+    },
+    "52f858bf-d476-46bf-a3d0-6ff464747277": {
+      "title": "Corpse Bride",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "3ff97d7c-fb01-495c-bcdf-686a3a35ae32": {
+      "title": "Little Amélie or the Character of Rain",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "3fdd72c3-6e75-4e77-bb97-ff4875f35f29": {
+      "title": "Poupelle of Chimney Town",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "bc940e8e-444e-4cd1-a4d1-dd787c2954da": {
+      "title": "Lu Over the Wall",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "f08667bd-a846-492e-9bc1-c4db307e32b2": {
+      "title": "Azur & Asmar: The Princes' Quest",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "5764ad0f-e1d9-462c-8b67-01335e7eba25": {
+      "title": "Princess Mononoke",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "738fc022-c0e4-4365-8b0c-fdd1edb54de0": {
+      "title": "A Boat in the Garden",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "2d2510f5-1f7d-42dd-bb26-2b66b3e024a8": {
+      "title": "Komada – A Whisky Family",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "b8edc384-e6a1-4097-a775-8865dd31af12": {
+      "title": "ParaNorman",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "8f7f336c-f9e5-4733-b64f-35ff3a0306b0": {
+      "title": "La Fameuse Invasion des ours en Sicile",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "a3de92d5-912c-4a66-90eb-a7170056d180": {
+      "title": "Living Large",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "c2345643-b146-4d11-bab0-d1a350ab81ab": {
+      "title": "The Tale of the Princess Kaguya",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "7a96add5-2452-4eca-b281-e5d57eea0642": {
+      "title": "Lucy Lost",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "71046c83-b3a3-4981-bc7a-da3baf06557e": {
+      "title": "Ma maman est en Amérique, elle a rencontré Buffalo Bill",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "74f79d43-e8a3-4d7a-a3f6-4465e223681f": {
+      "title": "Minuscule - La Vallée des fourmis perdues",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "e313045d-d5ca-4cca-bb38-416f38d8e113": {
+      "title": "Nausicaä of the Valley of the Wind",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "088462e2-ae4e-402f-a79f-da49e196c3a6": {
+      "title": "Ghost Cat Anzu",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "aea842b2-35af-4d67-a545-dd14d2128e11": {
+      "title": "Olivia and the Invisible Earthquake",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "ee585ff5-dd47-40ae-9464-b8c84d907bbf": {
+      "title": "Savages",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "8ddce869-34b7-4773-959a-a2b1907aa67b": {
+      "title": "The Adventures of Mark Twain",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "1bef2862-65f9-42e2-91da-8558afc581ab": {
+      "title": "The Ape Star",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "cc863256-9fb6-475d-9d0c-5eddf5126204": {
+      "title": "The Glassworker",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "9c9bbc27-7c5c-4e72-96ea-f9399e42941c": {
+      "title": "The Wonderland",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "5c802fa6-e932-487b-a166-263cef0406ba": {
+      "title": "Toys in the Attic",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "7c2dd1ef-8b4c-4ffc-8e13-866b4b6a30bd": {
+      "title": "The Girl Who Leapt Through Time",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "37f04007-11bb-4cf5-be88-66a7492ba3d9": {
+      "title": "Ethel & Ernest",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "a23c5bb1-18db-4991-bb55-d25af28f800f": {
+      "title": "Tales from the Magic Garden",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "043f38e2-2e43-4d38-9f75-485f9152335a": {
+      "title": "Moomins on the Riviera",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "d88d7a8f-bd11-4342-ad16-9bed82fd91e8": {
+      "title": "My Neighbor Totoro",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "38f23472-77a7-4579-9ae1-ff0bbdaf8ba4": {
+      "title": "Spirited Away",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "ad3dcba3-f6ac-4ffa-afdd-9705526d5238": {
+      "title": "Lonely Castle in the Mirror",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "8d754021-9a58-47d4-a01b-cbb64f7f8dd7": {
+      "title": "The Bears' Famous Invasion of Sicily",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "78aa168b-2ff4-438c-9036-e70998b17e33": {
+      "title": "A New Dawn",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "03f58165-6abb-4379-938b-fe557891da9c": {
+      "title": "Jack and the Cuckoo-Clock Heart",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "6a37b297-2e98-497e-b354-7028ffc4c985": {
+      "title": "Moomins and the Winter Wonderland",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "d1486d4d-a811-464b-84ee-527d7fbaef4a": {
+      "title": "The Big Bad Fox and Other Tales",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "d152c82d-7b20-4c3e-b9b7-f36fcafa1ec5": {
+      "title": "A Story About Fire",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "54f17ace-1928-4e97-9839-91ef635a2981": {
+      "title": "Look Back",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "c6bc32d4-2c27-4f73-97b2-d2a96e3fa6cc": {
+      "title": "Mary Anning",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "c3bc36c8-d1df-4ca0-a3fd-beb06f8851b9": {
+      "title": "Away",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "4ff721fa-bf09-43ec-8e2e-4d80f38d0c47": {
+      "title": "Fantastic Mr. Fox",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "39597074-9cad-403a-885f-bcf2a69e8ee1": {
+      "title": "A Town Called Panic",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "79d29904-b818-4057-b185-77f6fcc75030": {
+      "title": "The Boxtrolls",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "6a6f7a48-c41a-4092-9cf1-9f256ed4cb0d": {
+      "title": "Mia and the Migoo",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "6a2fd34b-43e4-4be7-b74f-87292c577bbf": {
+      "title": "Aunt Hilda!",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "50bca62b-d372-47da-9086-84fac24bd34d": {
+      "title": "The Imaginary",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "f43dfbfc-8d88-4bd9-a354-468b2a879af1": {
+      "title": "Dounia and the Princess of Aleppo",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "612b5f04-5f47-4668-b9a7-c3b51947e817": {
+      "title": "Chicken for Linda!",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "4c15b984-dade-4ff0-bd64-92a90a73cbbc": {
+      "title": "Missing Link",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "f43794df-cd0a-4d64-9c2e-7a062a366121": {
+      "title": "The Prince's Voyage",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "a18ed608-a378-4d13-ac52-586baa373129": {
+      "title": "Children of the Sea",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "50d2594d-7316-4ac0-8b07-b3f782c8f401": {
+      "title": "Coraline",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "0be04901-0401-4be6-acb5-a82125f7abc3": {
+      "title": "Song of the Sea",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "00c8d7ea-0156-4efd-9ee1-e36115bddc9c": {
+      "title": "The Illusionist",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "2f1c6491-f0ba-4524-803d-475b48509c03": {
+      "title": "Howl's Moving Castle",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "f8a112e9-1628-472c-b3d4-cc1a8a1818b7": {
+      "title": "Tales of the Night",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "6fc29035-9280-40bd-a63c-3cfadb8de30e": {
+      "title": "Long Way North",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "e7186f16-b274-4493-b6fa-10692b890f8d": {
+      "title": "Dilili in Paris",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "b0ab6e13-b858-493b-ac39-4a85ff4e738e": {
+      "title": "My Father's Dragon",
+      "family_min_age": 3,
+      "source": "db"
+    },
+    "aa9f3f23-89d4-477c-860d-28450c22a428": {
+      "title": "James and the Giant Peach",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "bc0d0132-61b8-4477-a297-7e0e8ddd00ee": {
+      "title": "Pachamama",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "0f205fed-ae9d-462a-bd6d-c86d53db3ebe": {
+      "title": "Pom Poko",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "f277dec8-d9a7-4518-9a6c-d5ac2503321c": {
+      "title": "April and the Extraordinary World",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "146426f0-2c3a-4226-b9ef-877ffb14811a": {
+      "title": "Wolf Children",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "fd335687-a509-406c-82f0-1a2311efda4b": {
+      "title": "The Secret of Kells",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "b09a0554-162b-470f-b14a-8c0b8321076a": {
+      "title": "Even Mice Belong in Heaven",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "1b0b7332-c8e0-4f43-8c2c-328816fe0833": {
+      "title": "From Up On Poppy Hill",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "39d36b1d-8cc3-4186-a305-793b44799305": {
+      "title": "The Inventor",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "1c805907-a28a-4913-8bdc-a131f84dfa58": {
+      "title": "Kensuke's Kingdom",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "044e5a9d-2b31-462f-9d73-99c5fdf859da": {
+      "title": "My Neighbors the Yamadas",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "7b96f9a8-5e44-4146-900d-41c5fe19ffb6": {
+      "title": "The Nightmare Before Christmas",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "5cfa1393-f433-4338-9c9b-f6b038fda8f5": {
+      "title": "Totto-Chan: The Little Girl at the Window",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "8e665e86-42cf-4f83-aa6e-bace23982dd6": {
+      "title": "Marona's Fantastic Tale",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "7994bba5-743e-42de-b97c-584732c14e08": {
+      "title": "Sirocco and the Kingdom of the Winds",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "21bd519c-2fc1-4b41-9d47-c4e43750f950": {
+      "title": "The Adventures of Prince Achmed",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "8c705ad1-f218-4921-b1c4-0d38a027d857": {
+      "title": "The Painting",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "b53212ed-840a-43a8-bc27-e0a505114e18": {
+      "title": "The Triplets of Belleville",
+      "family_min_age": 9,
+      "source": "db"
+    },
+    "26aeb129-8a19-47d7-8465-3f2c68c2303a": {
+      "title": "Adama: The World of Wind",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "27eb2bf6-22a3-49b4-922f-81fb2757322c": {
+      "title": "My Life as a Courgette",
+      "family_min_age": 9,
+      "source": "db"
+    },
+    "e6148b77-4717-4164-9ea7-23b7eef8e625": {
+      "title": "Tony, Shelly and the Magic Light",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "2dd79191-6add-4831-a8d2-211a01ccc753": {
+      "title": "Little Nicholas: Happy as Can Be",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "6dd68a19-ff62-49d8-a3ed-58746c30da28": {
+      "title": "Mirai",
+      "family_min_age": 7,
+      "source": "db"
+    },
+    "62ddabb4-e721-411a-995f-0a77669fa6fd": {
+      "title": "Her Blue Sky",
+      "family_min_age": 12,
+      "source": "db"
+    },
+    "612b63d5-b719-4bfb-abdf-1b92422f8db5": {
+      "title": "The Red Turtle",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "65587507-49d6-4f25-ae68-6164154d5a19": {
+      "title": "Princes and Princesses",
+      "family_min_age": 5,
+      "source": "db"
+    },
+    "6e9ad722-dc07-4150-af2d-b80f0e1c0ad8": {
+      "title": "Kiki's Delivery Service",
+      "family_min_age": 5,
+      "source": "db"
+    }
+  }
+}

@@ -139,7 +139,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["sci-fi", "sarcasm", "cultures", "connection", "distance", "landscapes"]
+            "enum": ["sci-fi", "sarcasm", "family-friendly", "cultures", "connection", "distance", "landscapes"]
           },
           "not": {
             "allOf": [
@@ -155,7 +155,7 @@
               }
             ]
           },
-          "description": "Manual quick filters written to films.quick_filters. sarcasm = dry irony / cynicism / caustic black humor (not mere absurd or quirky comedy). cultures = clear keeps only: authenticity mandatory plus specificity, immersion, and culture-learning value for how people live/think/relate; omit borderline, war/migration/tragedy-only, décor/elsewhere, and outsider folklore packaging; rare myth/epic path only when inside the tradition. connection = Light (emotional closeness); distance = Shadow (detachment). Omit both tonal tokens when the film is in the middle. connection and distance are mutually exclusive; sci-fi, sarcasm, and cultures may combine with either tonal token or stand alone."
+          "description": "Manual quick filters written to films.quick_filters. sarcasm = dry irony / cynicism / caustic black humor (not mere absurd or quirky comedy). family-friendly = suitable for shared family viewing (parents + kids together); mild peril/spooky OK when the overall tone stays family; omit adult-only, graphic, sexual, Holocaust-primary, or primarily adult festival art. cultures = clear keeps only: authenticity mandatory plus specificity, immersion, and culture-learning value for how people live/think/relate; omit borderline, war/migration/tragedy-only, décor/elsewhere, and outsider folklore packaging; rare myth/epic path only when inside the tradition. connection = Light (emotional closeness); distance = Shadow (detachment). Omit both tonal tokens when the film is in the middle. connection and distance are mutually exclusive; sci-fi, sarcasm, family-friendly, and cultures may combine with either tonal token or stand alone."
         },
         "catalog_visible": {
           "type": "boolean",

@@ -48,6 +48,7 @@ export type QuickFilter =
   | "award-winners"
   | "sci-fi"
   | "sarcasm"
+  | "family-friendly"
   | "cultures"
   | "connection"
   | "distance"
@@ -81,6 +82,7 @@ const FILTER_LABELS: Record<QuickFilterOption, string> = {
   landscapes: "Landscapes",
   "sci-fi": "Sci-Fi",
   sarcasm: "Sarcasm",
+  "family-friendly": "Family-friendly",
   cultures: "Cultures",
   connection: "Light",
   distance: "Shadow",
@@ -94,12 +96,18 @@ const DEFAULT_FILTERS: QuickFilterOption[] = [
   "stop-motion",
   "sci-fi",
   "sarcasm",
+  "family-friendly",
   "cultures",
   "connection",
   "distance",
 ];
 
-const THEME_FILTERS = ["sci-fi", "sarcasm", "cultures"] as const;
+const THEME_FILTERS = [
+  "sci-fi",
+  "sarcasm",
+  "family-friendly",
+  "cultures",
+] as const;
 const THEME_FILTER_SET = new Set<QuickFilterOption>(THEME_FILTERS);
 const MOOD_FILTERS = ["connection", "distance"] as const;
 const MOOD_FILTER_SET = new Set<QuickFilterOption>(MOOD_FILTERS);
@@ -109,7 +117,10 @@ function isThemeFilter(
   filter: QuickFilter
 ): filter is (typeof THEME_FILTERS)[number] {
   return (
-    filter === "sci-fi" || filter === "sarcasm" || filter === "cultures"
+    filter === "sci-fi" ||
+    filter === "sarcasm" ||
+    filter === "family-friendly" ||
+    filter === "cultures"
   );
 }
 

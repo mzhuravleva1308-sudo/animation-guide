@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-07T19:02:45.929Z",
+  "generatedAt": "2026-12-08T18:07:45.885Z",
   "films": {
     "ce25aeee-c5ce-47b4-997e-c0a15bb4abcd": {
       "title": "$9.99",
@@ -626,8 +626,7 @@
       "title": "Frankenweenie",
       "stills": [
         "/catalog/stills/86f48b3d-7049-4fcb-89a7-e3b265b24965-1.jpg",
-        "/catalog/stills/86f48b3d-7049-4fcb-89a7-e3b265b24965-2.jpg",
-        "/catalog/stills/86f48b3d-7049-4fcb-89a7-e3b265b24965-3.jpg"
+        "/catalog/stills/86f48b3d-7049-4fcb-89a7-e3b265b24965-2.jpg"
       ]
     },
     "71f47296-2eb9-4616-b19f-2b2fee727deb": {
@@ -2462,13 +2461,6 @@
         "/catalog/stills/a33d6d36-7b6a-421e-bcc1-b79f1ebda49c-2.jpg"
       ]
     },
-    "8fd0bb09-bf7d-4a55-9834-838c0490a44f": {
-      "title": "Window Horses: The Poetic Persian Epiphany of Rosie Ming",
-      "stills": [
-        "/catalog/stills/8fd0bb09-bf7d-4a55-9834-838c0490a44f-1.jpg",
-        "/catalog/stills/8fd0bb09-bf7d-4a55-9834-838c0490a44f-2.jpg"
-      ]
-    },
     "471f96aa-e084-4287-89c2-6b69ecd5caba": {
       "title": "Wizards",
       "stills": [
@@ -2556,6 +2548,13 @@
       "stills": [
         "/catalog/stills/204e4784-f2b0-47fa-a4c9-86d1c629a998-1.jpg",
         "/catalog/stills/204e4784-f2b0-47fa-a4c9-86d1c629a998-2.jpg"
+      ]
+    },
+    "63cc8935-2c44-42bf-b130-f463b7e96743": {
+      "title": "More Vivid Than This Morning's News",
+      "stills": [
+        "/catalog/stills/63cc8935-2c44-42bf-b130-f463b7e96743-1.jpg",
+        "/catalog/stills/63cc8935-2c44-42bf-b130-f463b7e96743-2.jpg"
       ]
     }
   },
