@@ -734,6 +734,38 @@ export default function FilmsPageClient({
     ]
   );
 
+  /** Logo: Animation home with filter + like cleared, URL `/`. */
+  const goCatalogHome = useCallback(async () => {
+    markScrollHomeToTop();
+    window.scrollTo(0, 0);
+
+    const hadLikeAnchor = Boolean(likeAnchor);
+    const animationKey = catalogSliceKey(MEDIA_TYPE.animation);
+    const needsBaseCatalog =
+      hadLikeAnchor || !catalogSlicesRef.current[animationKey];
+
+    setActiveQuickFilter(null);
+    setLikeAnchor(null);
+    setActiveMedia(MEDIA_TYPE.animation);
+    setActiveTab("all");
+    syncCatalogUrl({
+      media: MEDIA_TYPE.animation,
+      filter: null,
+      like: null,
+    });
+
+    if (!needsBaseCatalog) {
+      return;
+    }
+
+    setCatalogLoading(true);
+    const payload = await fetchCatalogPayload(MEDIA_TYPE.animation, null);
+    if (payload) {
+      applyCatalogPayload(MEDIA_TYPE.animation, payload, { overwrite: true });
+    }
+    setCatalogLoading(false);
+  }, [applyCatalogPayload, likeAnchor]);
+
   const isCatalogTab = activeTab === "all" || activeTab === "films";
   const catalogSubtitle =
     activeMedia === MEDIA_TYPE.liveAction
@@ -855,7 +887,9 @@ export default function FilmsPageClient({
       <header className={isCatalogTab ? "mb-0" : "mb-[18px]"}>
         <div className="flex flex-nowrap items-center justify-between gap-1 sm:gap-3">
           <ResonaleBrand
-            onClick={() => handleTabChange("all")}
+            onClick={() => {
+              void goCatalogHome();
+            }}
             showTagline={!showCatalogSubtitle}
           />
 
