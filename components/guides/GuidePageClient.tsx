@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import ArticleTasteOnboarding from "@/components/ArticleTasteOnboarding";
 import CatalogFilmCount from "@/components/CatalogFilmCount";
 import EmailAuthModal from "@/components/EmailAuthModal";
 import FestivalYearSwitcher, {
@@ -10,9 +11,7 @@ import FestivalYearSwitcher, {
 import GuideDiscoveryHero, {
   type GuideDiscoveryHeroContent,
 } from "@/components/guides/GuideDiscoveryHero";
-import GuideDiscoveryPromo, {
-  type GuideDiscoveryPromoContent,
-} from "@/components/guides/GuideDiscoveryPromo";
+import type { GuideDiscoveryPromoContent } from "@/components/guides/GuideDiscoveryPromo";
 import {
   GUIDE_DISPLAY_H1_CLASS,
   GUIDE_DISPLAY_H1_COLLAGE_CLASS,
@@ -27,7 +26,6 @@ import GuideCareerTimeline, {
 } from "@/components/guides/GuideCareerTimeline";
 import GuideIntroPosterCollage from "@/components/guides/GuideIntroPosterCollage";
 import GuideSectionHeader from "@/components/guides/GuideSectionHeader";
-import GuideWatchFeedback from "@/components/guides/GuideWatchFeedback";
 import QuickFilters, {
   type QuickFilter,
   type QuickFilterOption,
@@ -36,6 +34,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { listTechniqueFiltersPresentOnFilms } from "@/lib/animation-technique-filters.mjs";
 import { getAwardFestivalFiltersForFilms } from "@/lib/award-festival-filters.mjs";
 import { getFilmPosterUrl } from "@/lib/film-poster";
+import { shouldShowArticleTasteCta } from "@/lib/article-taste-cta";
 import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import {
   filterCatalogFilterGuideGroups,
@@ -48,7 +47,6 @@ import {
   QUICK_FILTER_DESCRIPTIONS,
   isAllowedQuickFilter,
 } from "@/lib/quick-film-filters";
-import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
 import { useCatalogFilmInteraction } from "@/lib/use-catalog-film-interaction";
 import type { AuthUserSummary } from "@/lib/auth/session";
 import type { Film } from "@/types/film";
@@ -239,6 +237,14 @@ export default function GuidePageClient({
   );
 
   const showGroups = groups.length > 0 && missingTitles.length === 0;
+  const showArticleTasteCta =
+    !loadError &&
+    showGroups &&
+    shouldShowArticleTasteCta({
+      auth,
+      filmRatings,
+      ratingsReady,
+    });
   const discoveryHero = content.discoveryHero
     ? { ...content.discoveryHero, h1: content.h1 }
     : null;
@@ -490,50 +496,18 @@ export default function GuidePageClient({
         </p>
       ) : null}
 
-      {content.discoveryPromo ? (
-        <GuideDiscoveryPromo
-          content={content.discoveryPromo}
-          guidePath={postAuthPath}
-        />
-      ) : null}
-
-      <div
-        className={`${content.discoveryPromo ? "mt-10" : "mt-8"} ${GUIDE_PROSE_CLASS}`}
-      >
-        {!content.discoveryPromo ? (
-          <>
-            {content.personalNote.trim() ? (
-              <p
-                data-testid="guide-personal-note"
-                className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
-              >
-                {content.personalNote}
-              </p>
-            ) : null}
-            <Link
-              href={content.cta.href}
-              data-testid="guide-cta"
-              scroll
-              onClick={() => {
-                captureGuideClick({
-                  guidePath: postAuthPath,
-                  target: "cta",
-                  href: content.cta.href,
-                  label: content.cta.label,
-                });
-                // Soft-nav into the Suspense catalog can keep the guide's scrollY
-                // (or a prior / position) through the short pending shell — land at top.
-                markScrollHomeToTop();
-                window.scrollTo(0, 0);
-              }}
-              className="mt-5 inline-flex rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              {content.cta.label}
-            </Link>
-          </>
+      <div className={`mt-8 ${GUIDE_PROSE_CLASS}`}>
+        {showArticleTasteCta ? (
+          <ArticleTasteOnboarding
+            auth={auth}
+            autoLikeFilm={anchorFilm}
+            guidePath={postAuthPath}
+            modalOpen={modalOpen}
+            onRatingChange={handleRatingChange}
+            openAuthModal={openAuthModal}
+          />
         ) : null}
-        <GuideWatchFeedback guidePath={postAuthPath} />
-        <div className="mt-8" data-testid="guide-related">
+        <div className="mt-10" data-testid="guide-related">
           <p className="font-sans text-[15px] font-medium leading-[1.65] text-[#1A1B2E] antialiased [font-synthesis:none]">
             More guides
           </p>

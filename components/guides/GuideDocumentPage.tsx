@@ -183,7 +183,12 @@ async function GuideDocumentBody({
         groups={page.groups}
         missingTitles={page.missingTitles}
         loadError={page.loadError}
-        content={guide}
+        content={{
+          ...guide,
+          personalNote: "",
+          cta: { href: "/", label: "" },
+          discoveryPromo: undefined,
+        }}
         postAuthPath={path}
         sectionLink={sectionLink}
         pageTestId={pageTestId}
