@@ -95,6 +95,10 @@ type FilmCatalogProps = {
   showArchive?: boolean;
   /** Catalog hero (title + art); search may lift into it on narrow screens. */
   hero?: { title: string; subtitle: string } | null;
+  /** Search and quick filters. Guests on the homepage see onboarding instead. */
+  showBrowseControls?: boolean;
+  /** Guest homepage onboarding, rendered where search and filters usually sit. */
+  guestOnboarding?: ReactNode;
   /**
    * Catalog rows still loading — keep search/filters visible and show card
    * skeletons instead of the empty state.
@@ -175,6 +179,8 @@ export default function FilmCatalog({
   onVibeSearchAuthRequired,
   showArchive = false,
   hero = null,
+  showBrowseControls = true,
+  guestOnboarding = null,
   filmsPending = false,
   similarDirectorsEnabled = false,
   similarDirectorFilmIds = [],
@@ -565,56 +571,68 @@ export default function FilmCatalog({
         <CatalogHeroBanner
           title={hero.title}
           subtitle={hero.subtitle}
-          topControls={searchControls}
+          topControls={
+            showBrowseControls
+              ? searchControls
+              : guestOnboarding
+                ? guestOnboarding
+                : undefined
+          }
           onKeepSearchUpChange={handleKeepSearchUpChange}
         />
       ) : null}
       <div
         className={`relative ${resolvedQuickFilter ? "mb-3" : "mb-8 sm:mb-10"}`}
       >
-        {keepSearchUp ? null : searchControls}
-        <div
-          className={`relative flex min-w-0 flex-wrap items-center gap-1.5 ${
-            keepSearchUp ? undefined : "mt-2.5"
-          }`}
-        >
-          <QuickFilters
-            activeFilter={activeQuickFilter}
-            onFilterChange={handleQuickFilterChange}
-            availableFilters={availableQuickFilters}
-            availableAwardFestivals={availableAwardFestivals}
-          />
-          {vibeArchiveEnabled ? (
-            <button
-              type="button"
-              data-testid="vibe-archive-toggle"
-              aria-label={
-                vibeArchivedItems.length > 0
-                  ? `Archived (${vibeArchivedItems.length})`
-                  : "Archived"
-              }
-              aria-pressed={showVibeArchive}
-              title={
-                vibeArchivedItems.length > 0
-                  ? `Archived (${vibeArchivedItems.length})`
-                  : "Archived"
-              }
-              onClick={() => {
-                const next = !showVibeArchive;
-                setShowVibeArchive(next);
-                if (next) void loadVibeArchive();
-              }}
-              className={`inline-flex h-[27px] w-[27px] items-center justify-center rounded-[14px] border border-[rgba(176,178,198,0.42)] bg-[rgba(255,255,255,0.65)] text-[#6b6c80] backdrop-blur-[14px] transition hover:bg-[rgba(255,255,255,0.8)] hover:text-[#2f3040] ${
-                showVibeArchive
-                  ? "border-[rgba(177,169,217,0.5)] bg-[rgba(255,255,255,0.78)] text-[#2f3040]"
-                  : ""
+        {showBrowseControls ? (
+          <>
+            {keepSearchUp ? null : searchControls}
+            <div
+              className={`relative flex min-w-0 flex-wrap items-center gap-1.5 ${
+                keepSearchUp ? undefined : "mt-2.5"
               }`}
             >
-              <ArchiveRestore size={13} strokeWidth={2} aria-hidden="true" />
-            </button>
-          ) : null}
-        </div>
-        {vibeArchiveEnabled && showVibeArchive ? (
+              <QuickFilters
+                activeFilter={activeQuickFilter}
+                onFilterChange={handleQuickFilterChange}
+                availableFilters={availableQuickFilters}
+                availableAwardFestivals={availableAwardFestivals}
+              />
+              {vibeArchiveEnabled ? (
+                <button
+                  type="button"
+                  data-testid="vibe-archive-toggle"
+                  aria-label={
+                    vibeArchivedItems.length > 0
+                      ? `Archived (${vibeArchivedItems.length})`
+                      : "Archived"
+                  }
+                  aria-pressed={showVibeArchive}
+                  title={
+                    vibeArchivedItems.length > 0
+                      ? `Archived (${vibeArchivedItems.length})`
+                      : "Archived"
+                  }
+                  onClick={() => {
+                    const next = !showVibeArchive;
+                    setShowVibeArchive(next);
+                    if (next) void loadVibeArchive();
+                  }}
+                  className={`inline-flex h-[27px] w-[27px] items-center justify-center rounded-[14px] border border-[rgba(176,178,198,0.42)] bg-[rgba(255,255,255,0.65)] text-[#6b6c80] backdrop-blur-[14px] transition hover:bg-[rgba(255,255,255,0.8)] hover:text-[#2f3040] ${
+                    showVibeArchive
+                      ? "border-[rgba(177,169,217,0.5)] bg-[rgba(255,255,255,0.78)] text-[#2f3040]"
+                      : ""
+                  }`}
+                >
+                  <ArchiveRestore size={13} strokeWidth={2} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+          </>
+        ) : guestOnboarding && !keepSearchUp ? (
+          <div className="mt-1">{guestOnboarding}</div>
+        ) : null}
+        {showBrowseControls && vibeArchiveEnabled && showVibeArchive ? (
           <section
             className="mt-3 rounded-xl border border-slate-200 bg-[#fafafc] p-3"
             data-testid="vibe-archive-panel"
@@ -667,7 +685,7 @@ export default function FilmCatalog({
             )}
           </section>
         ) : null}
-        {resolvedQuickFilter ? (
+        {showBrowseControls && resolvedQuickFilter ? (
           <p
             data-testid="quick-filter-description"
             className="mt-3.5 max-w-xl font-sans text-[14px] font-normal leading-snug tracking-tight text-[#5c5d6e] antialiased [font-synthesis:none]"

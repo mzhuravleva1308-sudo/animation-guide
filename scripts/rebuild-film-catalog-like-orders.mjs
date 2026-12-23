@@ -11,6 +11,7 @@
  *   APP_ENV=hosted node scripts/rebuild-film-catalog-like-orders.mjs --titles Flow,"My Life as a Courgette"
  *   APP_ENV=hosted node scripts/rebuild-film-catalog-like-orders.mjs --write-seed
  */
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
@@ -165,6 +166,20 @@ async function main() {
 
   if (writeSeed) {
     writeSeedJson(fingerprint, orders);
+  }
+
+  if (!titles?.length) {
+    const refresh = spawnSync(
+      process.execPath,
+      [path.join(__dirname, "rebuild-guest-onboarding-more-like.mjs")],
+      {
+        stdio: "inherit",
+        env: process.env,
+      }
+    );
+    if (refresh.status !== 0) {
+      throw new Error("Failed to refresh guest onboarding More-like neighbors");
+    }
   }
 
   console.log(

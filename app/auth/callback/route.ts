@@ -1,5 +1,6 @@
 import { createCallbackClient } from "@/lib/supabase/callback";
 import { applyPendingFilmActionWithClient } from "@/lib/apply-pending-film-action-callback";
+import { applyPendingOnboardingRatingsWithClient } from "@/lib/apply-pending-onboarding-ratings-callback";
 import { autoLinkE2eProfileForAuthUser } from "@/lib/e2e/auto-link-auth-profile";
 import {
   formatAuthCallbackError,
@@ -26,6 +27,10 @@ import {
   readPendingFilmActionFromCookies,
 } from "@/lib/pending-film-action";
 import {
+  PENDING_ONBOARDING_RATINGS_COOKIE_NAME,
+  readPendingOnboardingRatingsFromCookies,
+} from "@/lib/pending-onboarding-ratings";
+import {
   decodePendingFilmActionFromCallback,
   PENDING_FILM_ACTION_QUERY_PARAM,
 } from "@/lib/pending-film-action-callback";
@@ -37,6 +42,7 @@ type AuthCallbackFinalizeResult =
       kind: "success";
       redirectPath: string;
       clearPendingCookie: boolean;
+      clearOnboardingCookie: boolean;
     }
   | {
       kind: "profile_error";
@@ -108,11 +114,39 @@ async function finalizeAuthenticatedCallback(
     await notifyNewUserSignup({ user, profile });
   }
 
+  const pendingOnboarding = readPendingOnboardingRatingsFromCookies(
+    request.cookies.getAll()
+  );
   const pendingAction =
     decodePendingFilmActionFromCallback(
       requestUrl.searchParams.get(PENDING_FILM_ACTION_QUERY_PARAM)
     ) ?? readPendingFilmActionFromCookies(request.cookies.getAll());
-  const hadPendingAction = Boolean(pendingAction);
+  const hadPendingAction = Boolean(pendingAction || pendingOnboarding);
+
+  if (pendingOnboarding) {
+    const onboardingResult = await applyPendingOnboardingRatingsWithClient(
+      supabase,
+      profile.id,
+      pendingOnboarding
+    );
+
+    if (onboardingResult.error) {
+      console.error("[auth/callback] failed to apply pending onboarding ratings", {
+        pendingId: pendingOnboarding.id,
+        filmCount: pendingOnboarding.filmIds.length,
+        message: onboardingResult.error,
+      });
+
+      return {
+        kind: "pending_apply_error",
+        redirectPath: appendAuthCallbackErrorToPath(
+          nextPath,
+          "We signed you in, but couldn't save your film action. Please try again from the catalog.",
+          "pending_action_failed"
+        ),
+      };
+    }
+  }
 
   if (pendingAction) {
     const result = await applyPendingFilmActionWithClient(
@@ -146,7 +180,8 @@ async function finalizeAuthenticatedCallback(
       hadPendingAction,
       authCallbackType,
     }),
-    clearPendingCookie: hadPendingAction,
+    clearPendingCookie: Boolean(pendingAction),
+    clearOnboardingCookie: Boolean(pendingOnboarding),
   };
 }
 
@@ -177,6 +212,13 @@ function applyFinalizeResultToResponse(
 
   if (result?.kind === "success" && result.clearPendingCookie) {
     response.cookies.set(PENDING_FILM_ACTION_COOKIE_NAME, "", {
+      path: "/",
+      maxAge: 0,
+    });
+  }
+
+  if (result?.kind === "success" && result.clearOnboardingCookie) {
+    response.cookies.set(PENDING_ONBOARDING_RATINGS_COOKIE_NAME, "", {
       path: "/",
       maxAge: 0,
     });

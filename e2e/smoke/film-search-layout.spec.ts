@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import {
+  ensureProjectRatingAuthUser,
+  signInProjectRatingUser,
+} from "../helpers/project-profile-auth";
 import { expandFilmSearch } from "../helpers/profile-page";
 
 async function expectStableSearchInputWidth(
@@ -89,6 +93,21 @@ async function expectStableSearchInputWidth(
 }
 
 test.describe("Film search layout stability", () => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    try {
+      await ensureProjectRatingAuthUser(testInfo.project.name);
+    } catch (error) {
+      test.skip(
+        true,
+        error instanceof Error
+          ? error.message
+          : "Signed-in catalog smoke prerequisites missing."
+      );
+    }
+
+    await signInProjectRatingUser(page, testInfo.project.name);
+  });
+
   test("keeps catalog search input width stable while typing after /films redirect", async ({
     page,
   }) => {

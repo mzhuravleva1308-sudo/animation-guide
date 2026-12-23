@@ -175,6 +175,16 @@ export default function FilmCard(props: FilmCardProps) {
     (showInteractionControls &&
       (props.mode === "profile" ||
         (props.mode === "catalog" && !props.currentGuidePath)));
+  // Homepage catalog cards share the hero column; guide cards keep the narrower cap.
+  const matchCatalogColumnWidth =
+    compactPoster &&
+    (props.mode === "public" ||
+      (props.mode === "catalog" && !props.currentGuidePath));
+  const compactCardWidthClass = matchCatalogColumnWidth
+    ? "max-w-none"
+    : hasCatalogBrowseStills
+      ? "max-w-[44rem] min-[900px]:max-w-[58rem]"
+      : "max-w-[44rem]";
   const catalogGuideLink =
     props.mode === "catalog" ? getCatalogGuideLink(film.title) : null;
   const showCatalogGuideLink = Boolean(
@@ -402,8 +412,8 @@ export default function FilmCard(props: FilmCardProps) {
       className={
         compactPoster
           ? hasCatalogBrowseStills
-            ? "mr-auto grid w-full max-w-[44rem] grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:max-w-[58rem] min-[900px]:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] min-[900px]:gap-x-4 min-[900px]:gap-y-0 min-[900px]:px-5 min-[900px]:py-4"
-            : "mr-auto grid w-full max-w-[44rem] grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:px-5 min-[900px]:py-4"
+            ? `mr-auto grid w-full ${compactCardWidthClass} grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] min-[900px]:gap-x-4 min-[900px]:gap-y-0 min-[900px]:px-5 min-[900px]:py-4`
+            : `mr-auto grid w-full ${compactCardWidthClass} grid-cols-1 gap-0 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:px-5 min-[900px]:py-4`
           : "mx-auto grid w-full max-w-[1520px] grid-cols-[96px_minmax(0,1fr)] gap-x-3 overflow-hidden rounded-2xl border border-stone-300 p-3 min-[900px]:grid-cols-[140px_minmax(0,1fr)] min-[900px]:gap-x-0 min-[900px]:p-0 min-[1100px]:grid-cols-[190px_minmax(0,1fr)]"
       }
     >

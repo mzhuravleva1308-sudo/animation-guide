@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { captureAnalyticsEvent } from "@/lib/analytics";
 import { applyPendingFilmAction } from "@/lib/apply-pending-film-action";
+import { applyPendingOnboardingRatings } from "@/lib/apply-pending-onboarding-ratings";
 import {
   reasonFromPendingAction,
   toPendingFilmActionInput,
@@ -170,6 +171,32 @@ export function useCatalogFilmInteraction({
       }
 
       applyInFlightRef.current = (async () => {
+        const onboardingResult = await applyPendingOnboardingRatings();
+        if (onboardingResult.status === "applied") {
+          const appliedPending = onboardingResult.pending;
+          bumpInteractionGeneration();
+          setFilmRatings((current) => {
+            const next = { ...current };
+            for (const filmId of appliedPending.filmIds) {
+              next[filmId] = appliedPending.rating;
+            }
+            return next;
+          });
+          setRatingUpdatedAtMs((current) => {
+            const next = { ...current };
+            const now = Date.now();
+            for (const filmId of appliedPending.filmIds) {
+              next[filmId] = now;
+            }
+            return next;
+          });
+        } else if (onboardingResult.status === "error") {
+          console.error(
+            "Failed to apply pending onboarding ratings:",
+            onboardingResult.message
+          );
+        }
+
         const result = await applyPendingFilmAction();
 
         if (result.status === "applied") {

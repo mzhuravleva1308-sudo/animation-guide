@@ -21,8 +21,8 @@ async function assertLightPalette(page: Page) {
       return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     }
 
-    const searchInput = document.querySelector(
-      '[data-testid="film-search-input"]'
+    const onboardingBanner = document.querySelector(
+      '[data-testid="guest-onboarding-get-started"]'
     );
     const filmCard = document.querySelector('[data-testid="film-card"]');
     const titleButton = filmCard?.querySelector("button[title='Click to copy title']");
@@ -33,11 +33,11 @@ async function assertLightPalette(page: Page) {
       bodyColor: bodyStyles.color,
       bodyBackgroundLuminance: luminance(bodyStyles.backgroundColor),
       bodyColorLuminance: luminance(bodyStyles.color),
-      searchExpandBackground: searchInput
-        ? getComputedStyle(searchInput).backgroundColor
+      searchExpandBackground: onboardingBanner
+        ? getComputedStyle(onboardingBanner).backgroundColor
         : null,
-      searchExpandBackgroundLuminance: searchInput
-        ? luminance(getComputedStyle(searchInput).backgroundColor)
+      searchExpandBackgroundLuminance: onboardingBanner
+        ? luminance(getComputedStyle(onboardingBanner).backgroundColor)
         : -1,
       titleColor: titleButton ? getComputedStyle(titleButton).color : null,
       titleColorLuminance: titleButton
@@ -56,8 +56,9 @@ async function assertLightPalette(page: Page) {
   // Page stays light: bright background, dark text.
   expect(palette.bodyBackgroundLuminance).toBeGreaterThan(0.9);
   expect(palette.bodyColorLuminance).toBeLessThan(0.2);
-  // Search control keeps a light chip background (not inverted by UA dark styling).
-  expect(palette.searchExpandBackgroundLuminance).toBeGreaterThan(0.85);
+  // Guest onboarding CTA keeps its purple fill (not inverted by UA dark styling).
+  expect(palette.searchExpandBackgroundLuminance).toBeGreaterThan(0.2);
+  expect(palette.searchExpandBackgroundLuminance).toBeLessThan(0.55);
   // Film titles inherit body foreground (must stay dark on light page).
   expect(palette.titleColorLuminance).toBeLessThan(0.2);
 }

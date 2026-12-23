@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import AccountMenu from "@/components/AccountMenu";
 import FilmCatalog from "@/components/FilmCatalog";
+import GuestOnboardingBanner from "@/components/GuestOnboardingBanner";
 import {
   HeaderIconLink,
   HEADER_NAV_ICON,
@@ -72,7 +73,7 @@ export default function FilmsCatalogPendingShell({
     : {
         title: RESONALE_BRAND_TAGLINE,
         subtitle:
-          "Discover strange, beautiful and emotionally resonant animated films to watch next.",
+          "Explore a world of strange, beautiful and emotionally resonant animated films.",
       };
 
   return (
@@ -184,6 +185,12 @@ export default function FilmsCatalogPendingShell({
           showVibeSearch
           vibeSearchUnlocked={canAccessVibeSearch(auth?.email)}
           showArchive={Boolean(auth)}
+          showBrowseControls={Boolean(auth)}
+          guestOnboarding={
+            !auth && showSubtitle && !isLiveAction ? (
+              <GuestOnboardingBanner disabled />
+            ) : null
+          }
           filmsPending
           hero={
             showSubtitle

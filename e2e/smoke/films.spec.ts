@@ -1,5 +1,27 @@
 import { test, expect } from "@playwright/test";
+import {
+  ensureProjectRatingAuthUser,
+  signInProjectRatingUser,
+} from "../helpers/project-profile-auth";
 import { expandFilmSearch, filmTitleFromCard } from "../helpers/profile-page";
+
+async function signInCatalogSmokeUser(
+  page: import("@playwright/test").Page,
+  projectName: string
+) {
+  try {
+    await ensureProjectRatingAuthUser(projectName);
+  } catch (error) {
+    test.skip(
+      true,
+      error instanceof Error
+        ? error.message
+        : "Signed-in catalog smoke prerequisites missing."
+    );
+  }
+
+  await signInProjectRatingUser(page, projectName);
+}
 
 test.describe("Public films catalog", () => {
   test("loads without a profile token and shows interactive film cards", async ({
@@ -11,7 +33,8 @@ test.describe("Public films catalog", () => {
     await page.goto("/films");
 
     await expect(page.getByRole("link", { name: /Resonale/i })).toBeVisible();
-    await expect(page.getByTestId("film-search-input")).toBeVisible();
+    await expect(page.getByTestId("guest-onboarding-banner")).toBeVisible();
+    await expect(page.getByTestId("film-search-input")).toHaveCount(0);
     await expect(page.getByTestId("film-list")).toBeVisible();
     await expect(page.getByTestId("film-card").first()).toBeVisible();
     await expect(
@@ -35,6 +58,23 @@ test.describe("Public films catalog", () => {
     await expect(page.getByTestId("nav-films")).toHaveCount(0);
 
     expect(consoleErrors).toEqual([]);
+  });
+
+  test("guests do not see catalog search or filters", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByTestId("guest-onboarding-banner")).toBeVisible();
+    await expect(page.getByTestId("film-search-input")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Stop motion" })).toHaveCount(
+      0
+    );
+    await expect(page.getByRole("button", { name: "Sci-Fi" })).toHaveCount(0);
+  });
+});
+
+test.describe("Signed-in catalog search and filters", () => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    await signInCatalogSmokeUser(page, testInfo.project.name);
   });
 
   test("can pick an animation technique from the Stop motion filter", async ({
@@ -131,7 +171,9 @@ test.describe("Public films catalog", () => {
     );
     await expect(page.getByTestId("quick-filter-description")).toBeVisible();
   });
+});
 
+test.describe("Public films catalog", () => {
   test("guests cannot open a shared Films filter link", async ({ page }) => {
     await page.goto("/?media=live_action&filter=sci-fi");
 
@@ -151,6 +193,13 @@ test.describe("Public films catalog", () => {
     await expect(page.getByTestId("nav-films")).toHaveCount(0);
     await expect(page.getByTestId("auth-status")).toBeVisible();
   });
+});
+
+test.describe("Signed-in catalog search and filters", () => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    await signInCatalogSmokeUser(page, testInfo.project.name);
+  });
+
   test("supports search without profile context", async ({ page }) => {
     await page.goto("/films");
 

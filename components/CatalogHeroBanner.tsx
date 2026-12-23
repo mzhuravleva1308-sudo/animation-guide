@@ -16,8 +16,8 @@ type CatalogHeroBannerProps = {
   title?: string;
   subtitle: string;
   /**
-   * Search / AI Search — shown under the subtitle on phone when the subtitle
-   * still fits in 1–2 lines (≤575px).
+   * Search / AI Search, or the guest onboarding CTA — shown under the subtitle
+   * on phone when the subtitle still fits in 1–2 lines (≤575px).
    */
   topControls?: ReactNode;
   /** True when topControls should sit in the hero (parent hides the duplicate). */
@@ -43,8 +43,8 @@ function countLines(element: HTMLElement): number {
 /**
  * Homepage catalog hero: large title + subtitle over the pastel mountain art.
  *
- * ≤575px: art when subtitle is 1–2 lines; search stays up with the title.
- * Hide art (and drop search below) when subtitle wraps to 3+ lines.
+ * ≤575px: art when subtitle is 1–2 lines; search or guest CTA stays up with
+ * the title. Hide art (and drop controls below) when subtitle wraps to 3+ lines.
  */
 export default function CatalogHeroBanner({
   title = RESONALE_BRAND_TAGLINE,
@@ -105,7 +105,7 @@ export default function CatalogHeroBanner({
       className={`relative mt-[18px] mb-5 sm:mb-6 ${
         showArt
           ? keepSearchUp
-            ? "max-[575px]:min-h-[180px] max-[575px]:overflow-hidden"
+            ? "max-[575px]:min-h-[220px] max-[575px]:overflow-hidden"
             : "max-[575px]:min-h-[120px] max-[575px]:overflow-hidden"
           : ""
       }`}

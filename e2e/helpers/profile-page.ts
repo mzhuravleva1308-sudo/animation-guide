@@ -21,7 +21,7 @@ export async function gotoProfilePage(
   await expect(page.getByRole("link", { name: /Resonale/i })).toBeVisible();
   await expect(
     page.getByText(
-      "Discover strange, beautiful and emotionally resonant animated films to watch next."
+      "Explore a world of strange, beautiful and emotionally resonant animated films."
     )
   ).toBeVisible();
   await expect(page.getByTestId("film-list")).toBeVisible();
@@ -48,7 +48,7 @@ export async function openProfileTab(
   await expect(tabButton).toHaveAttribute("aria-pressed", "true");
 
   if (resolvedName === "Animation") {
-    await expect(page.getByTestId("film-search")).toBeVisible();
+    await expect(page.getByTestId("film-list")).toBeVisible();
   }
 }
 

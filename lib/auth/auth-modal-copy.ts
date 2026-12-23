@@ -6,7 +6,8 @@ export type AuthModalReason =
   | "rating"
   | "saved_tab"
   | "watched_tab"
-  | "vibe_search";
+  | "vibe_search"
+  | "onboarding";
 
 export type AuthModalStep = "email" | "sent";
 
@@ -59,6 +60,12 @@ export function getAuthModalCopy(
         title: "Find animation that fits your mood",
         description:
           'Describe what you\'d like to watch. Try "a quiet film with a dreamlike world" or "something handmade, warm, and a little eerie." We\'ll email you a link to sign in and start searching.',
+      };
+    case "onboarding":
+      return {
+        title: "Save your taste and recommendations",
+        description:
+          "Create an account to keep the films you liked and get personalized film and director recommendations. Enter your email and we'll send a sign-in link.",
       };
     case "saved_tab":
       return {
