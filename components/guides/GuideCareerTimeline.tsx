@@ -5,65 +5,18 @@ import styles from "@/components/guides/GuideCareerTimeline.module.css";
 import { guideShortFilmAnchorId } from "@/components/guides/GuideShortFilmRow";
 import type { GuideEditorialGroup } from "@/components/guides/GuideEditorialGroups";
 import { captureGuideClick } from "@/lib/guides/capture-guide-click";
+import {
+  resolveCareerTimelineLayout,
+  type CareerTimelineLayoutId,
+  type GenericCareerTimelineInput,
+} from "@/components/guides/guide-career-timeline-layouts";
 
 const PURPLE = "#780ab5";
 const GREEN = "#118718";
 const INK = "#2b194f";
 const PREPRODUCTION = "#e5dcf2";
 const PRODUCTION = "#8863c0";
-const IMG = "/guides/sylvain-chomet-movies/timeline";
 const COMPACT_MAX = 900;
-
-const YEAR_MARKS = [
-  93, 181, 348, 425, 559, 707, 769, 847, 977, 1047, 1152, 1212, 1284, 1387,
-  1510, 1589, 1659,
-] as const;
-
-const FEATURE_LAYOUT = [
-  {
-    x: 415,
-    width: 363,
-    anchor: 707,
-    base: 388,
-    imageWidth: 345,
-  },
-  {
-    x: 794,
-    width: 364,
-    anchor: 977,
-    base: 348,
-    imageWidth: 364,
-  },
-  {
-    x: 1241,
-    width: 421,
-    anchor: 1589,
-    base: 348,
-    imageWidth: 401,
-  },
-] as const;
-
-/** Rooftops sit near the legend baseline. */
-const ROOF = {
-  x: 0,
-  y: 590,
-  width: 525,
-  height: 271,
-  clip: "0,590 115,590 115,670 140,673 188,688 525,688 525,861 0,861",
-} as const;
-
-const PHASE_BARS = [
-  {
-    x: 452,
-    y: 428,
-    width: 255,
-    productionFraction: 0,
-    label: "6 years",
-  },
-  { x: 717, y: 451, width: 260, productionFraction: 4.5 / 7, label: "4.5 years" },
-  { x: 1209, y: 449, width: 380, productionFraction: 3 / 8, label: "3 years" },
-] as const;
-
 const PHASE_BAR_H = 31;
 
 /** Duration chip: pill on the left, flat on the right so it meets the stem. */
@@ -87,79 +40,6 @@ function leftRoundedFlatRightPath(
   ].join(" ");
 }
 
-/** 1997 tick — release year for Old Lady / ≈10 years chip. */
-const YEAR_1997_X = 425;
-
-const YEARS_PILL = {
-  x: 142,
-  y: 587,
-  width: YEAR_1997_X - 142,
-  height: 33,
-} as const;
-
-const WORK_LAYOUT = [
-  {
-    // Commercials career start → 1987, above the axis (stem from axis, not below years)
-    x: 40,
-    y: 390,
-    width: 210,
-    height: 90,
-    path: "M93 530V480",
-  },
-  {
-    // Old Lady: only release-year stem (1997); plaque unmoved
-    x: 140,
-    y: 636,
-    width: 319,
-    height: 108,
-    path: `M${YEAR_1997_X} 567V636`,
-  },
-  {
-    x: 671,
-    y: 615,
-    width: 185,
-    height: 86,
-    path: "M848 567V591Q848 615 822 615",
-  },
-  {
-    // Lake District → 2011: vertical up, smooth bend above Simpsons (y=612)
-    x: 850,
-    y: 681,
-    width: 193,
-    height: 84,
-    path: "M980 681V640C980 605 1010 595 1047 595V567",
-  },
-  {
-    // Simpsons → 2014 (1152)
-    x: 1007,
-    y: 612,
-    width: 188,
-    height: 84,
-    path: "M1152 567V590Q1152 612 1144 614",
-  },
-  {
-    x: 1200,
-    y: 624,
-    width: 142,
-    height: 70,
-    path: "M1207 567V602Q1207 624 1223 626",
-  },
-  {
-    x: 1379,
-    y: 615,
-    width: 163,
-    height: 108,
-    path: "M1514 567V597Q1514 616 1499 618",
-  },
-  {
-    x: 1552,
-    y: 634,
-    width: 192,
-    height: 92,
-    path: "M1659 576V635",
-  },
-] as const;
-
 const ICONS: Record<string, string> = {
   megaphone: "M4 13h6l15-7v18l-15-6H4z M8 18l3 8h4l-3-7 M28 11l3-2 M28 16h4",
   tv: "M5 10h22v17H5z M10 3l6 7 6-7 M23 15v2m0 3v2",
@@ -171,35 +51,6 @@ const ICONS: Record<string, string> = {
   sparkle:
     "M18 5l2 7 7 2-7 2-2 7-2-7-7-2 7-2z M7 18l1 4 4 1-4 1-1 4-1-4-4-1 4-1z",
 };
-
-const FEATURE_YEARS = new Set([2003, 2010, 2025]);
-const OTHER_YEARS = new Set([
-  1987, 1997, 2007, 2011, 2014, 2015, 2017, 2024, 2026,
-]);
-
-/**
- * Phone vertical layout — spaced for taller feature cards
- * (year + title + duration), so lavender plaques don’t overlap.
- */
-const PHONE_OTHER = [
-  { top: 4, yearTop: 12, commercial: true, type: "Commercials" },
-  { top: 72, yearTop: 80, commercial: false, type: "Short film" },
-  { top: 210, yearTop: 218, commercial: true, type: "Commercial" },
-  { top: 350, yearTop: 358, commercial: true, type: "Commercial" },
-  { top: 410, yearTop: 418, commercial: false, type: "Collaboration" },
-  { top: 468, yearTop: 476, commercial: false, type: "Music video" },
-  { top: 526, yearTop: 534, commercial: false, type: "Music video" },
-  { top: 660, yearTop: 668, commercial: true, type: "Commercial" },
-] as const;
-
-/** yearTop centers the date pill on the card stem (stem at top + 14). */
-const PHONE_FEATURES = [
-  { top: 118, yearTop: 122 },
-  { top: 250, yearTop: 254 },
-  { top: 580, yearTop: 584 },
-] as const;
-
-const PHONE_TIMELINE_HEIGHT = 700;
 
 export type GuideCareerTimelineFeature = {
   year: number;
@@ -220,6 +71,7 @@ export type GuideCareerTimelineOther = {
   subtitle?: string;
   dates?: string;
   icon: string;
+  type?: string;
 };
 
 function phoneOtherHeading(item: GuideCareerTimelineOther) {
@@ -246,6 +98,8 @@ function phoneOtherHeading(item: GuideCareerTimelineOther) {
 
 export type GuideCareerTimelineContent = {
   heading?: string;
+  layout?: CareerTimelineLayoutId;
+  featuredShort?: { title: string; imageSrc: string };
   /** @deprecated Prefer the programmatic reference layout. */
   imageSrc?: string;
   imageAlt?: string;
@@ -381,6 +235,18 @@ export default function GuideCareerTimeline({
   const other = content.other ?? [];
   const ticks = content.ticks ?? [];
   const masthead = content.masthead;
+  const timelineLayout = resolveCareerTimelineLayout(content.layout, {
+    ticks: content.ticks,
+    features: content.features,
+    other: content.other,
+    featuredShort: content.featuredShort,
+    masthead: content.masthead,
+  } satisfies GenericCareerTimelineInput);
+  const featureYears = new Set(features.map((item) => item.year));
+  const otherYears = new Set([
+    ...other.flatMap((item) => (item.end ? [item.year, item.end] : [item.year])),
+    ...(timelineLayout.otherTickYears ?? []),
+  ]);
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageWidth, setStageWidth] = useState<number | null>(null);
   /** null until mounted — avoids briefly painting desktop SVG (lavender FO) on phones. */
@@ -453,14 +319,16 @@ export default function GuideCareerTimeline({
       <div className={styles.phone}>
         {masthead ? (
           <header className={styles.phoneHeader}>
-            <img
-              className={styles.phoneHeaderArt}
-              src={`${IMG}/phone-header-rooftop.png`}
-              alt=""
-              width={140}
-              height={92}
-              decoding="async"
-            />
+            {timelineLayout.phoneHeaderArt ? (
+              <img
+                className={styles.phoneHeaderArt}
+                src={timelineLayout.phoneHeaderArt}
+                alt=""
+                width={140}
+                height={92}
+                decoding="async"
+              />
+            ) : null}
             <p className={styles.phoneKicker}>{masthead.eyebrow}</p>
             <h2 className={styles.phoneTitle}>
               {masthead.titleLines.map((line) => (
@@ -483,22 +351,22 @@ export default function GuideCareerTimeline({
         ) : null}
 
         <div className={styles.phoneLabels} aria-hidden="true">
-          <span>Animated features</span>
+          <span>{timelineLayout.featuresLabel}</span>
           <i />
-          <span>Other work</span>
+          <span>{timelineLayout.otherWorkLabel}</span>
         </div>
 
         <div
           className={styles.phoneTimeline}
-          style={{ height: PHONE_TIMELINE_HEIGHT }}
+          style={{ height: timelineLayout.phoneTimelineHeight }}
           role="img"
-          aria-label="Sylvain Chomet career timeline from 1987 to 2026"
+          aria-label={timelineLayout.phoneAria}
         >
           <div className={styles.phoneAxis} aria-hidden="true" />
 
           {features.map((item, index) => {
-            const layout = PHONE_FEATURES[index];
-            const duration = PHASE_BARS[index];
+            const layout = timelineLayout.phoneFeatures[index];
+            const duration = timelineLayout.phaseBars[index];
             if (!layout) return null;
             return (
               <div key={`phone-feature-${item.year}-${item.title}`}>
@@ -538,17 +406,21 @@ export default function GuideCareerTimeline({
           })}
 
           {other.map((item, index) => {
-            const layout = PHONE_OTHER[index];
+            const layout = timelineLayout.phoneOther[index];
             if (!layout) return null;
             const yearLabel = item.end ?? item.year;
+            const prev = other[index - 1];
+            const showYear = !prev || (prev.end ?? prev.year) !== yearLabel;
             return (
               <div key={`phone-other-${item.year}-${item.title}`}>
-                <span
-                  className={styles.phoneYear}
-                  style={{ top: layout.yearTop }}
-                >
-                  {yearLabel}
-                </span>
+                {showYear ? (
+                  <span
+                    className={styles.phoneYear}
+                    style={{ top: layout.yearTop }}
+                  >
+                    {yearLabel}
+                  </span>
+                ) : null}
                 <span
                   className={styles.phoneDot}
                   style={{ top: layout.yearTop }}
@@ -563,7 +435,9 @@ export default function GuideCareerTimeline({
                       layout.commercial ? ` ${styles.phoneOtherCommercial}` : ""
                     }`}
                   >
-                    <span className={styles.phoneOtherType}>{layout.type}</span>
+                    <span className={styles.phoneOtherType}>
+                      {item.type ?? layout.type}
+                    </span>
                     <h3 className={styles.phoneOtherTitle}>
                       {phoneOtherHeading(item)}
                     </h3>
@@ -581,7 +455,7 @@ export default function GuideCareerTimeline({
           </span>
           <span>
             <i className={`${styles.phoneKey} ${styles.phoneKeyWork}`} />
-            Other work
+            {timelineLayout.otherWorkLabel}
           </span>
         </aside>
         <p className={styles.phoneNote}>
@@ -618,29 +492,32 @@ export default function GuideCareerTimeline({
             viewBox="0 0 1755 896"
             className={styles.reference}
             role="img"
-            aria-labelledby="chomet-timeline-title"
+            aria-labelledby={`${timelineLayout.id}-timeline-title`}
           >
-            <title id="chomet-timeline-title">
-              Sylvain Chomet creative career timeline from 1987 to 2026
+            <title id={`${timelineLayout.id}-timeline-title`}>
+              {timelineLayout.desktopAria}
             </title>
 
-            <defs>
-              <clipPath id="chomet-roof-only">
-                <polygon points={ROOF.clip} />
-              </clipPath>
-            </defs>
-
-            <image
-              href={`${IMG}/paris-rooftops.png`}
-              x={ROOF.x}
-              y={ROOF.y}
-              width={ROOF.width}
-              height={ROOF.height}
-              clipPath="url(#chomet-roof-only)"
-            />
+            {timelineLayout.decoration ? (
+              <>
+                <defs>
+                  <clipPath id={`${timelineLayout.id}-roof-only`}>
+                    <polygon points={timelineLayout.decoration.clip} />
+                  </clipPath>
+                </defs>
+                <image
+                  href={timelineLayout.decoration.imageSrc}
+                  x={timelineLayout.decoration.x}
+                  y={timelineLayout.decoration.y}
+                  width={timelineLayout.decoration.width}
+                  height={timelineLayout.decoration.height}
+                  clipPath={`url(#${timelineLayout.id}-roof-only)`}
+                />
+              </>
+            ) : null}
 
             {features.map((item, index) => {
-            const layout = FEATURE_LAYOUT[index];
+            const layout = timelineLayout.featureLayout[index];
             if (!layout) return null;
             return (
               <g key={`feature-${item.year}-${item.title}`}>
@@ -688,7 +565,7 @@ export default function GuideCareerTimeline({
             );
           })}
 
-          {PHASE_BARS.map((bar, index) => {
+          {timelineLayout.phaseBars.map((bar, index) => {
             const darkWidth = bar.width * bar.productionFraction;
             const start = bar.x + bar.width - darkWidth;
             const hasProduction = bar.productionFraction > 0;
@@ -737,10 +614,10 @@ export default function GuideCareerTimeline({
           <path d="M59 530.5H1715" stroke={INK} fill="none" strokeWidth={2} />
 
           {ticks.map((year, index) => {
-            const x = YEAR_MARKS[index];
+            const x = timelineLayout.yearMarks[index];
             if (x == null) return null;
-            const isFeature = FEATURE_YEARS.has(year);
-            const isOther = OTHER_YEARS.has(year);
+            const isFeature = featureYears.has(year);
+            const isOther = otherYears.has(year);
             const r = isFeature ? 12 : isOther ? 6 : 4.5;
             const fill = isFeature ? PURPLE : isOther ? GREEN : INK;
             return (
@@ -764,7 +641,7 @@ export default function GuideCareerTimeline({
 
           {/* Stems first so plaques (e.g. Simpsons) can cover lines underneath. */}
           {other.map((item, index) => {
-            const layout = WORK_LAYOUT[index];
+            const layout = timelineLayout.workLayout[index];
             if (!layout) return null;
             return (
               <path
@@ -777,43 +654,55 @@ export default function GuideCareerTimeline({
               />
             );
           })}
-          <circle
-            className={styles.workStem}
-            cx={1659}
-            cy={576}
-            r={5.5}
-            fill={GREEN}
-          />
+          {timelineLayout.trailingStemDot ? (
+            <circle
+              className={styles.workStem}
+              cx={timelineLayout.trailingStemDot.cx}
+              cy={timelineLayout.trailingStemDot.cy}
+              r={5.5}
+              fill={GREEN}
+            />
+          ) : null}
 
-          <path
-            className={styles.yearsPill}
-            d={leftRoundedFlatRightPath(
-              YEARS_PILL.x,
-              YEARS_PILL.y,
-              YEARS_PILL.width,
-              YEARS_PILL.height,
-            )}
-            fill="#e4f1db"
-          />
-          <text
-            className={styles.yearsPillLabel}
-            x={YEARS_PILL.x + YEARS_PILL.width / 2}
-            y={609}
-            textAnchor="middle"
-            fill={GREEN}
-            fontFamily="Georgia, serif"
-            fontWeight="bold"
-            fontSize={24}
-          >
-            ≈ 10 years
-          </text>
+          {timelineLayout.yearsPill ? (
+            <>
+              <path
+                className={styles.yearsPill}
+                d={leftRoundedFlatRightPath(
+                  timelineLayout.yearsPill.x,
+                  timelineLayout.yearsPill.y,
+                  timelineLayout.yearsPill.width,
+                  timelineLayout.yearsPill.height,
+                )}
+                fill="#e4f1db"
+              />
+              <text
+                className={styles.yearsPillLabel}
+                x={
+                  timelineLayout.yearsPill.x +
+                  timelineLayout.yearsPill.width / 2
+                }
+                y={609}
+                textAnchor="middle"
+                fill={GREEN}
+                fontFamily="Georgia, serif"
+                fontWeight="bold"
+                fontSize={24}
+              >
+                {timelineLayout.yearsPill.label}
+              </text>
+            </>
+          ) : null}
 
           {other.map((item, index) => {
-            const layout = WORK_LAYOUT[index];
+            const layout = timelineLayout.workLayout[index];
             if (!layout) return null;
-            const isOld =
-              (item.articleTitle ?? item.title) ===
-              "The Old Lady and the Pigeons";
+            const featuredShort = timelineLayout.featuredShorts.find(
+              (entry) =>
+                entry.title === (item.articleTitle ?? item.title) ||
+                entry.title === item.title
+            );
+            const isOld = featuredShort != null;
             // On tablet: face/fill gone — pull text up into the empty gap under the axis.
             const lift = isOld && compact ? 48 : 0;
             return (
@@ -832,10 +721,10 @@ export default function GuideCareerTimeline({
                   <article
                     className={`${styles.work}${isOld ? ` ${styles.workOld}` : ""}`}
                   >
-                    {isOld ? (
+                    {featuredShort ? (
                       <img
                         className={styles.workOldImg}
-                        src={`${IMG}/old-lady-face.png`}
+                        src={featuredShort.imageSrc}
                         alt=""
                         width={100}
                         height={84}
@@ -870,17 +759,35 @@ export default function GuideCareerTimeline({
             );
           })}
 
-          <rect x={576} y={820} width={59} height={19} rx={9.5} fill={PREPRODUCTION} />
-          <rect x={850} y={820} width={56} height={19} rx={9.5} fill={PRODUCTION} />
-          <circle cx={1070} cy={829.5} r={12} fill={PURPLE} />
-          <circle cx={1289} cy={829.5} r={10.5} fill={GREEN} />
-          {(
-            [
-              [648, "Project development"],
-              [917, "Production"],
-              [1096, "Feature release"],
-              [1311, "Other work (short, commercial, collaboration)"],
-            ] as const
+          {timelineLayout.showDevelopmentLegend ? (
+            <>
+              <rect x={576} y={820} width={59} height={19} rx={9.5} fill={PREPRODUCTION} />
+              <rect x={850} y={820} width={56} height={19} rx={9.5} fill={PRODUCTION} />
+            </>
+          ) : null}
+          <circle
+            cx={timelineLayout.showDevelopmentLegend ? 1070 : 620}
+            cy={829.5}
+            r={12}
+            fill={PURPLE}
+          />
+          <circle
+            cx={timelineLayout.showDevelopmentLegend ? 1289 : 920}
+            cy={829.5}
+            r={10.5}
+            fill={GREEN}
+          />
+          {(timelineLayout.showDevelopmentLegend
+            ? ([
+                [648, "Project development"],
+                [917, "Production"],
+                [1096, "Feature release"],
+                [1311, "Other work (short, commercial, collaboration)"],
+              ] as const)
+            : ([
+                [646, "Feature release"],
+                [946, "Short films"],
+              ] as const)
           ).map(([x, label]) => (
             <text
               key={label}

@@ -40,6 +40,8 @@ type GuideContent = {
   anchorTitle?: string;
   careerTimeline?: {
     heading?: string;
+    layout?: "chomet" | "barras" | "zilbalodis" | "generic";
+    featuredShort?: { title: string; imageSrc: string };
     imageSrc?: string;
     imageAlt?: string;
     masthead?: {
@@ -62,6 +64,7 @@ type GuideContent = {
       subtitle?: string;
       dates?: string;
       icon: string;
+      type?: string;
     }[];
   };
   discoveryHero?: {
@@ -86,7 +89,8 @@ type GuideContent = {
     imageAlt: string;
   };
   catalogFilter?: {
-    countries: string[];
+    countries?: string[];
+    familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };

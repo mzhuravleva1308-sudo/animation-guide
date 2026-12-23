@@ -76,10 +76,13 @@ type GuidePageContent = {
   collageSize?: "default" | "compact";
   careerTimeline?: GuideCareerTimelineContent;
   hideFilmCardFestivalBadges?: boolean;
+  /** Catalog browse FilmCard layout, same as the homepage. */
+  useCatalogCards?: boolean;
   discoveryHero?: Omit<GuideDiscoveryHeroContent, "h1">;
   discoveryPromo?: GuideDiscoveryPromoContent;
   catalogFilter?: {
-    countries: string[];
+    countries?: string[];
+    familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };
@@ -465,6 +468,7 @@ export default function GuidePageClient({
           ratingsReady={ratingsReady}
           hideFestivalBadges={Boolean(content.hideFilmCardFestivalBadges)}
           hideSectionIndex={Boolean(discoveryHero) || showQuickFilters}
+          useCatalogCards={true}
           onSavedChange={handleSavedChange}
           onRatingChange={handleRatingChange}
           onAuthRequired={auth ? undefined : handleAuthRequired}
@@ -499,12 +503,14 @@ export default function GuidePageClient({
       >
         {!content.discoveryPromo ? (
           <>
-            <p
-              data-testid="guide-personal-note"
-              className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
-            >
-              {content.personalNote}
-            </p>
+            {content.personalNote.trim() ? (
+              <p
+                data-testid="guide-personal-note"
+                className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
+              >
+                {content.personalNote}
+              </p>
+            ) : null}
             <Link
               href={content.cta.href}
               data-testid="guide-cta"

@@ -23,6 +23,7 @@ export type GuidesIndexItem = {
   title: string;
   description: string;
   coverPosterUrl: string | null;
+  coverAspect?: "portrait" | "landscape";
   pinned?: boolean;
   wip?: boolean;
 };
@@ -79,6 +80,7 @@ export default function GuidesIndexClient({
           const headingId = `guides-index-heading-${guide.slug}`;
           const pinned = Boolean(guide.pinned);
           const wip = Boolean(guide.wip);
+          const landscapeCover = guide.coverAspect === "landscape";
 
           return (
             <li
@@ -106,16 +108,22 @@ export default function GuidesIndexClient({
                 <div
                   data-testid={`guides-index-cover-${guide.slug}`}
                   aria-hidden="true"
-                  className={`aspect-[2/3] shrink-0 overflow-hidden rounded-xl bg-[#eeeef4] ${
-                    pinned ? "w-[120px] sm:w-[132px]" : "w-[104px]"
+                  className={`shrink-0 overflow-hidden rounded-xl bg-[#eeeef4] ${
+                    landscapeCover
+                      ? pinned
+                        ? "aspect-[16/10] w-[160px] sm:w-[176px]"
+                        : "aspect-[16/10] w-[148px] sm:w-[168px]"
+                      : pinned
+                        ? "aspect-[2/3] w-[120px] sm:w-[132px]"
+                        : "aspect-[2/3] w-[104px]"
                   }`}
                 >
                   {guide.coverPosterUrl ? (
                     <img
                       src={guide.coverPosterUrl}
                       alt=""
-                      width={pinned ? 132 : 104}
-                      height={pinned ? 198 : 156}
+                      width={landscapeCover ? (pinned ? 176 : 168) : pinned ? 132 : 104}
+                      height={landscapeCover ? (pinned ? 110 : 105) : pinned ? 198 : 156}
                       decoding="async"
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : "auto"}

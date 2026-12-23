@@ -86,6 +86,11 @@ type FilmCardCatalogProps = FilmCardBaseProps & {
   ratingOnboardingHint?: RatingOnboardingHint;
   onDismissRatingOnboarding?: () => void;
   currentGuidePath?: string;
+  /**
+   * Catalog browse card on guide pages: left stills, small poster,
+   * More like this, while keeping guide path links.
+   */
+  catalogCardLayout?: boolean;
   /** Hide laurel festival chips (e.g. guide pages that list awards in copy). */
   hideFestivalBadges?: boolean;
   /** Signed-in: hide this title from catalog browse, filters, and search. */
@@ -119,15 +124,18 @@ export default function FilmCard(props: FilmCardProps) {
     trailerOpenMode = "modal",
   } = props;
 
+  const catalogCardLayout =
+    props.mode === "catalog" && Boolean(props.catalogCardLayout);
   const similarDirectorReason =
     props.mode === "catalog" ? props.similarDirectorReason ?? null : null;
   const cardStills = stills.slice(0, 3);
-  // Catalog browse trial: left column on desktop; mobile/tablet use the
-  // movies-like-flow strip (same as guide cards).
+  // Catalog browse: left column on desktop; mobile/tablet use the strip.
+  // Guide pages opt in via catalogCardLayout.
   const catalogBrowseStills =
     cardStills.length > 0 &&
     (props.mode === "catalog" || props.mode === "public") &&
-    !(props.mode === "catalog" && props.currentGuidePath)
+    (!(props.mode === "catalog" && props.currentGuidePath) ||
+      catalogCardLayout)
       ? cardStills.slice(0, 2)
       : [];
   const leftSideStills = catalogBrowseStills;
@@ -157,12 +165,13 @@ export default function FilmCard(props: FilmCardProps) {
     props.mode === "profile" || props.mode === "catalog";
   const showCatalogLikeAnchor =
     props.mode === "catalog" &&
-    !props.currentGuidePath &&
+    (!props.currentGuidePath || catalogCardLayout) &&
     !isLiveAction;
-  // Compact card (small poster + circle controls): guide stills, or catalog/profile browse.
+  // Compact card (small poster + circle controls): guide stills, catalog browse, or profile.
   // Guide classic entries without stills keep the wide poster layout.
   const compactPoster =
     cardStills.length > 0 ||
+    catalogCardLayout ||
     (showInteractionControls &&
       (props.mode === "profile" ||
         (props.mode === "catalog" && !props.currentGuidePath)));

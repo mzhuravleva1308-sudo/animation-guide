@@ -149,6 +149,10 @@ export default async function GuidesIndexPage() {
       title: guide.title,
       description: guide.description,
       coverPosterUrl: staticCover ?? (film ? getFilmPosterUrl(film) : null),
+      coverAspect:
+        guide.coverAspect === "landscape"
+          ? ("landscape" as const)
+          : ("portrait" as const),
       pinned: Boolean(guide.pinned),
       wip: Boolean(guide.wip),
     };

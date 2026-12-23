@@ -13,6 +13,8 @@ import GuideShortFilmRow, {
   type GuideShortFilmItem,
 } from "@/components/guides/GuideShortFilmRow";
 import { GUIDE_DISPLAY_H2_CLASS } from "@/components/guides/guide-display-font";
+import { getCatalogFilmStills } from "@/lib/catalog-film-stills.mjs";
+import type { FilmCardStillSource } from "@/components/FilmCardStills";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
 import { useRatingOnboarding } from "@/lib/use-rating-onboarding";
 import { MEDIA_TYPE } from "@/lib/media-type";
@@ -46,14 +48,26 @@ export type GuideEditorialGroup = {
   items: GuideEditorialItem[];
 };
 
-function guideItemStills(item: GuideEditorialItem): string[] {
+/**
+ * Catalog-layout guide cards use catalog stills. Otherwise keep curated stills.
+ */
+function guideItemStills(
+  item: GuideEditorialItem,
+  useCatalogCards: boolean
+): FilmCardStillSource[] {
   if (
     item.kind === "prose" ||
     item.kind === "guidePreview" ||
-    item.kind === "guideCard"
+    item.kind === "guideCard" ||
+    item.kind === "short"
   ) {
     return [];
   }
+
+  if (useCatalogCards) {
+    return item.film?.id ? getCatalogFilmStills(item.film.id) : [];
+  }
+
   return (item.stills ?? [])
     .map((src) => String(src ?? "").trim())
     .filter(Boolean)
@@ -69,6 +83,8 @@ type GuideEditorialGroupsProps = {
   ratingsReady: boolean;
   hideFestivalBadges?: boolean;
   hideSectionIndex?: boolean;
+  /** Catalog browse FilmCard: left stills, compact poster, More like this. */
+  useCatalogCards?: boolean;
   onSavedChange: (film: Film, saved: boolean) => void;
   onRatingChange: (
     filmId: string,
@@ -134,6 +150,7 @@ export default function GuideEditorialGroups({
   ratingsReady,
   hideFestivalBadges = false,
   hideSectionIndex = false,
+  useCatalogCards = false,
   onSavedChange,
   onRatingChange,
   onAuthRequired,
@@ -257,7 +274,9 @@ export default function GuideEditorialGroups({
 
           const index = cardIndex;
           cardIndex += 1;
-          const stills = guideItemStills(item);
+          const stills = guideItemStills(item, useCatalogCards);
+          const hideDuplicateFilmHeading =
+            Boolean(heading) && item.film.title.trim() === heading;
           const card = (
             <FilmEngageTracker
               filmId={item.film.id}
@@ -278,6 +297,7 @@ export default function GuideEditorialGroups({
                 onRatingChange={onRatingChange}
                 onAuthRequired={onAuthRequired}
                 currentGuidePath={currentGuidePath}
+                catalogCardLayout={useCatalogCards}
                 hideFestivalBadges={hideFestivalBadges}
                 ratingOnboardingHint={getHintForIndex(index)}
                 onDismissRatingOnboarding={onDismissRatingOnboarding}
@@ -305,12 +325,14 @@ export default function GuideEditorialGroups({
               className="grid scroll-mt-24 gap-2.5"
             >
               <div className="grid gap-1.5">
-                <h3
-                  data-testid="guide-film-heading"
-                  className="font-sans text-[16px] font-medium leading-snug tracking-tight text-[#B1A9D9] antialiased [font-synthesis:none]"
-                >
-                  {item.film.title}
-                </h3>
+                {hideDuplicateFilmHeading ? null : (
+                  <h3
+                    data-testid="guide-film-heading"
+                    className="font-sans text-[16px] font-medium leading-snug tracking-tight text-[#B1A9D9] antialiased [font-synthesis:none]"
+                  >
+                    {item.film.title}
+                  </h3>
+                )}
                 {item.note ? (
                   <div
                     data-testid="guide-film-note"
