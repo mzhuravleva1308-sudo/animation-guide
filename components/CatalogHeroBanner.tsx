@@ -137,7 +137,11 @@ export default function CatalogHeroBanner({
         </div>
       ) : null}
 
-      <div className="relative z-40">
+      <div
+        className={`relative z-40 ${
+          showArt ? "max-[575px]:pt-5" : ""
+        }`}
+      >
         <div className="max-w-fit">
           <h1
             className="font-sans text-[22px] font-semibold leading-[1.08] tracking-tight antialiased [font-synthesis:none] sm:whitespace-nowrap sm:text-[28px] md:text-[30px]"
@@ -153,7 +157,7 @@ export default function CatalogHeroBanner({
           </p>
         </div>
         {keepSearchUp && topControls ? (
-          <div className="mt-3">{topControls}</div>
+          <div className="mt-12">{topControls}</div>
         ) : null}
       </div>
     </div>
