@@ -36,6 +36,7 @@ export async function GET(request: Request) {
       sortParam: catalog.sortParam,
       scoresLastComputedAt: catalog.scoresLastComputedAt,
       similarDirectorFilmIds: catalog.similarDirectorFilmIds,
+      similarDirectorMatchesByFilmId: catalog.similarDirectorMatchesByFilmId,
     });
   } catch (error) {
     const message =

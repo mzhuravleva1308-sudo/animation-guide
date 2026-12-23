@@ -97,6 +97,11 @@ type FilmCardCatalogProps = FilmCardBaseProps & {
   /** In-place catalog “More like this” (avoids full document navigation). */
   onSelectLikeAnchor?: (filmTitle: string) => void;
   onPrefetchLikeAnchor?: (filmTitle: string) => void;
+  /** Similar directors filter: liked film and director this card refers to. */
+  similarDirectorReason?: {
+    likedDirectorName: string;
+    likedFilmTitle: string;
+  } | null;
 };
 
 export type FilmCardProps =
@@ -114,6 +119,8 @@ export default function FilmCard(props: FilmCardProps) {
     trailerOpenMode = "modal",
   } = props;
 
+  const similarDirectorReason =
+    props.mode === "catalog" ? props.similarDirectorReason ?? null : null;
   const cardStills = stills.slice(0, 3);
   // Catalog browse trial: left column on desktop; mobile/tablet use the
   // movies-like-flow strip (same as guide cards).
@@ -565,6 +572,21 @@ export default function FilmCard(props: FilmCardProps) {
                       </span>
                     );
                   })}
+                </p>
+              ) : null}
+
+              {similarDirectorReason?.likedFilmTitle &&
+              similarDirectorReason.likedDirectorName ? (
+                <p
+                  data-testid="similar-director-reason"
+                  className={
+                    compactPoster
+                      ? "mt-0.5 text-[11px] leading-snug text-[#6b5ea8]"
+                      : "mt-1 text-xs text-[#6b5ea8]"
+                  }
+                >
+                  Similar to {similarDirectorReason.likedFilmTitle} ·{" "}
+                  {similarDirectorReason.likedDirectorName}
                 </p>
               ) : null}
 

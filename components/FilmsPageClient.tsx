@@ -67,6 +67,14 @@ type CatalogLikeAnchor = {
   title: string;
 };
 
+type SimilarDirectorMatch = {
+  filmId: string;
+  similarDirectorName: string;
+  likedDirectorName: string;
+  likedFilmId: string;
+  likedFilmTitle: string;
+};
+
 type CatalogSlice = {
   films: Film[];
   freshTastePicks: Film[];
@@ -75,6 +83,7 @@ type CatalogSlice = {
   awardWinningFilmIds: string[];
   loadError: string | null;
   similarDirectorFilmIds: string[];
+  similarDirectorMatchesByFilmId: Record<string, SimilarDirectorMatch>;
 };
 
 type CatalogApiPayload = {
@@ -86,6 +95,7 @@ type CatalogApiPayload = {
   loadError?: string | null;
   scoresLastComputedAt?: string | null;
   similarDirectorFilmIds?: string[];
+  similarDirectorMatchesByFilmId?: Record<string, SimilarDirectorMatch>;
 };
 
 type ListMediaFilter = "all" | MediaType;
@@ -152,6 +162,7 @@ function catalogSliceFromPayload(payload: CatalogApiPayload): CatalogSlice {
     awardWinningFilmIds: payload.awardWinningFilmIds ?? [],
     loadError: payload.loadError ?? null,
     similarDirectorFilmIds: payload.similarDirectorFilmIds ?? [],
+    similarDirectorMatchesByFilmId: payload.similarDirectorMatchesByFilmId ?? {},
   };
 }
 
@@ -253,6 +264,8 @@ type FilmsPageClientProps = {
   showLiveActionTab?: boolean;
   /** Film ids for the Similar directors catalog filter. */
   similarDirectorFilmIds?: string[];
+  /** Liked director/film behind each Similar directors match. */
+  similarDirectorMatchesByFilmId?: Record<string, SimilarDirectorMatch>;
   /**
    * Suspense/route fallback: keep header + search/filters, skeleton cards only.
    */
@@ -290,6 +303,7 @@ export default function FilmsPageClient({
   sortParam: _unusedSortParam = "native",
   showLiveActionTab = false,
   similarDirectorFilmIds: initialSimilarDirectorFilmIds = [],
+  similarDirectorMatchesByFilmId: initialSimilarDirectorMatchesByFilmId = {},
   catalogPending = false,
 }: FilmsPageClientProps) {
   const pathname = usePathname() || "/";
@@ -372,6 +386,7 @@ export default function FilmsPageClient({
       awardWinningFilmIds,
       loadError,
       similarDirectorFilmIds: initialSimilarDirectorFilmIds,
+      similarDirectorMatchesByFilmId: initialSimilarDirectorMatchesByFilmId,
     },
   }));
   const [catalogLoading, setCatalogLoading] = useState(false);
@@ -567,6 +582,7 @@ export default function FilmsPageClient({
         awardWinningFilmIds,
         loadError,
         similarDirectorFilmIds: initialSimilarDirectorFilmIds,
+        similarDirectorMatchesByFilmId: initialSimilarDirectorMatchesByFilmId,
       },
     }));
   }, [
@@ -574,6 +590,7 @@ export default function FilmsPageClient({
     films,
     initialFreshTastePicks,
     initialSimilarDirectorFilmIds,
+    initialSimilarDirectorMatchesByFilmId,
     initialRankingMode,
     initialLikeAnchor,
     awardWinningFilmIds,
@@ -701,8 +718,15 @@ export default function FilmsPageClient({
       if (!response.ok) {
         return;
       }
-      const payload = (await response.json()) as { filmIds?: string[] };
+      const payload = (await response.json()) as {
+        filmIds?: string[];
+        matchesByFilmId?: Record<string, SimilarDirectorMatch>;
+      };
       const filmIds = Array.isArray(payload.filmIds) ? payload.filmIds : [];
+      const matchesByFilmId =
+        payload.matchesByFilmId && typeof payload.matchesByFilmId === "object"
+          ? payload.matchesByFilmId
+          : {};
       setCatalogSlices((current) => {
         const key = catalogSliceKey(MEDIA_TYPE.animation);
         const slice = current[key];
@@ -711,7 +735,11 @@ export default function FilmsPageClient({
         }
         return {
           ...current,
-          [key]: { ...slice, similarDirectorFilmIds: filmIds },
+          [key]: {
+            ...slice,
+            similarDirectorFilmIds: filmIds,
+            similarDirectorMatchesByFilmId: matchesByFilmId,
+          },
         };
       });
     } catch (error) {
@@ -834,6 +862,8 @@ export default function FilmsPageClient({
   const catalogAwardIds = currentSlice?.awardWinningFilmIds ?? [];
   const catalogLoadError = currentSlice?.loadError ?? loadError;
   const similarDirectorFilmIds = currentSlice?.similarDirectorFilmIds ?? [];
+  const similarDirectorMatchesByFilmId =
+    currentSlice?.similarDirectorMatchesByFilmId ?? {};
 
   const libraryFilms = useMemo(() => {
     const byId = new Map<string, Film>();
@@ -1132,6 +1162,7 @@ export default function FilmsPageClient({
             showArchive={Boolean(auth)}
             similarDirectorsEnabled={similarDirectorsEnabled}
             similarDirectorFilmIds={similarDirectorFilmIds}
+            similarDirectorMatchesByFilmId={similarDirectorMatchesByFilmId}
             filmsPending={catalogPending || catalogLoading}
             hero={
               showCatalogSubtitle

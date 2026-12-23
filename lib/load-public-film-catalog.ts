@@ -53,7 +53,7 @@ import {
   selectFreshTastePicks,
 } from "@/lib/fresh-taste-picks.mjs";
 import { loadRecentCatalogFilmIds } from "@/lib/load-recent-catalog-film-ids";
-import { loadSimilarDirectorFilmIds } from "@/lib/load-similar-director-film-ids";
+import { loadSimilarDirectorMatches } from "@/lib/load-similar-director-film-ids";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import {
   PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH,
@@ -1036,6 +1036,12 @@ export async function loadPublicFilmCatalog(options?: {
         normalizeSortMs: 0,
       });
 
+      const likeAnchorSimilarDirectors = await loadSimilarDirectorMatches({
+        email: auth?.email,
+        mediaType: ranking.mediaType,
+        ratings: personalized.ratings,
+      });
+
       return {
         auth,
         films: likeOrderedFilms.map(compactFilmForPublicCatalogClient),
@@ -1059,11 +1065,9 @@ export async function loadPublicFilmCatalog(options?: {
         sourceMedia: ranking.sourceMedia,
         sortParam: ranking.sortParam,
         showLiveActionTab: ranking.showLiveActionTab,
-        similarDirectorFilmIds: await loadSimilarDirectorFilmIds({
-          email: auth?.email,
-          mediaType: ranking.mediaType,
-          ratings: personalized.ratings,
-        }),
+        similarDirectorFilmIds: likeAnchorSimilarDirectors.filmIds,
+        similarDirectorMatchesByFilmId:
+          likeAnchorSimilarDirectors.matchesByFilmId,
       };
     }
   }
@@ -1086,11 +1090,13 @@ export async function loadPublicFilmCatalog(options?: {
     recentCatalogFilmIdsPromise,
   ]);
 
-  const similarDirectorFilmIds = await loadSimilarDirectorFilmIds({
+  const similarDirectorMatches = await loadSimilarDirectorMatches({
     email: auth?.email,
     mediaType: ranking.mediaType,
     ratings: personalized.ratings,
   });
+  const similarDirectorFilmIds = similarDirectorMatches.filmIds;
+  const similarDirectorMatchesByFilmId = similarDirectorMatches.matchesByFilmId;
 
   const publicBase = publicBaseTimed.value;
 
@@ -1239,5 +1245,6 @@ export async function loadPublicFilmCatalog(options?: {
     sortParam: ranking.sortParam,
     showLiveActionTab: ranking.showLiveActionTab,
     similarDirectorFilmIds,
+    similarDirectorMatchesByFilmId,
   };
 }

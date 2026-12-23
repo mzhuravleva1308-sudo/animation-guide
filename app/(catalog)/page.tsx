@@ -107,6 +107,7 @@ async function HomeCatalogBody({
       sortParam={catalog.sortParam}
       showLiveActionTab={catalog.showLiveActionTab}
       similarDirectorFilmIds={catalog.similarDirectorFilmIds}
+      similarDirectorMatchesByFilmId={catalog.similarDirectorMatchesByFilmId}
       initialQuickFilter={parseCatalogQuickFilter(
         params.filter,
         catalog.mediaType

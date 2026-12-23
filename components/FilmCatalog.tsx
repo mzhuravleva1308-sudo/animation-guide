@@ -104,6 +104,14 @@ type FilmCatalogProps = {
   similarDirectorsEnabled?: boolean;
   /** Film ids that match the Similar directors filter. */
   similarDirectorFilmIds?: string[];
+  /** Liked director and film behind each Similar directors match. */
+  similarDirectorMatchesByFilmId?: Record<
+    string,
+    {
+      likedDirectorName: string;
+      likedFilmTitle: string;
+    }
+  >;
 };
 
 function CatalogSectionHeading({
@@ -170,6 +178,7 @@ export default function FilmCatalog({
   filmsPending = false,
   similarDirectorsEnabled = false,
   similarDirectorFilmIds = [],
+  similarDirectorMatchesByFilmId = {},
 }: FilmCatalogProps) {
   const pathname = usePathname() || "/";
   const [page, setPage] = useState(1);
@@ -384,21 +393,30 @@ export default function FilmCatalog({
     [freshTastePicks, hiddenFilmIds]
   );
 
-  const quickFilteredFilms = useMemo(
-    () =>
-      filterFilmsByQuickFilter(
-        catalogFilms,
-        resolvedQuickFilter,
-        awardWinningFilmIdSet,
-        similarDirectorFilmIdSet
-      ),
-    [
+  const quickFilteredFilms = useMemo(() => {
+    const filtered = filterFilmsByQuickFilter(
       catalogFilms,
       resolvedQuickFilter,
       awardWinningFilmIdSet,
-      similarDirectorFilmIdSet,
-    ]
-  );
+      similarDirectorFilmIdSet
+    );
+    if (resolvedQuickFilter !== "similar-directors") {
+      return filtered;
+    }
+    const catalogOrder = new Map(
+      catalogFilms.map((film, index) => [film.id, index])
+    );
+    return [...filtered].sort(
+      (left, right) =>
+        (catalogOrder.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
+        (catalogOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER)
+    );
+  }, [
+    catalogFilms,
+    resolvedQuickFilter,
+    awardWinningFilmIdSet,
+    similarDirectorFilmIdSet,
+  ]);
   
   function handleQuickFilterChange(filter: QuickFilter) {
     onQuickFilterChange(filter);
@@ -920,6 +938,11 @@ export default function FilmCatalog({
                   }
                   onPrefetchLikeAnchor={
                     interaction ? onPrefetchLikeAnchor : undefined
+                  }
+                  similarDirectorReason={
+                    resolvedQuickFilter === "similar-directors"
+                      ? similarDirectorMatchesByFilmId[film.id] ?? null
+                      : null
                   }
                 />
               </FilmEngageTracker>
