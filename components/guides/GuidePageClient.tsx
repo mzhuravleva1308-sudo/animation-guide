@@ -81,8 +81,7 @@ type GuidePageContent = {
   discoveryHero?: Omit<GuideDiscoveryHeroContent, "h1">;
   discoveryPromo?: GuideDiscoveryPromoContent;
   catalogFilter?: {
-    countries?: string[];
-    familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
+    countries: string[];
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };

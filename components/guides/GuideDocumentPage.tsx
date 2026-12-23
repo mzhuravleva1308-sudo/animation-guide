@@ -89,8 +89,7 @@ type GuideContent = {
     imageAlt: string;
   };
   catalogFilter?: {
-    countries?: string[];
-    familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
+    countries: string[];
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };
