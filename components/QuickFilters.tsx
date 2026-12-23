@@ -52,6 +52,7 @@ export type QuickFilter =
   | "cultures"
   | "connection"
   | "distance"
+  | "similar-directors"
   | null;
 
 export type QuickFilterOption = Exclude<QuickFilter, null>;
@@ -86,6 +87,7 @@ const FILTER_LABELS: Record<QuickFilterOption, string> = {
   cultures: "Cultures",
   connection: "Light",
   distance: "Shadow",
+  "similar-directors": "Similar directors",
   ...TECHNIQUE_LABELS,
   ...FESTIVAL_LABELS,
 };
@@ -111,7 +113,11 @@ const THEME_FILTERS = [
 const THEME_FILTER_SET = new Set<QuickFilterOption>(THEME_FILTERS);
 const MOOD_FILTERS = ["connection", "distance"] as const;
 const MOOD_FILTER_SET = new Set<QuickFilterOption>(MOOD_FILTERS);
-const FEATURED_FILTERS = new Set<QuickFilterOption>(["recent", "award-winners"]);
+const FEATURED_FILTERS = new Set<QuickFilterOption>([
+  "recent",
+  "award-winners",
+  "similar-directors",
+]);
 
 function isThemeFilter(
   filter: QuickFilter
@@ -214,6 +220,11 @@ function FilterChip({
             aria-hidden="true"
           />
           {FILTER_LABELS[option]}
+        </>
+      ) : option === "similar-directors" ? (
+        <>
+          <span className="sm:hidden">Similar</span>
+          <span className="hidden sm:inline">Similar directors</span>
         </>
       ) : (
         FILTER_LABELS[option]

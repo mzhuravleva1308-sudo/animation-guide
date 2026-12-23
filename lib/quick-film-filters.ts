@@ -42,11 +42,13 @@ export function isAllowedQuickFilter(
 export function filterFilmsByQuickFilter(
   films: Film[],
   activeQuickFilter: QuickFilter,
-  awardWinningFilmIdSet: Set<string>
+  awardWinningFilmIdSet: Set<string>,
+  similarDirectorFilmIdSet: Set<string> = new Set()
 ) {
   return filterFilmsByQuickFilterRaw(
     films,
     activeQuickFilter,
-    awardWinningFilmIdSet
+    awardWinningFilmIdSet,
+    similarDirectorFilmIdSet
   ) as Film[];
 }

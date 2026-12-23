@@ -100,6 +100,10 @@ type FilmCatalogProps = {
    * skeletons instead of the empty state.
    */
   filmsPending?: boolean;
+  /** Signed-in early access: show the Similar directors chip. */
+  similarDirectorsEnabled?: boolean;
+  /** Film ids that match the Similar directors filter. */
+  similarDirectorFilmIds?: string[];
 };
 
 function CatalogSectionHeading({
@@ -164,6 +168,8 @@ export default function FilmCatalog({
   showArchive = false,
   hero = null,
   filmsPending = false,
+  similarDirectorsEnabled = false,
+  similarDirectorFilmIds = [],
 }: FilmCatalogProps) {
   const pathname = usePathname() || "/";
   const [page, setPage] = useState(1);
@@ -191,10 +197,30 @@ export default function FilmCatalog({
       setKeepSearchUp(false);
     }
   }, [hero]);
-  const availableQuickFilters = useMemo(
-    () => getQuickFiltersForMedia(mediaType),
-    [mediaType]
+  const availableQuickFilters = useMemo(() => {
+    const filters = [...getQuickFiltersForMedia(mediaType)];
+    if (
+      similarDirectorsEnabled &&
+      mediaType === MEDIA_TYPE.animation &&
+      !filters.includes("similar-directors")
+    ) {
+      const afterAwards = filters.indexOf("award-winners");
+      filters.splice(
+        afterAwards >= 0 ? afterAwards + 1 : filters.length,
+        0,
+        "similar-directors"
+      );
+    }
+    return filters;
+  }, [mediaType, similarDirectorsEnabled]);
+  const similarDirectorFilmIdSet = useMemo(
+    () => new Set(similarDirectorFilmIds),
+    [similarDirectorFilmIds]
   );
+  const resolvedQuickFilter =
+    activeQuickFilter === "similar-directors" && !similarDirectorsEnabled
+      ? null
+      : activeQuickFilter;
   const availableAwardFestivals = useMemo(
     () => getAwardFestivalFiltersForFilms(films),
     [films]
@@ -362,10 +388,16 @@ export default function FilmCatalog({
     () =>
       filterFilmsByQuickFilter(
         catalogFilms,
-        activeQuickFilter,
-        awardWinningFilmIdSet
+        resolvedQuickFilter,
+        awardWinningFilmIdSet,
+        similarDirectorFilmIdSet
       ),
-    [catalogFilms, activeQuickFilter, awardWinningFilmIdSet]
+    [
+      catalogFilms,
+      resolvedQuickFilter,
+      awardWinningFilmIdSet,
+      similarDirectorFilmIdSet,
+    ]
   );
   
   function handleQuickFilterChange(filter: QuickFilter) {
@@ -463,7 +495,7 @@ export default function FilmCatalog({
   const isShowingSearchResults = isSearchActive && isSearchReady;
   const showFreshTastePicks =
     visibleFreshTastePicks.length > 0 &&
-    !activeQuickFilter &&
+    !resolvedQuickFilter &&
     !isSearchActive &&
     !loadError;
   const isTasteSorted =
@@ -520,7 +552,7 @@ export default function FilmCatalog({
         />
       ) : null}
       <div
-        className={`relative ${activeQuickFilter ? "mb-3" : "mb-8 sm:mb-10"}`}
+        className={`relative ${resolvedQuickFilter ? "mb-3" : "mb-8 sm:mb-10"}`}
       >
         {keepSearchUp ? null : searchControls}
         <div
@@ -617,12 +649,12 @@ export default function FilmCatalog({
             )}
           </section>
         ) : null}
-        {activeQuickFilter ? (
+        {resolvedQuickFilter ? (
           <p
             data-testid="quick-filter-description"
             className="mt-3.5 max-w-xl font-sans text-[14px] font-normal leading-snug tracking-tight text-[#5c5d6e] antialiased [font-synthesis:none]"
           >
-            {QUICK_FILTER_DESCRIPTIONS[activeQuickFilter]}
+            {QUICK_FILTER_DESCRIPTIONS[resolvedQuickFilter]}
           </p>
         ) : null}
       </div>
@@ -788,7 +820,7 @@ export default function FilmCatalog({
               ? activeSearch.mode === "vibe"
                 ? `No films matched “${activeSearch.query}” by feeling. Try a clearer contrast — care vs hard world, magic in the everyday.`
                 : `No films matched “${activeSearch.query}”. Try a partial title, director name, year, country, or mood tag.`
-              : activeQuickFilter
+              : resolvedQuickFilter
                 ? "No films match this filter."
                 : "No films in the catalog yet."}
           </div>

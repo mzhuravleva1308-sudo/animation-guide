@@ -1,0 +1,3492 @@
+{
+  "aliases": {
+    "dorota kobiela": "dk welchman",
+    "raul garcia": "raúl garcía",
+    "shojiro nishimi": "shōjirō nishimi"
+  },
+  "directors": {
+    "adam elliot": {
+      "name": "Adam Elliot",
+      "tags": [
+        "social isolation",
+        "friendship across differences",
+        "grief and loss",
+        "neurodivergence and belonging",
+        "childhood adversity",
+        "self-acceptance",
+        "resilience through human connection"
+      ]
+    },
+    "alain gagnol": {
+      "name": "Alain Gagnol",
+      "tags": [
+        "courage in the face of vulnerability",
+        "unlikely alliances",
+        "family bonds",
+        "justice and moral courage",
+        "isolation and connection",
+        "overcoming fear"
+      ]
+    },
+    "alain ughetto": {
+      "name": "Alain Ughetto",
+      "tags": [
+        "migration and exile",
+        "family history and collective memory",
+        "working-class struggle",
+        "xenophobia and discrimination",
+        "love amid political conflict",
+        "intergenerational identity"
+      ]
+    },
+    "alberto vázquez": {
+      "name": "Alberto Vázquez",
+      "tags": [
+        "social control and conformity",
+        "violence and militarism",
+        "childhood trauma",
+        "alienation and existential despair",
+        "environmental destruction",
+        "ideological indoctrination",
+        "search for freedom"
+      ]
+    },
+    "alessandro rak": {
+      "name": "Alessandro Rak",
+      "tags": [
+        "grief and loss",
+        "urban alienation",
+        "family conflict",
+        "social inequality",
+        "redemption",
+        "cycles of violence",
+        "search for meaning"
+      ]
+    },
+    "anca damian": {
+      "name": "Anca Damian",
+      "tags": [
+        "human dignity under oppression",
+        "injustice and institutional neglect",
+        "empathy for marginalized lives",
+        "political violence",
+        "mortality and attachment",
+        "memory and identity"
+      ]
+    },
+    "áron gauder": {
+      "name": "Áron Gauder",
+      "tags": [
+        "human relationship with nature",
+        "greed and social inequality",
+        "ethnic prejudice",
+        "consequences of power",
+        "community and coexistence",
+        "indigenous worldviews"
+      ]
+    },
+    "benjamin renner": {
+      "name": "Benjamin Renner",
+      "tags": [
+        "acceptance of outsiders",
+        "friendship across differences",
+        "prejudice and social conformity",
+        "unconventional parenthood",
+        "kindness and empathy",
+        "belonging"
+      ]
+    },
+    "benoît chieux": {
+      "name": "Benoît Chieux",
+      "tags": [
+        "environmental responsibility",
+        "curiosity and imagination",
+        "sibling bonds",
+        "freedom from control",
+        "consequences of greed",
+        "respect for nature"
+      ]
+    },
+    "bill plympton": {
+      "name": "Bill Plympton",
+      "tags": [
+        "human selfishness and greed",
+        "jealousy and romantic obsession",
+        "corruption and abuse of power",
+        "absurdity of social conventions",
+        "redemption and moral transformation",
+        "sexual desire"
+      ]
+    },
+    "carl joseph e. papa": {
+      "name": "Carl Joseph E. Papa",
+      "tags": [
+        "trauma and psychological recovery",
+        "suppressed memories",
+        "justice and accountability",
+        "grief and loss",
+        "queer identity and vulnerability",
+        "solidarity against abuse"
+      ]
+    },
+    "chris butler": {
+      "name": "Chris Butler",
+      "tags": [
+        "acceptance of outsiders",
+        "prejudice and fear of difference",
+        "belonging and friendship",
+        "empathy for the misunderstood",
+        "courage and self-acceptance",
+        "breaking social expectations"
+      ]
+    },
+    "claude barras": {
+      "name": "Claude Barras",
+      "tags": [
+        "childhood vulnerability",
+        "trauma and healing",
+        "chosen family and belonging",
+        "adult neglect and exploitation",
+        "solidarity and empathy",
+        "environmental justice",
+        "indigenous rights"
+      ]
+    },
+    "dash shaw": {
+      "name": "Dash Shaw",
+      "tags": [
+        "otherness and exclusion",
+        "intolerance and exploitation",
+        "social hierarchies",
+        "collective survival",
+        "ethics of protection and captivity",
+        "idealism versus compromise"
+      ]
+    },
+    "don hertzfeldt": {
+      "name": "Don Hertzfeldt",
+      "tags": [
+        "mortality and the passage of time",
+        "fragility of memory",
+        "consciousness and identity",
+        "existential meaning",
+        "loneliness and human connection",
+        "limits of technological progress"
+      ]
+    },
+    "emma de swaef": {
+      "name": "Emma De Swaef",
+      "tags": [
+        "colonialism and exploitation",
+        "class hierarchy",
+        "obsession with material status",
+        "alienation and loneliness",
+        "moral complicity",
+        "decay of domestic security"
+      ]
+    },
+    "félix dufour-laperrière": {
+      "name": "Félix Dufour-Laperrière",
+      "tags": [
+        "political ideals and disillusionment",
+        "collective identity and national belonging",
+        "historical memory",
+        "moral responsibility",
+        "violence and its consequences",
+        "personal freedom"
+      ]
+    },
+    "fernando trueba": {
+      "name": "Fernando Trueba",
+      "tags": [
+        "love and separation",
+        "artistic passion",
+        "cultural memory",
+        "political repression",
+        "loss and remembrance",
+        "music as identity"
+      ]
+    },
+    "gints zilbalodis": {
+      "name": "Gints Zilbalodis",
+      "tags": [
+        "solitude and companionship",
+        "interdependence and cooperation",
+        "survival under uncertainty",
+        "overcoming fear",
+        "human relationship with nature",
+        "trust across differences",
+        "inner resilience"
+      ]
+    },
+    "hayao miyazaki": {
+      "name": "Hayao Miyazaki",
+      "tags": [
+        "human relationship with nature",
+        "environmental destruction",
+        "coming of age",
+        "war and pacifism",
+        "independence and self-discovery",
+        "compassion across differences",
+        "responsibility and moral ambiguity",
+        "work and creative ambition"
+      ]
+    },
+    "henry selick": {
+      "name": "Henry Selick",
+      "tags": [
+        "childhood fears and bravery",
+        "family bonds and chosen family",
+        "grief and loss",
+        "autonomy and temptation",
+        "acceptance of outsiders",
+        "belonging and self-discovery",
+        "identity beyond appearances"
+      ]
+    },
+    "hugh welchman": {
+      "name": "Hugh Welchman",
+      "tags": [
+        "social judgment and exclusion",
+        "artistic identity",
+        "individual freedom versus social convention",
+        "love and obsession",
+        "rural class and gender inequality",
+        "tragedy and memory"
+      ]
+    },
+    "isao takahata": {
+      "name": "Isao Takahata",
+      "tags": [
+        "ordinary family life",
+        "childhood and adulthood",
+        "loss and memory",
+        "consequences of war",
+        "environmental destruction and modernization",
+        "freedom versus social duty",
+        "human connection in everyday life"
+      ]
+    },
+    "jacques-rémy girerd": {
+      "name": "Jacques-Rémy Girerd",
+      "tags": [
+        "environmental responsibility",
+        "ecological destruction",
+        "greed and industrial exploitation",
+        "childhood courage",
+        "cooperation across differences",
+        "respect for living beings"
+      ]
+    },
+    "jan švankmajer": {
+      "name": "Jan Švankmajer",
+      "tags": [
+        "repressed desire and compulsion",
+        "domestic anxieties",
+        "powerlessness and control",
+        "distorted childhood imagination",
+        "human appetite and consumption",
+        "boundaries between fantasy and reality"
+      ]
+    },
+    "jean-françois laguionie": {
+      "name": "Jean-François Laguionie",
+      "tags": [
+        "solitude and self-discovery",
+        "memory and childhood",
+        "artistic freedom",
+        "identity and social hierarchy",
+        "aging and independence",
+        "curiosity about other cultures",
+        "prejudice and belonging"
+      ]
+    },
+    "jean-loup felicioli": {
+      "name": "Jean-Loup Felicioli",
+      "tags": [
+        "courage in the face of vulnerability",
+        "unlikely alliances",
+        "family bonds",
+        "justice and moral courage",
+        "isolation and connection",
+        "overcoming fear"
+      ]
+    },
+    "jiří barta": {
+      "name": "Jiří Barta",
+      "tags": [
+        "greed and moral corruption",
+        "oppression and tyranny",
+        "friendship and collective resistance",
+        "justice and retribution",
+        "power and dehumanization"
+      ]
+    },
+    "katsuhiro otomo": {
+      "name": "Katsuhiro Otomo",
+      "tags": [
+        "technology and human identity",
+        "abuse of scientific power",
+        "militarism and social unrest",
+        "memory and perception",
+        "loss of control",
+        "alienation in modern society"
+      ]
+    },
+    "keiichi hara": {
+      "name": "Keiichi Hara",
+      "tags": [
+        "adolescent isolation and bullying",
+        "belonging and acceptance",
+        "artistic identity",
+        "family obligations",
+        "self-discovery and courage",
+        "environmental responsibility"
+      ]
+    },
+    "liu jian": {
+      "name": "Liu Jian",
+      "tags": [
+        "economic inequality and precarity",
+        "materialism and ambition",
+        "moral compromise",
+        "artistic identity",
+        "changing social values",
+        "urban alienation",
+        "youth disillusionment"
+      ]
+    },
+    "lorenzo mattotti": {
+      "name": "Lorenzo Mattotti",
+      "tags": [
+        "power and corruption",
+        "coexistence across differences",
+        "loyalty and betrayal",
+        "family separation",
+        "loss of innocence",
+        "cultural assimilation"
+      ]
+    },
+    "mamoru hosoda": {
+      "name": "Mamoru Hosoda",
+      "tags": [
+        "family bonds and parenthood",
+        "growing up and self-discovery",
+        "childhood jealousy",
+        "grief and healing",
+        "self-acceptance",
+        "digital identity and human connection",
+        "choices and consequences"
+      ]
+    },
+    "mamoru oshii": {
+      "name": "Mamoru Oshii",
+      "tags": [
+        "consciousness and human identity",
+        "reality and illusion",
+        "loneliness and alienation",
+        "technological dehumanization",
+        "cycles of war and violence",
+        "memory and embodiment",
+        "existential uncertainty"
+      ]
+    },
+    "marc james roels": {
+      "name": "Marc James Roels",
+      "tags": [
+        "colonialism and exploitation",
+        "class hierarchy",
+        "obsession with material status",
+        "alienation and loneliness",
+        "moral complicity",
+        "decay of domestic security"
+      ]
+    },
+    "marcell jankovics": {
+      "name": "Marcell Jankovics",
+      "tags": [
+        "humanity's search for meaning",
+        "freedom and historical determinism",
+        "mythology and collective identity",
+        "ambition and disillusionment",
+        "struggle between order and chaos",
+        "sacrifice and renewal"
+      ]
+    },
+    "masaaki yuasa": {
+      "name": "Masaaki Yuasa",
+      "tags": [
+        "freedom of self-expression",
+        "joy of living",
+        "love and grief",
+        "artistic rebellion",
+        "identity and social conformity",
+        "friendship and acceptance",
+        "embracing uncertainty"
+      ]
+    },
+    "michel ocelot": {
+      "name": "Michel Ocelot",
+      "tags": [
+        "cultural coexistence",
+        "prejudice and discrimination",
+        "gender equality",
+        "courage and moral imagination",
+        "empathy for outsiders",
+        "wisdom beyond appearances",
+        "solidarity against injustice"
+      ]
+    },
+    "naoko yamada": {
+      "name": "Naoko Yamada",
+      "tags": [
+        "adolescent alienation",
+        "bullying and remorse",
+        "self-acceptance",
+        "friendship and intimacy",
+        "disability and social exclusion",
+        "emotional vulnerability",
+        "creative self-expression",
+        "forgiveness"
+      ]
+    },
+    "nina paley": {
+      "name": "Nina Paley",
+      "tags": [
+        "patriarchal control",
+        "gender inequality",
+        "religious authority and dissent",
+        "women's autonomy",
+        "love and betrayal",
+        "reinterpretation of cultural myths",
+        "personal liberation"
+      ]
+    },
+    "nora twomey": {
+      "name": "Nora Twomey",
+      "tags": [
+        "childhood courage",
+        "family separation",
+        "gender oppression",
+        "storytelling as resilience",
+        "friendship and trust",
+        "identity and belonging",
+        "responsibility toward others",
+        "preservation of culture"
+      ]
+    },
+    "patrick imbert": {
+      "name": "Patrick Imbert",
+      "tags": [
+        "obsession and the search for meaning",
+        "personal ambition and sacrifice",
+        "courage under uncertainty",
+        "friendship and unconventional care",
+        "responsibility",
+        "vulnerability and trust"
+      ]
+    },
+    "paul fierlinger": {
+      "name": "Paul Fierlinger",
+      "tags": [
+        "companionship and solitude",
+        "human-animal bonds",
+        "aging and mortality",
+        "ordinary life and memory",
+        "affection in imperfect relationships",
+        "personal freedom"
+      ]
+    },
+    "ralph bakshi": {
+      "name": "Ralph Bakshi",
+      "tags": [
+        "generational identity",
+        "ambition and artistic expression",
+        "war and historical violence",
+        "social injustice",
+        "corruption of power",
+        "cultural memory"
+      ]
+    },
+    "rené laloux": {
+      "name": "René Laloux",
+      "tags": [
+        "oppression and resistance",
+        "prejudice and otherness",
+        "human evolution and identity",
+        "collective freedom",
+        "ecological balance",
+        "misuse of science and power",
+        "coexistence across differences"
+      ]
+    },
+    "richard linklater": {
+      "name": "Richard Linklater",
+      "tags": [
+        "consciousness and subjective reality",
+        "free will and determinism",
+        "identity and alienation",
+        "paranoia and surveillance",
+        "addiction and loss of autonomy",
+        "search for meaning"
+      ]
+    },
+    "sandra fierlinger": {
+      "name": "Sandra Fierlinger",
+      "tags": [
+        "companionship and solitude",
+        "human-animal bonds",
+        "aging and mortality",
+        "ordinary life and memory",
+        "affection in imperfect relationships",
+        "personal freedom"
+      ]
+    },
+    "satoshi kon": {
+      "name": "Satoshi Kon",
+      "tags": [
+        "identity and performance",
+        "reality and illusion",
+        "memory and desire",
+        "social marginalization",
+        "celebrity and objectification",
+        "human connection",
+        "family and redemption",
+        "psychological fragmentation"
+      ]
+    },
+    "sébastien laudenbach": {
+      "name": "Sébastien Laudenbach",
+      "tags": [
+        "grief and family memory",
+        "childhood resilience",
+        "women's autonomy",
+        "patriarchal violence",
+        "mutual care",
+        "resistance and solidarity",
+        "resources for survival"
+      ]
+    },
+    "signe baumane": {
+      "name": "Signe Baumane",
+      "tags": [
+        "mental illness and stigma",
+        "intergenerational trauma",
+        "female sexuality",
+        "marriage and romantic expectations",
+        "gender roles",
+        "self-determination",
+        "family history"
+      ]
+    },
+    "stéphane aubier": {
+      "name": "Stéphane Aubier",
+      "tags": [
+        "friendship across differences",
+        "social prejudice",
+        "kindness and solidarity",
+        "individuality and belonging",
+        "chaos of everyday life",
+        "unconventional companionship"
+      ]
+    },
+    "sylvain chomet": {
+      "name": "Sylvain Chomet",
+      "tags": [
+        "nostalgia and cultural memory",
+        "artistic passion",
+        "loneliness and companionship",
+        "aging and obsolescence",
+        "changing social worlds",
+        "family devotion",
+        "everyday absurdity"
+      ]
+    },
+    "tim burton": {
+      "name": "Tim Burton",
+      "tags": [
+        "love and mortality",
+        "grief and loss",
+        "acceptance of outsiders",
+        "social conformity and prejudice",
+        "freedom versus duty",
+        "loyalty beyond death",
+        "childhood curiosity"
+      ]
+    },
+    "tomm moore": {
+      "name": "Tomm Moore",
+      "tags": [
+        "folklore and cultural heritage",
+        "human relationship with nature",
+        "grief and family healing",
+        "childhood transformation",
+        "oppression and resistance",
+        "friendship across differences",
+        "freedom and belonging"
+      ]
+    },
+    "vincent patar": {
+      "name": "Vincent Patar",
+      "tags": [
+        "friendship across differences",
+        "social prejudice",
+        "kindness and solidarity",
+        "individuality and belonging",
+        "chaos of everyday life",
+        "unconventional companionship"
+      ]
+    },
+    "wes anderson": {
+      "name": "Wes Anderson",
+      "tags": [
+        "family conflict and reconciliation",
+        "identity and belonging",
+        "loyalty and friendship",
+        "individual freedom versus social expectations",
+        "outsider communities",
+        "abuse of authority",
+        "collective resistance"
+      ]
+    },
+    "xavier picard": {
+      "name": "Xavier Picard",
+      "tags": [
+        "cultural differences and coexistence",
+        "social prejudice",
+        "family bonds",
+        "critique of status and consumerism",
+        "curiosity and openness",
+        "belonging"
+      ]
+    },
+    "yeon sang-ho": {
+      "name": "Yeon Sang-ho",
+      "tags": [
+        "class inequality and social exclusion",
+        "institutional and interpersonal violence",
+        "bullying and trauma",
+        "religious hypocrisy and manipulation",
+        "cycles of exploitation",
+        "moral corruption",
+        "vulnerability of marginalized people"
+      ]
+    },
+    "ahn jae-huun": {
+      "name": "Ahn Jae-huun",
+      "tags": [
+        "traditional spirituality and modern religion",
+        "religious intolerance",
+        "family conflict",
+        "cultural identity",
+        "loss of ancestral traditions"
+      ]
+    },
+    "alê abreu": {
+      "name": "Alê Abreu",
+      "tags": [
+        "economic inequality",
+        "rural displacement",
+        "industrialization and alienation",
+        "childhood perspective on injustice",
+        "consumerism and exploitation",
+        "longing for home"
+      ]
+    },
+    "aleksa gajić": {
+      "name": "Aleksa Gajić",
+      "tags": [
+        "technology and human identity",
+        "consciousness and autonomy",
+        "bodily transformation",
+        "scientific ethics",
+        "personal freedom"
+      ]
+    },
+    "ali soozandeh": {
+      "name": "Ali Soozandeh",
+      "tags": [
+        "patriarchal oppression",
+        "sexual hypocrisy",
+        "social taboos",
+        "gender inequality",
+        "survival under moral policing",
+        "individual freedom"
+      ]
+    },
+    "amandine fredon": {
+      "name": "Amandine Fredon",
+      "tags": [
+        "childhood friendship",
+        "imagination and everyday life",
+        "nostalgia and memory",
+        "creativity and storytelling",
+        "friendship between artists"
+      ]
+    },
+    "amer shomali": {
+      "name": "Amer Shomali",
+      "tags": [
+        "collective resistance",
+        "occupation and self-determination",
+        "solidarity and community",
+        "everyday political courage",
+        "power and absurdity"
+      ]
+    },
+    "andré catoto": {
+      "name": "André Catoto",
+      "tags": [
+        "fear as social contagion",
+        "manipulation through media",
+        "solidarity and courage",
+        "prejudice and distrust",
+        "collective resistance"
+      ]
+    },
+    "andré kadi": {
+      "name": "André Kadi",
+      "tags": [
+        "war and displacement",
+        "childhood resilience",
+        "cultural memory",
+        "family separation",
+        "refugee identity",
+        "hope through storytelling"
+      ]
+    },
+    "ann marie fleming": {
+      "name": "Ann Marie Fleming",
+      "tags": [
+        "cultural identity and diaspora",
+        "family history",
+        "poetry and self-expression",
+        "belonging between cultures",
+        "intergenerational reconciliation"
+      ]
+    },
+    "anthony stacchi": {
+      "name": "Anthony Stacchi",
+      "tags": [
+        "prejudice and social conformity",
+        "class hierarchy",
+        "scapegoating and fear",
+        "chosen family",
+        "acceptance of outsiders",
+        "courage against injustice"
+      ]
+    },
+    "antoine delesvaux": {
+      "name": "Antoine Delesvaux",
+      "tags": [
+        "religious pluralism",
+        "cultural coexistence",
+        "faith and doubt",
+        "prejudice and tolerance",
+        "identity and belonging",
+        "questioning authority"
+      ]
+    },
+    "ari folman": {
+      "name": "Ari Folman",
+      "tags": [
+        "war trauma and suppressed memory",
+        "guilt and moral responsibility",
+        "historical accountability",
+        "psychological repression",
+        "remembering collective violence"
+      ]
+    },
+    "aristotelis maragkos": {
+      "name": "Aristotelis Maragkos",
+      "tags": [
+        "memory and identity",
+        "obsession and fear",
+        "unstable perception",
+        "trauma and loss",
+        "confinement and powerlessness"
+      ]
+    },
+    "arnaud demuynck": {
+      "name": "Arnaud Demuynck",
+      "tags": [
+        "grief and mortality",
+        "family love",
+        "courage and friendship",
+        "music and self-expression",
+        "acceptance of loss"
+      ]
+    },
+    "ashkan rahgozar": {
+      "name": "Ashkan Rahgozar",
+      "tags": [
+        "tyranny and resistance",
+        "corruption of power",
+        "moral responsibility",
+        "deception and ambition",
+        "sacrifice for collective freedom"
+      ]
+    },
+    "aurel": {
+      "name": "Aurel",
+      "tags": [
+        "exile and refugees",
+        "political persecution",
+        "artistic testimony",
+        "friendship across national divides",
+        "historical memory",
+        "human dignity"
+      ]
+    },
+    "avid liongoren": {
+      "name": "Avid Liongoren",
+      "tags": [
+        "class differences and romance",
+        "consumerism and social aspiration",
+        "infidelity and desire",
+        "material security versus love",
+        "sexual double standards"
+      ]
+    },
+    "ayumu watanabe": {
+      "name": "Ayumu Watanabe",
+      "tags": [
+        "human connection to the ocean",
+        "interconnectedness of life",
+        "origins of existence",
+        "mystery of consciousness",
+        "adolescence and discovery"
+      ]
+    },
+    "benjamin massoubre": {
+      "name": "Benjamin Massoubre",
+      "tags": [
+        "childhood friendship",
+        "imagination and everyday life",
+        "nostalgia and memory",
+        "creativity and storytelling",
+        "friendship between artists"
+      ]
+    },
+    "bo-sol kim": {
+      "name": "Bo-Sol Kim",
+      "tags": [
+        "love under authoritarian surveillance",
+        "political repression",
+        "secrecy and trust",
+        "isolation",
+        "longing and separation",
+        "individual freedom"
+      ]
+    },
+    "călin cazan": {
+      "name": "Călin Cazan",
+      "tags": [
+        "artificial intelligence and autonomy",
+        "obsessive desire",
+        "technology and loss of control",
+        "scientific progress and responsibility",
+        "survival and cooperation"
+      ]
+    },
+    "carlos hagerman": {
+      "name": "Carlos Hagerman",
+      "tags": [
+        "migration and deportation",
+        "undocumented identity",
+        "family separation",
+        "belonging and exclusion",
+        "cultural identity",
+        "resilience under uncertainty"
+      ]
+    },
+    "cesar cabral": {
+      "name": "Cesar Cabral",
+      "tags": [
+        "social alienation",
+        "counterculture and rebellion",
+        "generational disillusionment",
+        "commercial conformity",
+        "artistic freedom"
+      ]
+    },
+    "charlie kaufman": {
+      "name": "Charlie Kaufman",
+      "tags": [
+        "loneliness and emotional disconnection",
+        "alienation in intimacy",
+        "idealization of romantic partners",
+        "identity and perception",
+        "existential dissatisfaction"
+      ]
+    },
+    "chiara malta": {
+      "name": "Chiara Malta",
+      "tags": [
+        "grief and family memory",
+        "mother-daughter bonds",
+        "childhood resilience",
+        "community solidarity",
+        "ordinary care and love"
+      ]
+    },
+    "chris prynoski": {
+      "name": "Chris Prynoski",
+      "tags": [
+        "fame and ambition",
+        "celebrity culture",
+        "desperation and moral compromise",
+        "friendship and loyalty",
+        "social alienation"
+      ]
+    },
+    "chris sullivan": {
+      "name": "Chris Sullivan",
+      "tags": [
+        "intergenerational trauma",
+        "dysfunctional families",
+        "addiction and grief",
+        "secrets and shame",
+        "isolation",
+        "consequences of neglect"
+      ]
+    },
+    "christian desmares": {
+      "name": "Christian Desmares",
+      "tags": [
+        "scientific progress and responsibility",
+        "authoritarian control",
+        "ecological exploitation",
+        "family separation",
+        "independent inquiry",
+        "greed and power"
+      ]
+    },
+    "christian volckman": {
+      "name": "Christian Volckman",
+      "tags": [
+        "corporate control and surveillance",
+        "scientific ethics",
+        "mortality and immortality",
+        "social inequality",
+        "identity and autonomy"
+      ]
+    },
+    "christiane cegavske": {
+      "name": "Christiane Cegavske",
+      "tags": [
+        "obsession and desire",
+        "material possession",
+        "exploitation and rivalry",
+        "envy",
+        "struggle for autonomy"
+      ]
+    },
+    "christopher nielsen": {
+      "name": "Christopher Nielsen",
+      "tags": [
+        "animal exploitation",
+        "addiction and greed",
+        "social marginalization",
+        "violence and selfishness",
+        "freedom from abuse"
+      ]
+    },
+    "clément oubrerie": {
+      "name": "Clément Oubrerie",
+      "tags": [
+        "women's autonomy",
+        "friendship and family bonds",
+        "gender expectations",
+        "urban everyday life",
+        "social aspiration",
+        "youth and identity"
+      ]
+    },
+    "cristóbal león": {
+      "name": "Cristóbal León",
+      "tags": [
+        "authoritarian control and indoctrination",
+        "childhood abuse and trauma",
+        "manipulation and fear",
+        "captivity",
+        "identity under oppression"
+      ]
+    },
+    "dalibor barić": {
+      "name": "Dalibor Barić",
+      "tags": [
+        "reality and illusion",
+        "fractured identity",
+        "memory and perception",
+        "paranoia and surveillance",
+        "existential uncertainty"
+      ]
+    },
+    "damian nenow": {
+      "name": "Damian Nenow",
+      "tags": [
+        "war and civilian suffering",
+        "journalistic responsibility",
+        "political violence",
+        "solidarity",
+        "moral ambiguity",
+        "witnessing history"
+      ]
+    },
+    "dario sansone": {
+      "name": "Dario Sansone",
+      "tags": [
+        "familial abuse and exploitation",
+        "organized crime and corruption",
+        "captivity and freedom",
+        "class inequality",
+        "revenge and justice"
+      ]
+    },
+    "david baute": {
+      "name": "David Baute",
+      "tags": [
+        "climate displacement",
+        "migration and loss of home",
+        "environmental injustice",
+        "women's resilience",
+        "social vulnerability",
+        "survival and adaptation"
+      ]
+    },
+    "david súkup": {
+      "name": "David Súkup",
+      "tags": [
+        "grief and family memory",
+        "storytelling as healing",
+        "childhood imagination",
+        "intergenerational bonds",
+        "coping with loss"
+      ]
+    },
+    "dean fleischer camp": {
+      "name": "Dean Fleischer Camp",
+      "tags": [
+        "loneliness and companionship",
+        "grief and separation",
+        "chosen family",
+        "resilience and hope",
+        "belonging",
+        "vulnerability and trust"
+      ]
+    },
+    "denis do": {
+      "name": "Denis Do",
+      "tags": [
+        "genocide and political oppression",
+        "family separation",
+        "survival and resilience",
+        "grief and loss",
+        "parental love",
+        "dehumanization"
+      ]
+    },
+    "denis lambert": {
+      "name": "Denis Lambert",
+      "tags": [
+        "sexual violence and impunity",
+        "abuse of power",
+        "survivor dignity",
+        "systemic injustice",
+        "accountability",
+        "political and institutional complicity"
+      ]
+    },
+    "denisa grimmová": {
+      "name": "Denisa Grimmová",
+      "tags": [
+        "prejudice and friendship across differences",
+        "facing fears",
+        "death and acceptance",
+        "forgiveness",
+        "overcoming hostility",
+        "transformation"
+      ]
+    },
+    "diego guzman": {
+      "name": "Diego Guzman",
+      "tags": [
+        "social conformity",
+        "bodily autonomy",
+        "collective pressure",
+        "dehumanization",
+        "individual freedom",
+        "resistance to uniformity"
+      ]
+    },
+    "dimitri planchon": {
+      "name": "Dimitri Planchon",
+      "tags": [
+        "family dysfunction",
+        "adolescence and identity",
+        "social hypocrisy",
+        "everyday alienation",
+        "political and generational conflict"
+      ]
+    },
+    "dk welchman": {
+      "name": "DK Welchman",
+      "tags": [
+        "social judgment and exclusion",
+        "artistic identity",
+        "individual freedom versus social convention",
+        "love and obsession",
+        "rural class and gender inequality",
+        "tragedy and memory"
+      ]
+    },
+    "dorota kobiela": {
+      "name": "Dorota Kobiela",
+      "tags": [
+        "social judgment and exclusion",
+        "artistic identity",
+        "individual freedom versus social convention",
+        "love and obsession",
+        "rural class and gender inequality",
+        "tragedy and memory"
+      ]
+    },
+    "ducca rios": {
+      "name": "Ducca Rios",
+      "tags": [
+        "political repression",
+        "dictatorship and resistance",
+        "family memory",
+        "journalistic freedom",
+        "historical accountability",
+        "personal and collective loss"
+      ]
+    },
+    "duke johnson": {
+      "name": "Duke Johnson",
+      "tags": [
+        "loneliness and emotional disconnection",
+        "alienation in intimacy",
+        "idealization of romantic partners",
+        "identity and perception",
+        "existential dissatisfaction"
+      ]
+    },
+    "eiichi yamamoto": {
+      "name": "Eiichi Yamamoto",
+      "tags": [
+        "sexual violence and patriarchal oppression",
+        "women's autonomy",
+        "social persecution",
+        "desire and power",
+        "rebellion and punishment"
+      ]
+    },
+    "eiji han shimizu": {
+      "name": "Eiji Han Shimizu",
+      "tags": [
+        "political imprisonment",
+        "authoritarian dehumanization",
+        "family survival",
+        "solidarity amid oppression",
+        "freedom and moral courage"
+      ]
+    },
+    "eléa gobbé-mévellec": {
+      "name": "Eléa Gobbé-Mévellec",
+      "tags": [
+        "gender oppression",
+        "religious extremism",
+        "political violence",
+        "love under repression",
+        "solidarity and sacrifice",
+        "human dignity"
+      ]
+    },
+    "elliot cowan": {
+      "name": "Elliot Cowan",
+      "tags": [
+        "friendship and loyalty",
+        "displacement and housing insecurity",
+        "urban alienation",
+        "bureaucratic indifference",
+        "creative freedom versus commercial pressure"
+      ]
+    },
+    "eric khoo": {
+      "name": "Eric Khoo",
+      "tags": [
+        "urban loneliness",
+        "sexual repression",
+        "postwar disillusionment",
+        "artistic expression",
+        "shame and desire",
+        "social marginalization"
+      ]
+    },
+    "éric warin": {
+      "name": "Éric Warin",
+      "tags": [
+        "artistic survival and expression",
+        "antisemitism and persecution",
+        "trauma and family history",
+        "identity",
+        "memory and loss",
+        "escape through art"
+      ]
+    },
+    "erica maradona": {
+      "name": "Erica Maradona",
+      "tags": [
+        "social stigma and exclusion",
+        "absent fathers and identity",
+        "freedom from imposed roles",
+        "poverty and social prejudice",
+        "companionship",
+        "self-determination"
+      ]
+    },
+    "ervin han": {
+      "name": "Ervin Han",
+      "tags": [
+        "love and separation",
+        "war and displacement",
+        "music and artistic identity",
+        "memory and loss",
+        "perseverance and hope"
+      ]
+    },
+    "fernando cortizo": {
+      "name": "Fernando Cortizo",
+      "tags": [
+        "greed and moral corruption",
+        "guilt and punishment",
+        "superstition and belief",
+        "redemption",
+        "consequences of selfishness"
+      ]
+    },
+    "filip pošivač": {
+      "name": "Filip Pošivač",
+      "tags": [
+        "acceptance of difference",
+        "friendship and trust",
+        "childhood isolation",
+        "family overprotection",
+        "confronting fear",
+        "community solidarity"
+      ]
+    },
+    "fletcher moules": {
+      "name": "Fletcher Moules",
+      "tags": [
+        "romantic vulnerability",
+        "friendship",
+        "creative ambition",
+        "trust and intimacy",
+        "urban loneliness",
+        "relationship commitment"
+      ]
+    },
+    "florence miailhe": {
+      "name": "Florence Miailhe",
+      "tags": [
+        "forced migration and exile",
+        "childhood survival",
+        "sibling bonds",
+        "persecution and displacement",
+        "loss of home",
+        "memory and identity"
+      ]
+    },
+    "franck ekinci": {
+      "name": "Franck Ekinci",
+      "tags": [
+        "scientific progress and responsibility",
+        "authoritarian control",
+        "ecological exploitation",
+        "family separation",
+        "independent inquiry",
+        "greed and power"
+      ]
+    },
+    "fred wolf": {
+      "name": "Fred Wolf",
+      "tags": [
+        "individuality versus conformity",
+        "prejudice and exclusion",
+        "self-acceptance",
+        "social belonging",
+        "questioning arbitrary norms"
+      ]
+    },
+    "gabriel bitar": {
+      "name": "Gabriel Bitar",
+      "tags": [
+        "fear as social contagion",
+        "manipulation through media",
+        "solidarity and courage",
+        "prejudice and distrust",
+        "collective resistance"
+      ]
+    },
+    "geoff marslett": {
+      "name": "Geoff Marslett",
+      "tags": [
+        "choice and alternate possibilities",
+        "memory and time",
+        "friendship and connection",
+        "identity and reality",
+        "consequences of decisions"
+      ]
+    },
+    "germán acuña": {
+      "name": "Germán Acuña",
+      "tags": [
+        "childhood fears and bravery",
+        "family bonds",
+        "overcoming grief",
+        "folklore and cultural identity",
+        "trust and friendship"
+      ]
+    },
+    "gitanjali rao": {
+      "name": "Gitanjali Rao",
+      "tags": [
+        "love across social and religious divides",
+        "poverty and exploitation",
+        "women's autonomy",
+        "urban migration",
+        "dreams versus hardship",
+        "family obligation"
+      ]
+    },
+    "goro miyazaki": {
+      "name": "Goro Miyazaki",
+      "tags": [
+        "nostalgia and collective memory",
+        "adolescence and first love",
+        "community preservation",
+        "postwar identity",
+        "family secrets",
+        "modernization"
+      ]
+    },
+    "goro taniguchi": {
+      "name": "Goro Taniguchi",
+      "tags": [
+        "women's artistic ambition",
+        "gender expectations and self-determination",
+        "cross-cultural friendship",
+        "migration and prejudice",
+        "perseverance",
+        "cultural identity"
+      ]
+    },
+    "graham annable": {
+      "name": "Graham Annable",
+      "tags": [
+        "prejudice and social conformity",
+        "class hierarchy",
+        "scapegoating and fear",
+        "chosen family",
+        "acceptance of outsiders",
+        "courage against injustice"
+      ]
+    },
+    "guillaume renard": {
+      "name": "Guillaume Renard",
+      "tags": [
+        "urban marginalization",
+        "friendship and loyalty",
+        "conspiracy and social control",
+        "discrimination and exploitation",
+        "survival and identity"
+      ]
+    },
+    "gustavo cova": {
+      "name": "Gustavo Cova",
+      "tags": [
+        "violence and misogyny",
+        "corruption",
+        "moral nihilism",
+        "prejudice and social hypocrisy",
+        "objectification and power"
+      ]
+    },
+    "gustavo steinberg": {
+      "name": "Gustavo Steinberg",
+      "tags": [
+        "fear as social contagion",
+        "manipulation through media",
+        "solidarity and courage",
+        "prejudice and distrust",
+        "collective resistance"
+      ]
+    },
+    "hanna hemilä": {
+      "name": "Hanna Hemilä",
+      "tags": [
+        "class pretension and consumerism",
+        "family bonds",
+        "authenticity versus status",
+        "simplicity and belonging",
+        "social expectations"
+      ]
+    },
+    "heinrich sabl": {
+      "name": "Heinrich Sabl",
+      "tags": [
+        "war trauma and suppressed memory",
+        "displacement and orphanhood",
+        "historical guilt",
+        "political repression",
+        "recovery and remembrance"
+      ]
+    },
+    "helena ahonen": {
+      "name": "Helena Ahonen",
+      "tags": [
+        "historical memory",
+        "nationalism and political identity",
+        "borders and cultural fragmentation",
+        "absurdity of authority",
+        "legacy of socialism"
+      ]
+    },
+    "hélène giraud": {
+      "name": "Hélène Giraud",
+      "tags": [
+        "cooperation across differences",
+        "survival and bravery",
+        "mutual aid",
+        "respect for the natural world",
+        "community and conflict"
+      ]
+    },
+    "hiroyuki okiura": {
+      "name": "Hiroyuki Okiura",
+      "tags": [
+        "grief and parent-child bonds",
+        "guilt and reconciliation",
+        "friendship and healing",
+        "acceptance of loss",
+        "childhood resilience"
+      ]
+    },
+    "hisko hulsing": {
+      "name": "Hisko Hulsing",
+      "tags": [
+        "friendship and loyalty",
+        "poverty and social marginalization",
+        "childhood trauma",
+        "crime and addiction",
+        "cycles of violence",
+        "regret"
+      ]
+    },
+    "hong deok-pyo": {
+      "name": "Hong Deok-pyo",
+      "tags": [
+        "unrequited love",
+        "sexual double standards",
+        "exploitation and power",
+        "artistic ambition",
+        "class and inequality",
+        "social judgment"
+      ]
+    },
+    "hong jun-pyo": {
+      "name": "Hong Jun-pyo",
+      "tags": [
+        "workers' rights",
+        "economic exploitation",
+        "social justice",
+        "solidarity and sacrifice",
+        "dignity of labor",
+        "political activism"
+      ]
+    },
+    "ignacio ferreras": {
+      "name": "Ignacio Ferreras",
+      "tags": [
+        "aging and dementia",
+        "friendship and companionship",
+        "loss of autonomy",
+        "human dignity",
+        "institutional care",
+        "memory and identity"
+      ]
+    },
+    "ilze burkovska-jacobsen": {
+      "name": "Ilze Burkovska-Jacobsen",
+      "tags": [
+        "propaganda and indoctrination",
+        "childhood under authoritarianism",
+        "war and collective memory",
+        "independent thought",
+        "national identity",
+        "freedom of expression"
+      ]
+    },
+    "inna sahakyan": {
+      "name": "Inna Sahakyan",
+      "tags": [
+        "genocide and survival",
+        "trauma and remembrance",
+        "forced displacement",
+        "testimony and historical accountability",
+        "resilience and identity"
+      ]
+    },
+    "ira carpelan": {
+      "name": "Ira Carpelan",
+      "tags": [
+        "curiosity and seasonal change",
+        "family and hospitality",
+        "community celebration",
+        "generosity",
+        "wonder in everyday life"
+      ]
+    },
+    "irene iborra rizo": {
+      "name": "Irene Iborra Rizo",
+      "tags": [
+        "housing insecurity and eviction",
+        "childhood resilience",
+        "parental depression",
+        "sibling care and parentification",
+        "imagination as coping",
+        "poverty and social exclusion"
+      ]
+    },
+    "isabel herguera": {
+      "name": "Isabel Herguera",
+      "tags": [
+        "gender equality",
+        "feminist utopias",
+        "patriarchal restrictions",
+        "women's education and autonomy",
+        "cultural identity",
+        "alternative social futures"
+      ]
+    },
+    "ivan cappiello": {
+      "name": "Ivan Cappiello",
+      "tags": [
+        "familial abuse and exploitation",
+        "organized crime and corruption",
+        "captivity and freedom",
+        "class inequality",
+        "revenge and justice"
+      ]
+    },
+    "jakub tarkowski": {
+      "name": "Jakub Tarkowski",
+      "tags": [
+        "social intolerance and prejudice",
+        "political manipulation",
+        "media sensationalism",
+        "identity and individuality",
+        "social hypocrisy"
+      ]
+    },
+    "jakub wroński": {
+      "name": "Jakub Wroński",
+      "tags": [
+        "curiosity and seasonal change",
+        "family and hospitality",
+        "community celebration",
+        "generosity",
+        "wonder in everyday life"
+      ]
+    },
+    "jan balej": {
+      "name": "Jan Balej",
+      "tags": [
+        "environmental destruction and displacement",
+        "migration and social exclusion",
+        "unrequited love",
+        "exploitation and social inequality",
+        "sacrifice and longing"
+      ]
+    },
+    "jan bubeníček": {
+      "name": "Jan Bubeníček",
+      "tags": [
+        "prejudice and friendship across differences",
+        "facing fears",
+        "death and acceptance",
+        "forgiveness",
+        "overcoming hostility",
+        "transformation"
+      ]
+    },
+    "javier mariscal": {
+      "name": "Javier Mariscal",
+      "tags": [
+        "love and separation",
+        "artistic passion",
+        "music and cultural identity",
+        "racism and exclusion",
+        "longing and memory"
+      ]
+    },
+    "jean-christophe lie": {
+      "name": "Jean-Christophe Lie",
+      "tags": [
+        "friendship across cultures",
+        "slavery and freedom",
+        "colonial exploitation",
+        "loyalty and promises",
+        "childhood courage",
+        "loss and belonging"
+      ]
+    },
+    "jean-claude rozec": {
+      "name": "Jean-Claude Rozec",
+      "tags": [
+        "grief and family memory",
+        "storytelling as healing",
+        "childhood imagination",
+        "intergenerational bonds",
+        "coping with loss"
+      ]
+    },
+    "jean-paul guigue": {
+      "name": "Jean-Paul Guigue",
+      "tags": [
+        "family dysfunction",
+        "adolescence and identity",
+        "social hypocrisy",
+        "everyday alienation",
+        "political and generational conflict"
+      ]
+    },
+    "jérémie périn": {
+      "name": "Jérémie Périn",
+      "tags": [
+        "artificial consciousness and autonomy",
+        "corporate power",
+        "exploitation of artificial life",
+        "human identity",
+        "class inequality",
+        "freedom and surveillance"
+      ]
+    },
+    "jérémy clapin": {
+      "name": "Jérémy Clapin",
+      "tags": [
+        "loneliness and alienation",
+        "grief and unresolved loss",
+        "memory and identity",
+        "romantic longing",
+        "fate versus agency",
+        "searching for belonging"
+      ]
+    },
+    "jim capobianco": {
+      "name": "Jim Capobianco",
+      "tags": [
+        "scientific curiosity",
+        "artistic freedom",
+        "imagination and invention",
+        "questioning authority",
+        "human potential",
+        "pursuit of knowledge"
+      ]
+    },
+    "jim lujan": {
+      "name": "Jim Lujan",
+      "tags": [
+        "crime and corruption",
+        "exploitation of power",
+        "revenge and justice",
+        "celebrity hypocrisy",
+        "moral compromise"
+      ]
+    },
+    "jimmy t. murakami": {
+      "name": "Jimmy T. Murakami",
+      "tags": [
+        "nuclear war and civilian vulnerability",
+        "trust in authority",
+        "ordinary love and companionship",
+        "helplessness",
+        "consequences of militarism"
+      ]
+    },
+    "joann sfar": {
+      "name": "Joann Sfar",
+      "tags": [
+        "religious pluralism",
+        "cultural coexistence",
+        "faith and doubt",
+        "prejudice and tolerance",
+        "identity and belonging",
+        "questioning authority"
+      ]
+    },
+    "joaquín cociña": {
+      "name": "Joaquín Cociña",
+      "tags": [
+        "authoritarian control and indoctrination",
+        "childhood abuse and trauma",
+        "manipulation and fear",
+        "captivity",
+        "identity under oppression"
+      ]
+    },
+    "joël vaudreuil": {
+      "name": "Joël Vaudreuil",
+      "tags": [
+        "adolescent insecurity",
+        "body image and shame",
+        "bullying and exclusion",
+        "puberty and self-acceptance",
+        "coming of age"
+      ]
+    },
+    "jonas poher rasmussen": {
+      "name": "Jonas Poher Rasmussen",
+      "tags": [
+        "forced migration and refugee identity",
+        "family separation",
+        "queer identity",
+        "trauma and secrecy",
+        "belonging",
+        "trust and self-acceptance"
+      ]
+    },
+    "jorge campusano": {
+      "name": "Jorge Campusano",
+      "tags": [
+        "homelessness and social exclusion",
+        "inequality and economic precarity",
+        "solidarity",
+        "economic systems and dependence",
+        "social hypocrisy",
+        "dignity of marginalized lives"
+      ]
+    },
+    "jorge villalobos": {
+      "name": "Jorge Villalobos",
+      "tags": [
+        "migration and deportation",
+        "undocumented identity",
+        "family separation",
+        "belonging and exclusion",
+        "cultural identity",
+        "resilience under uncertainty"
+      ]
+    },
+    "josé ignacio navarro cox": {
+      "name": "José Ignacio Navarro Cox",
+      "tags": [
+        "homelessness and social exclusion",
+        "inequality and economic precarity",
+        "solidarity",
+        "economic systems and dependence",
+        "social hypocrisy",
+        "dignity of marginalized lives"
+      ]
+    },
+    "josé miguel ribeiro": {
+      "name": "José Miguel Ribeiro",
+      "tags": [
+        "war trauma across generations",
+        "mother-daughter bonds",
+        "political violence",
+        "missing loved ones",
+        "grief and memory",
+        "women's resilience"
+      ]
+    },
+    "juan antin": {
+      "name": "Juan Antin",
+      "tags": [
+        "indigenous cultural identity",
+        "relationship with nature",
+        "colonization and exploitation",
+        "childhood bravery",
+        "community solidarity",
+        "cultural heritage"
+      ]
+    },
+    "julian glander": {
+      "name": "Julian Glander",
+      "tags": [
+        "economic precarity",
+        "youth and ambition",
+        "loneliness and friendship",
+        "everyday absurdity",
+        "self-discovery"
+      ]
+    },
+    "jung": {
+      "name": "Jung",
+      "tags": [
+        "international adoption",
+        "cultural displacement",
+        "racial identity",
+        "family and belonging",
+        "childhood trauma",
+        "self-acceptance"
+      ]
+    },
+    "katrin rothe": {
+      "name": "Katrin Rothe",
+      "tags": [
+        "artistic resistance",
+        "political propaganda",
+        "fascism and censorship",
+        "historical memory",
+        "freedom of expression",
+        "responsibility of artists"
+      ]
+    },
+    "keiichi sato": {
+      "name": "Keiichi Sato",
+      "tags": [
+        "hunger and survival",
+        "violence and dehumanization",
+        "compassion and moral transformation",
+        "abandonment",
+        "human nature under extreme deprivation"
+      ]
+    },
+    "keith maitland": {
+      "name": "Keith Maitland",
+      "tags": [
+        "collective trauma",
+        "survivor testimony",
+        "courage and solidarity",
+        "eyewitness memory",
+        "community resilience"
+      ]
+    },
+    "kenji iwaisawa": {
+      "name": "Kenji Iwaisawa",
+      "tags": [
+        "creative self-expression",
+        "friendship and collaboration",
+        "youth boredom and discovery",
+        "freedom from convention",
+        "joy of making art"
+      ]
+    },
+    "kirk hendry": {
+      "name": "Kirk Hendry",
+      "tags": [
+        "survival and resilience",
+        "intergenerational friendship",
+        "grief and war memory",
+        "human relationship with nature",
+        "empathy across cultures"
+      ]
+    },
+    "kitaro kosaka": {
+      "name": "Kitaro Kosaka",
+      "tags": [
+        "grief and healing",
+        "childhood responsibility",
+        "empathy and service",
+        "family loss",
+        "community care",
+        "acceptance of death"
+      ]
+    },
+    "kiyotaka oshiyama": {
+      "name": "Kiyotaka Oshiyama",
+      "tags": [
+        "artistic ambition and creative rivalry",
+        "friendship and collaboration",
+        "grief and survivor guilt",
+        "self-expression",
+        "fragility of life"
+      ]
+    },
+    "kohei kadowaki": {
+      "name": "Kohei Kadowaki",
+      "tags": [
+        "adolescent friendship",
+        "insecurity and social comparison",
+        "identity and difference",
+        "childhood trauma",
+        "consequences of irreversible choices"
+      ]
+    },
+    "koji morimoto": {
+      "name": "Koji Morimoto",
+      "tags": [
+        "memory and obsession",
+        "grief and loss",
+        "illusion and reality",
+        "human identity",
+        "dangers of technology"
+      ]
+    },
+    "koji yamamura": {
+      "name": "Koji Yamamura",
+      "tags": [
+        "existential despair",
+        "isolation",
+        "collective trauma",
+        "loss and memory",
+        "fragility of human life"
+      ]
+    },
+    "kresten vestbjerg andersen": {
+      "name": "Kresten Vestbjerg Andersen",
+      "tags": [
+        "masculinity and social expectations",
+        "courage beyond physical strength",
+        "self-acceptance",
+        "loyalty and friendship",
+        "heroic stereotypes"
+      ]
+    },
+    "kristina dufková": {
+      "name": "Kristina Dufková",
+      "tags": [
+        "body image and weight stigma",
+        "adolescent self-esteem",
+        "bullying",
+        "first love",
+        "acceptance and belonging",
+        "identity"
+      ]
+    },
+    "lászló csáki": {
+      "name": "László Csáki",
+      "tags": [
+        "freedom of movement",
+        "economic inequality",
+        "friendship and ingenuity",
+        "post-socialist transition",
+        "youth aspiration",
+        "moral compromise"
+      ]
+    },
+    "laurent boileau": {
+      "name": "Laurent Boileau",
+      "tags": [
+        "international adoption",
+        "cultural displacement",
+        "racial identity",
+        "family and belonging",
+        "childhood trauma",
+        "self-acceptance"
+      ]
+    },
+    "leah nelson": {
+      "name": "Leah Nelson",
+      "tags": [
+        "dementia and caregiving",
+        "mother-daughter bonds",
+        "anticipatory grief",
+        "family reconciliation",
+        "queer identity",
+        "acceptance of loss"
+      ]
+    },
+    "leanne pooley": {
+      "name": "Leanne Pooley",
+      "tags": [
+        "war and human suffering",
+        "memory and testimony",
+        "camaraderie and survival",
+        "loss and sacrifice",
+        "cost of militarism"
+      ]
+    },
+    "lee dae-hee": {
+      "name": "Lee Dae-hee",
+      "tags": [
+        "captivity and freedom",
+        "survival and exploitation",
+        "animal sentience",
+        "conformity and resistance",
+        "hope amid despair"
+      ]
+    },
+    "leon vidmar": {
+      "name": "Leon Vidmar",
+      "tags": [
+        "grief and family memory",
+        "storytelling as healing",
+        "childhood imagination",
+        "intergenerational bonds",
+        "coping with loss"
+      ]
+    },
+    "li wenyu": {
+      "name": "Li Wenyu",
+      "tags": [
+        "ancestral wisdom and mythology",
+        "relationship with nature",
+        "quest for knowledge",
+        "family legacy",
+        "identity and transformation",
+        "sacrifice for humanity"
+      ]
+    },
+    "liane-cho han": {
+      "name": "Liane-Cho Han",
+      "tags": [
+        "early childhood and sensory discovery",
+        "cultural belonging",
+        "family and care",
+        "loss and emotional awakening",
+        "imagination and self-awareness"
+      ]
+    },
+    "liang xuan": {
+      "name": "Liang Xuan",
+      "tags": [
+        "love and sacrifice",
+        "moral duty and personal freedom",
+        "interconnectedness of life",
+        "consequences of choices",
+        "compassion",
+        "human relationship with nature"
+      ]
+    },
+    "linda hambäck": {
+      "name": "Linda Hambäck",
+      "tags": [
+        "adoption and chosen family",
+        "prejudice toward unconventional parents",
+        "belonging and trust",
+        "love beyond appearances",
+        "social judgment"
+      ]
+    },
+    "lotte reiniger": {
+      "name": "Lotte Reiniger",
+      "tags": [
+        "love and loyalty",
+        "courage against adversity",
+        "power and justice",
+        "moral choices",
+        "cooperation and sacrifice"
+      ]
+    },
+    "louis clichy": {
+      "name": "Louis Clichy",
+      "tags": [
+        "father-son relations",
+        "parental expectations",
+        "childhood illness and disability",
+        "self-acceptance",
+        "artistic discovery",
+        "friendship and independence"
+      ]
+    },
+    "luiz bolognesi": {
+      "name": "Luiz Bolognesi",
+      "tags": [
+        "colonialism and oppression",
+        "political resistance",
+        "love across lifetimes",
+        "historical memory",
+        "indigenous rights",
+        "social inequality",
+        "hope for freedom"
+      ]
+    },
+    "maïlys vallade": {
+      "name": "Maïlys Vallade",
+      "tags": [
+        "early childhood and sensory discovery",
+        "cultural belonging",
+        "family and care",
+        "loss and emotional awakening",
+        "imagination and self-awareness"
+      ]
+    },
+    "mait laas": {
+      "name": "Mait Laas",
+      "tags": [
+        "migration and labor exploitation",
+        "forbidden love",
+        "social prejudice",
+        "rebellion against oppression",
+        "economic inequality"
+      ]
+    },
+    "makoto shinkai": {
+      "name": "Makoto Shinkai",
+      "tags": [
+        "romantic longing and separation",
+        "distance and time",
+        "memory and nostalgia",
+        "unfulfilled love",
+        "emotional isolation",
+        "letting go"
+      ]
+    },
+    "marc boreal": {
+      "name": "Marc Boreal",
+      "tags": [
+        "childhood grief and denial",
+        "parental loss",
+        "imagination and storytelling",
+        "family secrecy",
+        "friendship",
+        "confronting reality"
+      ]
+    },
+    "marcel barelli": {
+      "name": "Marcel Barelli",
+      "tags": [
+        "scientific curiosity",
+        "women's exclusion from science",
+        "gender inequality",
+        "perseverance",
+        "discovery and recognition",
+        "relationship with nature"
+      ]
+    },
+    "marcus h. rosenmüller": {
+      "name": "Marcus H. Rosenmüller",
+      "tags": [
+        "adolescent rebellion",
+        "sexuality and shame",
+        "conservative social norms",
+        "rural hypocrisy",
+        "identity and self-expression"
+      ]
+    },
+    "marguerite abouet": {
+      "name": "Marguerite Abouet",
+      "tags": [
+        "women's autonomy",
+        "friendship and family bonds",
+        "gender expectations",
+        "urban everyday life",
+        "social aspiration",
+        "youth and identity"
+      ]
+    },
+    "maría trénor": {
+      "name": "María Trénor",
+      "tags": [
+        "love and artistic identity",
+        "addiction and recovery",
+        "vulnerability and dependency",
+        "transformation through music",
+        "psychological struggle"
+      ]
+    },
+    "marino guarnieri": {
+      "name": "Marino Guarnieri",
+      "tags": [
+        "familial abuse and exploitation",
+        "organized crime and corruption",
+        "captivity and freedom",
+        "class inequality",
+        "revenge and justice"
+      ]
+    },
+    "mariusz wilczyński": {
+      "name": "Mariusz Wilczyński",
+      "tags": [
+        "grief and unresolved loss",
+        "childhood memory",
+        "aging and mortality",
+        "depression and isolation",
+        "nostalgia and guilt"
+      ]
+    },
+    "marjane satrapi": {
+      "name": "Marjane Satrapi",
+      "tags": [
+        "political oppression and revolution",
+        "women's autonomy",
+        "cultural displacement",
+        "adolescence and self-discovery",
+        "family bonds",
+        "freedom and identity"
+      ]
+    },
+    "martin rosen": {
+      "name": "Martin Rosen",
+      "tags": [
+        "animal exploitation and cruelty",
+        "scientific ethics",
+        "survival and freedom",
+        "human indifference",
+        "friendship and loyalty"
+      ]
+    },
+    "marya zarif": {
+      "name": "Marya Zarif",
+      "tags": [
+        "war and displacement",
+        "childhood resilience",
+        "cultural memory",
+        "family separation",
+        "refugee identity",
+        "hope through storytelling"
+      ]
+    },
+    "masashi ando": {
+      "name": "Masashi Ando",
+      "tags": [
+        "war and displacement",
+        "disease and social fear",
+        "surrogate parenthood",
+        "healing and compassion",
+        "political conflict",
+        "coexistence"
+      ]
+    },
+    "masayuki miyaji": {
+      "name": "Masayuki Miyaji",
+      "tags": [
+        "war and displacement",
+        "disease and social fear",
+        "surrogate parenthood",
+        "healing and compassion",
+        "political conflict",
+        "coexistence"
+      ]
+    },
+    "masayuki yoshihara": {
+      "name": "Masayuki Yoshihara",
+      "tags": [
+        "family legacy and reconciliation",
+        "work and craftsmanship",
+        "grief",
+        "inherited responsibility",
+        "identity and perseverance"
+      ]
+    },
+    "mascha halberstad": {
+      "name": "Mascha Halberstad",
+      "tags": [
+        "animal welfare",
+        "human-animal bonds",
+        "family trust",
+        "deception and greed",
+        "empathy",
+        "moral responsibility"
+      ]
+    },
+    "mathias malzieu": {
+      "name": "Mathias Malzieu",
+      "tags": [
+        "romantic longing",
+        "vulnerability and self-acceptance",
+        "forbidden love",
+        "rejection and jealousy",
+        "freedom versus protection"
+      ]
+    },
+    "mats grorud": {
+      "name": "Mats Grorud",
+      "tags": [
+        "refugee identity and displacement",
+        "intergenerational memory",
+        "inherited trauma",
+        "loss of homeland",
+        "family bonds",
+        "hope and belonging"
+      ]
+    },
+    "max andersson": {
+      "name": "Max Andersson",
+      "tags": [
+        "historical memory",
+        "nationalism and political identity",
+        "borders and cultural fragmentation",
+        "absurdity of authority",
+        "legacy of socialism"
+      ]
+    },
+    "meriem bennani": {
+      "name": "Meriem Bennani",
+      "tags": [
+        "queer identity and acceptance",
+        "migration and cultural belonging",
+        "mother-daughter reconciliation",
+        "creative self-expression",
+        "chosen family",
+        "love and intimacy"
+      ]
+    },
+    "michael arias": {
+      "name": "Michael Arias",
+      "tags": [
+        "urban displacement and gentrification",
+        "childhood survival",
+        "friendship and dependence",
+        "alienation",
+        "violence and innocence",
+        "belonging and home"
+      ]
+    },
+    "michaël dudok de wit": {
+      "name": "Michaël Dudok de Wit",
+      "tags": [
+        "solitude and companionship",
+        "cycles of life",
+        "mortality and acceptance",
+        "family bonds",
+        "harmony with nature",
+        "letting go"
+      ]
+    },
+    "michael schaack": {
+      "name": "Michael Schaack",
+      "tags": [
+        "animal exploitation",
+        "scientific abuse",
+        "eugenics and prejudice",
+        "power and moral corruption",
+        "justice and survival"
+      ]
+    },
+    "michaela pavlátová": {
+      "name": "Michaela Pavlátová",
+      "tags": [
+        "intercultural marriage",
+        "gender inequality",
+        "family bonds and adoption",
+        "cultural belonging",
+        "women's autonomy",
+        "everyday life under political instability"
+      ]
+    },
+    "michel hazanavicius": {
+      "name": "Michel Hazanavicius",
+      "tags": [
+        "Holocaust persecution",
+        "compassion across differences",
+        "adoption and parental love",
+        "moral courage",
+        "human dignity",
+        "survival and loss"
+      ]
+    },
+    "mike johnson": {
+      "name": "Mike Johnson",
+      "tags": [
+        "love and mortality",
+        "social class and marriage",
+        "duty versus freedom",
+        "loyalty beyond death",
+        "acceptance of outsiders",
+        "self-sacrifice"
+      ]
+    },
+    "mikk mägi": {
+      "name": "Mikk Mägi",
+      "tags": [
+        "rural community and tradition",
+        "intergenerational conflict",
+        "environmental consequences of negligence",
+        "collective responsibility",
+        "greed and absurdity"
+      ]
+    },
+    "milorad krstić": {
+      "name": "Milorad Krstić",
+      "tags": [
+        "artistic obsession",
+        "unconscious desires",
+        "identity and perception",
+        "trauma and fear",
+        "art as psychological exploration"
+      ]
+    },
+    "mircea toia": {
+      "name": "Mircea Toia",
+      "tags": [
+        "artificial intelligence and autonomy",
+        "obsessive desire",
+        "technology and loss of control",
+        "scientific progress and responsibility",
+        "survival and cooperation"
+      ]
+    },
+    "mizuho nishikubo": {
+      "name": "Mizuho Nishikubo",
+      "tags": [
+        "war and civilian displacement",
+        "childhood friendship across cultures",
+        "loss of home",
+        "family separation",
+        "historical memory",
+        "resilience"
+      ]
+    },
+    "momoko seto": {
+      "name": "Momoko Seto",
+      "tags": [
+        "ecological catastrophe",
+        "survival and adaptation",
+        "fragility of life",
+        "interdependence of living systems",
+        "search for a new home",
+        "renewal"
+      ]
+    },
+    "morgan galen king": {
+      "name": "Morgan Galen King",
+      "tags": [
+        "corruption of power",
+        "ambition and greed",
+        "cycles of violence",
+        "consequences of domination",
+        "resistance and sacrifice"
+      ]
+    },
+    "mtjj": {
+      "name": "MTJJ",
+      "tags": [
+        "human relationship with nature",
+        "displacement and belonging",
+        "coexistence across differences",
+        "identity and loyalty",
+        "prejudice",
+        "moral ambiguity"
+      ]
+    },
+    "neil boyle": {
+      "name": "Neil Boyle",
+      "tags": [
+        "survival and resilience",
+        "intergenerational friendship",
+        "grief and war memory",
+        "human relationship with nature",
+        "empathy across cultures"
+      ]
+    },
+    "nicolas blies": {
+      "name": "Nicolas Blies",
+      "tags": [
+        "sexual violence and impunity",
+        "abuse of power",
+        "survivor dignity",
+        "systemic injustice",
+        "accountability",
+        "political and institutional complicity"
+      ]
+    },
+    "niki lindroth von bahr": {
+      "name": "Niki Lindroth von Bahr",
+      "tags": [
+        "loneliness and domestic security",
+        "material obsession",
+        "anxiety and social status",
+        "consumerism",
+        "isolation and instability"
+      ]
+    },
+    "nobuhiro yamashita": {
+      "name": "Nobuhiro Yamashita",
+      "tags": [
+        "childhood grief",
+        "absent parents",
+        "friendship and unconventional care",
+        "healing and acceptance",
+        "abandonment and belonging"
+      ]
+    },
+    "nuno beato": {
+      "name": "Nuno Beato",
+      "tags": [
+        "grief and family secrets",
+        "intergenerational memory",
+        "rural roots",
+        "identity and belonging",
+        "work-life alienation",
+        "reconciliation"
+      ]
+    },
+    "olivier clert": {
+      "name": "Olivier Clert",
+      "tags": [
+        "childhood identity and memory",
+        "friendship and trust",
+        "social suspicion of difference",
+        "imagination and discovery",
+        "courage under uncertainty"
+      ]
+    },
+    "orian barki": {
+      "name": "Orian Barki",
+      "tags": [
+        "queer identity and acceptance",
+        "migration and cultural belonging",
+        "mother-daughter reconciliation",
+        "creative self-expression",
+        "chosen family",
+        "love and intimacy"
+      ]
+    },
+    "oskar lehemaa": {
+      "name": "Oskar Lehemaa",
+      "tags": [
+        "rural community and tradition",
+        "intergenerational conflict",
+        "environmental consequences of negligence",
+        "collective responsibility",
+        "greed and absurdity"
+      ]
+    },
+    "otto guerra": {
+      "name": "Otto Guerra",
+      "tags": [
+        "social stigma and exclusion",
+        "absent fathers and identity",
+        "freedom from imposed roles",
+        "poverty and social prejudice",
+        "companionship",
+        "self-determination"
+      ]
+    },
+    "pablo berger": {
+      "name": "Pablo Berger",
+      "tags": [
+        "friendship and companionship",
+        "loneliness",
+        "separation and loss",
+        "memory and nostalgia",
+        "emotional healing",
+        "letting go"
+      ]
+    },
+    "paloma baeza": {
+      "name": "Paloma Baeza",
+      "tags": [
+        "environmental change and adaptation",
+        "attachment to home",
+        "letting go",
+        "community and relationships",
+        "fear of uncertainty"
+      ]
+    },
+    "patrice leconte": {
+      "name": "Patrice Leconte",
+      "tags": [
+        "despair and the meaning of life",
+        "family conflict",
+        "joy as resistance",
+        "social alienation",
+        "attitudes toward mortality"
+      ]
+    },
+    "patrik pašš": {
+      "name": "Patrik Pašš",
+      "tags": [
+        "grief and family memory",
+        "storytelling as healing",
+        "childhood imagination",
+        "intergenerational bonds",
+        "coping with loss"
+      ]
+    },
+    "paul cowan": {
+      "name": "Paul Cowan",
+      "tags": [
+        "collective resistance",
+        "occupation and self-determination",
+        "solidarity and community",
+        "everyday political courage",
+        "power and absurdity"
+      ]
+    },
+    "pedro rivero": {
+      "name": "Pedro Rivero",
+      "tags": [
+        "childhood trauma",
+        "environmental destruction",
+        "addiction and despair",
+        "social marginalization",
+        "friendship and escape",
+        "cycles of violence"
+      ]
+    },
+    "penny lane": {
+      "name": "Penny Lane",
+      "tags": [
+        "medical deception",
+        "celebrity and authority",
+        "greed and exploitation",
+        "manipulation of belief",
+        "truth and accountability"
+      ]
+    },
+    "pete scriver": {
+      "name": "Pete Scriver",
+      "tags": [
+        "family bonds and storytelling",
+        "indigenous identity",
+        "cultural memory",
+        "racism and inequality",
+        "intergenerational relationships",
+        "everyday humor"
+      ]
+    },
+    "phil tippett": {
+      "name": "Phil Tippett",
+      "tags": [
+        "human cruelty and suffering",
+        "decay and destruction",
+        "cycles of violence",
+        "dehumanization",
+        "existential dread",
+        "futility of domination"
+      ]
+    },
+    "philip einstein lipski": {
+      "name": "Philip Einstein Lipski",
+      "tags": [
+        "masculinity and social expectations",
+        "courage beyond physical strength",
+        "self-acceptance",
+        "loyalty and friendship",
+        "heroic stereotypes"
+      ]
+    },
+    "philip gelatt": {
+      "name": "Philip Gelatt",
+      "tags": [
+        "corruption of power",
+        "ambition and greed",
+        "cycles of violence",
+        "consequences of domination",
+        "resistance and sacrifice"
+      ]
+    },
+    "phuong mai nguyen": {
+      "name": "Phuong Mai Nguyen",
+      "tags": [
+        "first love and intimacy",
+        "grief and loss",
+        "illness and mortality",
+        "artistic expression",
+        "resilience through companionship",
+        "memory and legacy"
+      ]
+    },
+    "pierre földes": {
+      "name": "Pierre Földes",
+      "tags": [
+        "urban alienation",
+        "grief and emotional disconnection",
+        "memory and dreams",
+        "identity and desire",
+        "uncertainty",
+        "invisible bonds"
+      ]
+    },
+    "pierre-luc granjon": {
+      "name": "Pierre-Luc Granjon",
+      "tags": [
+        "scientific curiosity",
+        "artistic freedom",
+        "imagination and invention",
+        "questioning authority",
+        "human potential",
+        "pursuit of knowledge"
+      ]
+    },
+    "quay brothers": {
+      "name": "Quay Brothers",
+      "tags": [
+        "memory and mortality",
+        "decay and loss",
+        "nostalgia",
+        "time and subjective reality",
+        "family history"
+      ]
+    },
+    "raúl de la fuente": {
+      "name": "Raúl de la Fuente",
+      "tags": [
+        "war and civilian suffering",
+        "journalistic responsibility",
+        "political violence",
+        "solidarity",
+        "moral ambiguity",
+        "witnessing history"
+      ]
+    },
+    "raúl garcía": {
+      "name": "Raúl García",
+      "tags": [
+        "mortality and fear",
+        "grief and loss",
+        "obsession and desire",
+        "love and separation",
+        "war and remembrance",
+        "artistic identity",
+        "psychological vulnerability"
+      ]
+    },
+    "raul garcia": {
+      "name": "Raul Garcia",
+      "tags": [
+        "mortality and fear",
+        "grief and loss",
+        "obsession and desire",
+        "love and separation",
+        "war and remembrance",
+        "artistic identity",
+        "psychological vulnerability"
+      ]
+    },
+    "rémi bezançon": {
+      "name": "Rémi Bezançon",
+      "tags": [
+        "friendship across cultures",
+        "slavery and freedom",
+        "colonial exploitation",
+        "loyalty and promises",
+        "childhood courage",
+        "loss and belonging"
+      ]
+    },
+    "rémi chayé": {
+      "name": "Rémi Chayé",
+      "tags": [
+        "family legacy and determination",
+        "gender expectations",
+        "independent ambition",
+        "courage and resilience",
+        "cooperation",
+        "loyalty and discovery"
+      ]
+    },
+    "rémi durin": {
+      "name": "Rémi Durin",
+      "tags": [
+        "grief and mortality",
+        "family love",
+        "courage and friendship",
+        "music and self-expression",
+        "acceptance of loss"
+      ]
+    },
+    "rintaro": {
+      "name": "Rintaro",
+      "tags": [
+        "artificial life and human identity",
+        "social hierarchy and inequality",
+        "scientific ethics",
+        "abuse of power",
+        "prejudice and coexistence"
+      ]
+    },
+    "roger allers": {
+      "name": "Roger Allers",
+      "tags": [
+        "freedom and self-knowledge",
+        "love and loss",
+        "spiritual wisdom",
+        "human connection",
+        "mortality and meaning"
+      ]
+    },
+    "roger mainwood": {
+      "name": "Roger Mainwood",
+      "tags": [
+        "ordinary married life",
+        "love and companionship",
+        "working-class identity",
+        "social and technological change",
+        "family and memory",
+        "aging and loss"
+      ]
+    },
+    "ross stewart": {
+      "name": "Ross Stewart",
+      "tags": [
+        "human relationship with nature",
+        "colonial oppression",
+        "friendship across differences",
+        "freedom and identity",
+        "fear and prejudice",
+        "resistance"
+      ]
+    },
+    "ryan braund": {
+      "name": "Ryan Braund",
+      "tags": [
+        "artificial intelligence and control",
+        "obsession and isolation",
+        "technological ethics",
+        "autonomy",
+        "consequences of unchecked ambition"
+      ]
+    },
+    "ryotaro makihara": {
+      "name": "Ryotaro Makihara",
+      "tags": [
+        "human identity and consciousness",
+        "scientific ethics",
+        "mortality and resurrection",
+        "exploitation and power",
+        "friendship and grief"
+      ]
+    },
+    "ryuya suzuki": {
+      "name": "Ryuya Suzuki",
+      "tags": [
+        "bullying and social exclusion",
+        "identity and public image",
+        "celebrity exploitation",
+        "family expectations",
+        "longing for recognition",
+        "life and mortality"
+      ]
+    },
+    "saku sakamoto": {
+      "name": "Saku Sakamoto",
+      "tags": [
+        "fear and psychological trauma",
+        "isolation",
+        "unreliable perception",
+        "guilt and violence",
+        "hidden social anxieties"
+      ]
+    },
+    "salvador simó": {
+      "name": "Salvador Simó",
+      "tags": [
+        "artistic ambition and responsibility",
+        "friendship and loyalty",
+        "poverty and social injustice",
+        "documentary ethics",
+        "guilt and memory"
+      ]
+    },
+    "sam fell": {
+      "name": "Sam Fell",
+      "tags": [
+        "prejudice and fear of difference",
+        "bullying and exclusion",
+        "compassion and forgiveness",
+        "family bonds",
+        "moral courage",
+        "inherited injustice"
+      ]
+    },
+    "samuel ortí martí": {
+      "name": "Samuel Ortí Martí",
+      "tags": [
+        "religious superstition and hypocrisy",
+        "grief and family",
+        "social satire of celebrity and power",
+        "fear and manipulation"
+      ]
+    },
+    "santiago caicedo": {
+      "name": "Santiago Caicedo",
+      "tags": [
+        "female adolescence and identity",
+        "family bonds",
+        "gender expectations",
+        "cultural displacement",
+        "sexuality and independence",
+        "self-discovery"
+      ]
+    },
+    "santiago lópez jover": {
+      "name": "Santiago López Jover",
+      "tags": [
+        "adolescent rebellion",
+        "sexuality and shame",
+        "conservative social norms",
+        "rural hypocrisy",
+        "identity and self-expression"
+      ]
+    },
+    "santiago o'ryan": {
+      "name": "Santiago O'Ryan",
+      "tags": [
+        "homelessness and social exclusion",
+        "inequality and economic precarity",
+        "solidarity",
+        "economic systems and dependence",
+        "social hypocrisy",
+        "dignity of marginalized lives"
+      ]
+    },
+    "sarolta szabó": {
+      "name": "Sarolta Szabó",
+      "tags": [
+        "climate catastrophe and survival",
+        "environmental ethics",
+        "bodily autonomy",
+        "love and sacrifice",
+        "authoritarian control",
+        "human relationship with nature"
+      ]
+    },
+    "satomi maiya": {
+      "name": "Satomi Maiya",
+      "tags": [
+        "otherness and fear of difference",
+        "childhood vulnerability",
+        "chosen family and care",
+        "isolation and belonging",
+        "trust beyond appearances"
+      ]
+    },
+    "sávio leite": {
+      "name": "Sávio Leite",
+      "tags": [
+        "social stigma and exclusion",
+        "absent fathers and identity",
+        "freedom from imposed roles",
+        "poverty and social prejudice",
+        "companionship",
+        "self-determination"
+      ]
+    },
+    "sepideh farsi": {
+      "name": "Sepideh Farsi",
+      "tags": [
+        "war and civilian suffering",
+        "displacement",
+        "childhood courage",
+        "community solidarity",
+        "cultural identity",
+        "survival and moral courage"
+      ]
+    },
+    "seth scriver": {
+      "name": "Seth Scriver",
+      "tags": [
+        "family bonds and storytelling",
+        "indigenous identity",
+        "cultural memory",
+        "racism and inequality",
+        "intergenerational relationships",
+        "everyday humor"
+      ]
+    },
+    "shinnosuke yakuwa": {
+      "name": "Shinnosuke Yakuwa",
+      "tags": [
+        "childhood individuality",
+        "inclusive education",
+        "empathy and acceptance",
+        "disability and difference",
+        "war and loss",
+        "freedom to learn"
+      ]
+    },
+    "shōjirō nishimi": {
+      "name": "Shōjirō Nishimi",
+      "tags": [
+        "human identity and survival",
+        "social marginalization",
+        "friendship and loyalty",
+        "abuse of power",
+        "ecological consequences of technology",
+        "freedom and sacrifice"
+      ]
+    },
+    "shojiro nishimi": {
+      "name": "Shojiro Nishimi",
+      "tags": [
+        "human identity and survival",
+        "social marginalization",
+        "friendship and loyalty",
+        "abuse of power",
+        "ecological consequences of technology",
+        "freedom and sacrifice"
+      ]
+    },
+    "shunji iwai": {
+      "name": "Shunji Iwai",
+      "tags": [
+        "adolescent loneliness",
+        "friendship and trust",
+        "identity and belonging",
+        "grief and rumor",
+        "curiosity and self-discovery"
+      ]
+    },
+    "simon rouby": {
+      "name": "Simon Rouby",
+      "tags": [
+        "colonial exploitation",
+        "war and innocence",
+        "family loyalty",
+        "cultural identity",
+        "childhood bravery",
+        "solidarity"
+      ]
+    },
+    "stéphane berla": {
+      "name": "Stéphane Berla",
+      "tags": [
+        "romantic longing",
+        "vulnerability and self-acceptance",
+        "forbidden love",
+        "rejection and jealousy",
+        "freedom versus protection"
+      ]
+    },
+    "stéphane hueber-blies": {
+      "name": "Stéphane Hueber-Blies",
+      "tags": [
+        "sexual violence and impunity",
+        "abuse of power",
+        "survivor dignity",
+        "systemic injustice",
+        "accountability",
+        "political and institutional complicity"
+      ]
+    },
+    "sun xun": {
+      "name": "Sun Xun",
+      "tags": [
+        "collective amnesia and historical memory",
+        "manipulation of collective identity",
+        "power and ideology",
+        "spiritual identity and transformation",
+        "recovery of lost knowledge"
+      ]
+    },
+    "sunao katabuchi": {
+      "name": "Sunao Katabuchi",
+      "tags": [
+        "civilian life during war",
+        "ordinary resilience",
+        "family bonds",
+        "grief and loss",
+        "memory and domestic life",
+        "perseverance"
+      ]
+    },
+    "sung hsin-yin": {
+      "name": "Sung Hsin-yin",
+      "tags": [
+        "migration and return",
+        "family and cultural identity",
+        "womanhood and independence",
+        "political change",
+        "nostalgia",
+        "personal definitions of happiness"
+      ]
+    },
+    "tahir rana": {
+      "name": "Tahir Rana",
+      "tags": [
+        "artistic survival and expression",
+        "antisemitism and persecution",
+        "trauma and family history",
+        "identity",
+        "memory and loss",
+        "escape through art"
+      ]
+    },
+    "takahide hori": {
+      "name": "Takahide Hori",
+      "tags": [
+        "human evolution and identity",
+        "ecological decay",
+        "scientific hubris",
+        "bodily transformation",
+        "survival and coexistence",
+        "freedom"
+      ]
+    },
+    "takeshi koike": {
+      "name": "Takeshi Koike",
+      "tags": [
+        "ambition and competition",
+        "freedom and self-expression",
+        "courage against authority",
+        "passion",
+        "loyalty and romance"
+      ]
+    },
+    "tania anaya": {
+      "name": "Tania Anaya",
+      "tags": [
+        "social stigma and exclusion",
+        "absent fathers and identity",
+        "freedom from imposed roles",
+        "poverty and social prejudice",
+        "companionship",
+        "self-determination"
+      ]
+    },
+    "tarik saleh": {
+      "name": "Tarik Saleh",
+      "tags": [
+        "corporate surveillance",
+        "social control",
+        "consumer manipulation",
+        "alienation",
+        "autonomy and resistance",
+        "capitalist exploitation"
+      ]
+    },
+    "tatia rosenthal": {
+      "name": "Tatia Rosenthal",
+      "tags": [
+        "existential meaning",
+        "loneliness and relationships",
+        "consumerism",
+        "family conflict",
+        "grief and longing",
+        "everyday absurdity"
+      ]
+    },
+    "tatsuyuki nagai": {
+      "name": "Tatsuyuki Nagai",
+      "tags": [
+        "regret and missed opportunities",
+        "sibling bonds",
+        "romantic longing",
+        "reconciliation with the past",
+        "artistic ambition",
+        "self-discovery"
+      ]
+    },
+    "tensai okamura": {
+      "name": "Tensai Okamura",
+      "tags": [
+        "militarism and social conformity",
+        "technological disaster",
+        "bureaucratic indifference",
+        "dehumanization",
+        "absurdity of war"
+      ]
+    },
+    "thibaut chatel": {
+      "name": "Thibaut Chatel",
+      "tags": [
+        "childhood grief and denial",
+        "parental loss",
+        "imagination and storytelling",
+        "family secrecy",
+        "friendship",
+        "confronting reality"
+      ]
+    },
+    "thomas szabo": {
+      "name": "Thomas Szabo",
+      "tags": [
+        "cooperation across differences",
+        "survival and bravery",
+        "mutual aid",
+        "respect for the natural world",
+        "community and conflict"
+      ]
+    },
+    "thorbjørn christoffersen": {
+      "name": "Thorbjørn Christoffersen",
+      "tags": [
+        "masculinity and social expectations",
+        "courage beyond physical strength",
+        "self-acceptance",
+        "loyalty and friendship",
+        "heroic stereotypes"
+      ]
+    },
+    "tibor bánóczki": {
+      "name": "Tibor Bánóczki",
+      "tags": [
+        "climate catastrophe and survival",
+        "environmental ethics",
+        "bodily autonomy",
+        "love and sacrifice",
+        "authoritarian control",
+        "human relationship with nature"
+      ]
+    },
+    "tomáš luňák": {
+      "name": "Tomáš Luňák",
+      "tags": [
+        "historical trauma and memory",
+        "ethnic displacement",
+        "guilt and complicity",
+        "loneliness",
+        "political violence",
+        "reconciliation"
+      ]
+    },
+    "tomás pichardo espaillat": {
+      "name": "Tomás Pichardo Espaillat",
+      "tags": [
+        "romantic longing and unfulfilled love",
+        "emotional miscommunication",
+        "memory and nostalgia",
+        "grief and attachment",
+        "subjective reality"
+      ]
+    },
+    "tomasz leśniak": {
+      "name": "Tomasz Leśniak",
+      "tags": [
+        "social intolerance and prejudice",
+        "political manipulation",
+        "media sensationalism",
+        "identity and individuality",
+        "social hypocrisy"
+      ]
+    },
+    "tomohisa taguchi": {
+      "name": "Tomohisa Taguchi",
+      "tags": [
+        "grief and longing",
+        "sibling loss",
+        "time and sacrifice",
+        "adolescent romance",
+        "acceptance of the past",
+        "healing"
+      ]
+    },
+    "tono errando": {
+      "name": "Tono Errando",
+      "tags": [
+        "love and separation",
+        "artistic passion",
+        "music and cultural identity",
+        "racism and exclusion",
+        "longing and memory"
+      ]
+    },
+    "travis knight": {
+      "name": "Travis Knight",
+      "tags": [
+        "family memory and storytelling",
+        "grief and loss",
+        "childhood courage",
+        "compassion and forgiveness",
+        "cultural heritage",
+        "mortality"
+      ]
+    },
+    "ugo bienvenu": {
+      "name": "Ugo Bienvenu",
+      "tags": [
+        "climate crisis and collective future",
+        "childhood friendship",
+        "empathy and hope",
+        "technology and humanity",
+        "environmental responsibility",
+        "intergenerational care"
+      ]
+    },
+    "usman riaz": {
+      "name": "Usman Riaz",
+      "tags": [
+        "love across social divisions",
+        "war and militarism",
+        "artistic vocation",
+        "family expectations",
+        "prejudice",
+        "pacifism"
+      ]
+    },
+    "victor antonescu": {
+      "name": "Victor Antonescu",
+      "tags": [
+        "artificial intelligence and autonomy",
+        "obsessive desire",
+        "technology and loss of control",
+        "scientific progress and responsibility",
+        "survival and cooperation"
+      ]
+    },
+    "vincent paronnaud": {
+      "name": "Vincent Paronnaud",
+      "tags": [
+        "political oppression and revolution",
+        "women's autonomy",
+        "cultural displacement",
+        "adolescence and self-discovery",
+        "family bonds",
+        "freedom and identity"
+      ]
+    },
+    "will vinton": {
+      "name": "Will Vinton",
+      "tags": [
+        "mortality and existential meaning",
+        "human nature",
+        "curiosity and imagination",
+        "moral responsibility",
+        "freedom of thought"
+      ]
+    },
+    "wojtek wawszczyk": {
+      "name": "Wojtek Wawszczyk",
+      "tags": [
+        "social intolerance and prejudice",
+        "political manipulation",
+        "media sensationalism",
+        "identity and individuality",
+        "social hypocrisy"
+      ]
+    },
+    "yasuhiro aoki": {
+      "name": "Yasuhiro Aoki",
+      "tags": [
+        "love across cultural differences",
+        "prejudice and acceptance",
+        "communication and coexistence",
+        "relationship expectations"
+      ]
+    },
+    "yôko kuno": {
+      "name": "Yôko Kuno",
+      "tags": [
+        "childhood grief",
+        "absent parents",
+        "friendship and unconventional care",
+        "healing and acceptance",
+        "abandonment and belonging"
+      ]
+    },
+    "yonfan": {
+      "name": "Yonfan",
+      "tags": [
+        "romantic longing and desire",
+        "queer identity",
+        "cultural memory",
+        "social and political change",
+        "youth and longing for connection"
+      ]
+    },
+    "yoshifumi kondō": {
+      "name": "Yoshifumi Kondō",
+      "tags": [
+        "adolescence and self-discovery",
+        "artistic ambition",
+        "first love",
+        "perseverance and creative growth",
+        "independence and identity"
+      ]
+    },
+    "yoshitoshi shinomiya": {
+      "name": "Yoshitoshi Shinomiya",
+      "tags": [
+        "family legacy and unresolved loss",
+        "artistic ambition",
+        "modernization and cultural heritage",
+        "environmental responsibility",
+        "intergenerational justice",
+        "community and change"
+      ]
+    },
+    "yoshiyuki momose": {
+      "name": "Yoshiyuki Momose",
+      "tags": [
+        "childhood imagination",
+        "friendship and loyalty",
+        "grief and loss",
+        "memory and forgetting",
+        "creative freedom",
+        "belonging"
+      ]
+    },
+    "yu shui": {
+      "name": "Yu Shui",
+      "tags": [
+        "underdogs and self-worth",
+        "friendship and teamwork",
+        "family",
+        "personal ambition",
+        "resisting hierarchy",
+        "authenticity and growth"
+      ]
+    },
+    "yuhei sakuragi": {
+      "name": "Yuhei Sakuragi",
+      "tags": [
+        "alternate identities",
+        "choice and responsibility",
+        "love and loyalty",
+        "survival across conflicting worlds",
+        "consequences of technological power"
+      ]
+    },
+    "yûsuke hirota": {
+      "name": "Yûsuke Hirota",
+      "tags": [
+        "curiosity and independent thinking",
+        "friendship across differences",
+        "social conformity and prejudice",
+        "grief and family",
+        "resistance to authoritarian control"
+      ]
+    },
+    "yutaro kubo": {
+      "name": "Yutaro Kubo",
+      "tags": [
+        "otherness and fear of difference",
+        "childhood vulnerability",
+        "chosen family and care",
+        "isolation and belonging",
+        "trust beyond appearances"
+      ]
+    },
+    "zabou breitman": {
+      "name": "Zabou Breitman",
+      "tags": [
+        "gender oppression",
+        "religious extremism",
+        "political violence",
+        "love under repression",
+        "solidarity and sacrifice",
+        "human dignity"
+      ]
+    },
+    "zach passero": {
+      "name": "Zach Passero",
+      "tags": [
+        "adolescent friendship",
+        "puberty and uncertainty",
+        "childhood fear and courage",
+        "trust and loyalty",
+        "coming of age"
+      ]
+    },
+    "zaven najjar": {
+      "name": "Zaven Najjar",
+      "tags": [
+        "child soldiers and conflict",
+        "childhood trauma",
+        "refugee displacement",
+        "survival and resilience",
+        "exploitation",
+        "dignity and hope"
+      ]
+    },
+    "zhang chun": {
+      "name": "Zhang Chun",
+      "tags": [
+        "love and sacrifice",
+        "moral duty and personal freedom",
+        "interconnectedness of life",
+        "consequences of choices",
+        "compassion",
+        "human relationship with nature"
+      ]
+    },
+    "zhigang yang": {
+      "name": "Zhigang Yang",
+      "tags": [
+        "family bonds and separation",
+        "childhood courage",
+        "resilience through adversity",
+        "folklore and cultural heritage",
+        "compassion and belonging"
+      ]
+    }
+  }
+}

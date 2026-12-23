@@ -22,6 +22,8 @@ import FilmEngageTracker from "@/components/FilmEngageTracker";
 import { usePathname } from "next/navigation";
 import { canAccessVibeSearch } from "@/lib/vibe-search-access.mjs";
 import { canAccessRatingDetail } from "@/lib/rating-detail-access.mjs";
+import { canAccessSimilarDirectors } from "@/lib/similar-directors-access.mjs";
+import { hasLikedHighFilmRating } from "@/lib/rating-onboarding";
 import { loadFilmRatingDetails } from "@/lib/film-profile-mutations";
 import type { FilmRatingDetail } from "@/lib/rating-detail";
 import type { QuickFilter } from "@/components/QuickFilters";
@@ -72,6 +74,7 @@ type CatalogSlice = {
   likeAnchor: CatalogLikeAnchor | null;
   awardWinningFilmIds: string[];
   loadError: string | null;
+  similarDirectorFilmIds: string[];
 };
 
 type CatalogApiPayload = {
@@ -82,6 +85,7 @@ type CatalogApiPayload = {
   awardWinningFilmIds?: string[];
   loadError?: string | null;
   scoresLastComputedAt?: string | null;
+  similarDirectorFilmIds?: string[];
 };
 
 type ListMediaFilter = "all" | MediaType;
@@ -147,6 +151,7 @@ function catalogSliceFromPayload(payload: CatalogApiPayload): CatalogSlice {
     likeAnchor: payload.likeAnchor ?? null,
     awardWinningFilmIds: payload.awardWinningFilmIds ?? [],
     loadError: payload.loadError ?? null,
+    similarDirectorFilmIds: payload.similarDirectorFilmIds ?? [],
   };
 }
 
@@ -246,6 +251,8 @@ type FilmsPageClientProps = {
     | "cross_from_live_action";
   /** Films catalog tab (live-action); gated, currently off for everyone. */
   showLiveActionTab?: boolean;
+  /** Film ids for the Similar directors catalog filter. */
+  similarDirectorFilmIds?: string[];
   /**
    * Suspense/route fallback: keep header + search/filters, skeleton cards only.
    */
@@ -282,6 +289,7 @@ export default function FilmsPageClient({
   mediaType: initialMediaType = MEDIA_TYPE.animation,
   sortParam: _unusedSortParam = "native",
   showLiveActionTab = false,
+  similarDirectorFilmIds: initialSimilarDirectorFilmIds = [],
   catalogPending = false,
 }: FilmsPageClientProps) {
   const pathname = usePathname() || "/";
@@ -363,6 +371,7 @@ export default function FilmsPageClient({
       likeAnchor: initialLikeAnchor,
       awardWinningFilmIds,
       loadError,
+      similarDirectorFilmIds: initialSimilarDirectorFilmIds,
     },
   }));
   const [catalogLoading, setCatalogLoading] = useState(false);
@@ -557,12 +566,14 @@ export default function FilmsPageClient({
         likeAnchor: initialLikeAnchor,
         awardWinningFilmIds,
         loadError,
+        similarDirectorFilmIds: initialSimilarDirectorFilmIds,
       },
     }));
   }, [
     initialMediaType,
     films,
     initialFreshTastePicks,
+    initialSimilarDirectorFilmIds,
     initialRankingMode,
     initialLikeAnchor,
     awardWinningFilmIds,
@@ -681,6 +692,33 @@ export default function FilmsPageClient({
     [scheduleCatalogRefreshAfterRating]
   );
 
+  const refreshSimilarDirectorFilmIds = useCallback(async () => {
+    if (!canAccessSimilarDirectors(auth?.email)) {
+      return;
+    }
+    try {
+      const response = await fetch("/api/similar-directors");
+      if (!response.ok) {
+        return;
+      }
+      const payload = (await response.json()) as { filmIds?: string[] };
+      const filmIds = Array.isArray(payload.filmIds) ? payload.filmIds : [];
+      setCatalogSlices((current) => {
+        const key = catalogSliceKey(MEDIA_TYPE.animation);
+        const slice = current[key];
+        if (!slice) {
+          return current;
+        }
+        return {
+          ...current,
+          [key]: { ...slice, similarDirectorFilmIds: filmIds },
+        };
+      });
+    } catch (error) {
+      console.error("[similar-directors] refresh failed", error);
+    }
+  }, [auth?.email]);
+
   const handleRatingChangeAndRefresh = useCallback(
     (filmId: string, rating: number | null) => {
       handleRatingChange(filmId, rating);
@@ -693,8 +731,13 @@ export default function FilmsPageClient({
         });
       }
       scheduleCatalogRefreshAfterRating();
+      void refreshSimilarDirectorFilmIds();
     },
-    [handleRatingChange, scheduleCatalogRefreshAfterRating]
+    [
+      handleRatingChange,
+      refreshSimilarDirectorFilmIds,
+      scheduleCatalogRefreshAfterRating,
+    ]
   );
 
   const handleTabChange = useCallback(
@@ -790,6 +833,7 @@ export default function FilmsPageClient({
   const catalogRankingMode = currentSlice?.rankingMode ?? initialRankingMode;
   const catalogAwardIds = currentSlice?.awardWinningFilmIds ?? [];
   const catalogLoadError = currentSlice?.loadError ?? loadError;
+  const similarDirectorFilmIds = currentSlice?.similarDirectorFilmIds ?? [];
 
   const libraryFilms = useMemo(() => {
     const byId = new Map<string, Film>();
@@ -863,6 +907,45 @@ export default function FilmsPageClient({
     }
     return ids;
   }, [catalogFilms, catalogFreshTastePicks]);
+
+  const similarDirectorsEnabled = useMemo(() => {
+    if (
+      !canAccessSimilarDirectors(auth?.email) ||
+      activeMedia !== MEDIA_TYPE.animation ||
+      !ratingsReady
+    ) {
+      return false;
+    }
+    return hasLikedHighFilmRating(filmRatings, {
+      filmIds: ratingOnboardingFilmIds,
+    });
+  }, [
+    activeMedia,
+    auth?.email,
+    filmRatings,
+    ratingOnboardingFilmIds,
+    ratingsReady,
+  ]);
+
+  useEffect(() => {
+    if (!ratingsReady) {
+      return;
+    }
+    if (activeQuickFilter === "similar-directors" && !similarDirectorsEnabled) {
+      setActiveQuickFilter(null);
+      syncCatalogUrl({
+        media: activeMedia,
+        filter: null,
+        like: catalogLikeParam,
+      });
+    }
+  }, [
+    activeMedia,
+    activeQuickFilter,
+    catalogLikeParam,
+    ratingsReady,
+    similarDirectorsEnabled,
+  ]);
 
   const listFilms = activeTab === "saved" ? savedFilms : watchedFilms;
   // ratingsReady covers both filmRatings and savedFilmIds — they load together
@@ -1047,6 +1130,8 @@ export default function FilmsPageClient({
                 : () => openAuthModal(authTriggerRef.current, "vibe_search")
             }
             showArchive={Boolean(auth)}
+            similarDirectorsEnabled={similarDirectorsEnabled}
+            similarDirectorFilmIds={similarDirectorFilmIds}
             filmsPending={catalogPending || catalogLoading}
             hero={
               showCatalogSubtitle
