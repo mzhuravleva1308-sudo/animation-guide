@@ -1391,6 +1391,8 @@ export default function FilmsPageClient({
         open={guestOnboardingOpen && showGuestOnboarding && !modalOpen}
         films={guestOnboardingFilms}
         likedFilmIds={guestOnboardingLikedIds}
+        analyticsSource="homepage"
+        analyticsSourcePath="/"
         step={guestOnboardingStep}
         recommendationFilms={guestOnboardingMoreLikeFilms}
         recommendationAnchorTitle={guestOnboardingMoreLikeTitle}

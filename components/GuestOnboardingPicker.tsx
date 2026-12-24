@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Heart, Search, X } from "lucide-react";
 import FilmTrailerButton from "@/components/FilmTrailerButton";
+import { captureAnalyticsEvent } from "@/lib/analytics";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { filmSearchConstants } from "@/lib/film-search.mjs";
 import { lockBodyScroll } from "@/lib/modal-body-scroll-lock";
@@ -21,6 +22,8 @@ type GuestOnboardingPickerProps = {
   onMore: () => void;
   onBack?: () => void;
   onClose: () => void;
+  analyticsSource?: "homepage" | "article";
+  analyticsSourcePath?: string;
 };
 
 type FilmSearchResponse = {
@@ -38,11 +41,17 @@ function GuestOnboardingPosterButton({
   film,
   liked,
   showTitle,
+  fromSearch,
+  analyticsSource,
+  analyticsSourcePath,
   onToggleFilm,
 }: {
   film: Film;
   liked: boolean;
   showTitle: boolean;
+  fromSearch: boolean;
+  analyticsSource?: "homepage" | "article";
+  analyticsSourcePath?: string;
   onToggleFilm: (filmId: string) => void;
 }) {
   const posterUrl = getFilmPosterUrl(film);
@@ -50,7 +59,20 @@ function GuestOnboardingPosterButton({
   return (
     <button
       type="button"
-      onClick={() => onToggleFilm(film.id)}
+      onClick={() => {
+        const nextLiked = !liked;
+        captureAnalyticsEvent("guest_onboarding_poster_clicked", {
+          film_id: film.id,
+          film_title: film.title,
+          liked: nextLiked,
+          source: analyticsSource ?? null,
+          source_path: analyticsSourcePath ?? null,
+          guide_path:
+            analyticsSource === "article" ? analyticsSourcePath ?? null : null,
+          from_search: fromSearch,
+        });
+        onToggleFilm(film.id);
+      }}
       aria-pressed={liked}
       aria-label={liked ? `Unlike ${film.title}` : `Like ${film.title}`}
       className={`group relative block w-full overflow-hidden rounded-[14px] bg-[#f3f1f8] text-left outline-none ring-offset-2 transition focus-visible:ring-2 focus-visible:ring-[#6d5bb5] ${
@@ -111,6 +133,8 @@ export default function GuestOnboardingPicker({
   onMore,
   onBack,
   onClose,
+  analyticsSource,
+  analyticsSourcePath,
 }: GuestOnboardingPickerProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -428,6 +452,9 @@ export default function GuestOnboardingPicker({
                     film={film}
                     liked={likedFilmIds.has(film.id)}
                     showTitle={isSearchActive}
+                    fromSearch={isSearchActive}
+                    analyticsSource={analyticsSource}
+                    analyticsSourcePath={analyticsSourcePath}
                     onToggleFilm={onToggleFilm}
                   />
                 </li>

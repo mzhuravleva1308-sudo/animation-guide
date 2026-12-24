@@ -251,6 +251,8 @@ export default function ArticleTasteOnboarding({
         open={open && !modalOpen}
         films={pickerFilms}
         likedFilmIds={likedFilmIds}
+        analyticsSource="article"
+        analyticsSourcePath={guidePath}
         step={step}
         recommendationFilms={moreLikeFilms}
         recommendationAnchorTitle={moreLikeTitle}
