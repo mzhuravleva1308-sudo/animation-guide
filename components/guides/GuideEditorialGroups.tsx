@@ -20,7 +20,7 @@ import { useRatingOnboarding } from "@/lib/use-rating-onboarding";
 import { MEDIA_TYPE } from "@/lib/media-type";
 import type { AuthRequiredAction } from "@/lib/auth/auth-modal-copy";
 import { Film } from "@/types/film";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 export type GuideEditorialCatalogItem = {
   kind?: "catalog";
@@ -93,6 +93,11 @@ type GuideEditorialGroupsProps = {
   ) => void;
   onAuthRequired?: (action: AuthRequiredAction) => void;
   currentGuidePath?: string;
+  /** Insert a node after this 0-based group index. */
+  afterGroupIndex?: number | null;
+  /** When set, insert after this 0-based item inside `afterGroupIndex`. */
+  afterItemIndex?: number | null;
+  afterGroup?: ReactNode;
 };
 
 function isShortItem(item: GuideEditorialItem): item is GuideShortFilmItem {
@@ -155,6 +160,9 @@ export default function GuideEditorialGroups({
   onRatingChange,
   onAuthRequired,
   currentGuidePath,
+  afterGroupIndex = null,
+  afterItemIndex = null,
+  afterGroup = null,
 }: GuideEditorialGroupsProps) {
   // Taste unlock is account-wide: do not scope to films on this page only,
   // or logged-in users with an existing profile still see "start shaping…".
@@ -220,9 +228,24 @@ export default function GuideEditorialGroups({
           );
         };
 
+        const insertAfterItem = (itemIndex: number) => {
+          if (
+            !afterGroup ||
+            afterGroupIndex !== groupIndex ||
+            afterItemIndex !== itemIndex
+          ) {
+            return;
+          }
+          flushCards();
+          rendered.push(
+            <div key={`after-item-${groupIndex}-${itemIndex}`}>{afterGroup}</div>
+          );
+        };
+
         group.items.forEach((item, itemIndex) => {
           if (isGuideCardItem(item)) {
             pendingCards.push(item);
+            insertAfterItem(itemIndex);
             return;
           }
 
@@ -248,6 +271,7 @@ export default function GuideEditorialGroups({
                 ))}
               </div>
             );
+            insertAfterItem(itemIndex);
             return;
           }
 
@@ -258,6 +282,7 @@ export default function GuideEditorialGroups({
                 item={item}
               />
             );
+            insertAfterItem(itemIndex);
             return;
           }
 
@@ -269,6 +294,7 @@ export default function GuideEditorialGroups({
                 guidePath={currentGuidePath}
               />
             );
+            insertAfterItem(itemIndex);
             return;
           }
 
@@ -315,6 +341,7 @@ export default function GuideEditorialGroups({
                 {card}
               </div>
             );
+            insertAfterItem(itemIndex);
             return;
           }
 
@@ -370,61 +397,68 @@ export default function GuideEditorialGroups({
               {card}
             </div>
           );
+          insertAfterItem(itemIndex);
         });
 
         flushCards();
 
         return (
-          <section
-            key={heading || `group-${groupIndex}`}
-            id={heading ? sectionIdFromHeading(heading) : undefined}
-            className={
-              showGroupHeader
-                ? `grid scroll-mt-8 ${hideSectionIndex ? "gap-4" : "gap-6"}`
-                : "grid"
-            }
-          >
-            {showGroupHeader ? (
-              <div>
-                {hideSectionIndex ? null : (
-                  <p className="mb-2 text-[11px] font-semibold tracking-[0.22em] text-[#B1A9D9]">
-                    {String(groupIndex + 1).padStart(2, "0")}
-                  </p>
-                )}
-                <h2
-                  className={
-                    hideSectionIndex
-                      ? `${GUIDE_DISPLAY_H2_CLASS} !text-[#1c1916]`
-                      : GUIDE_DISPLAY_H2_CLASS
-                  }
-                >
-                  {heading}
-                </h2>
-                {description ? (
-                  <div
-                    className={`${hideSectionIndex ? "mt-2 max-w-[58rem] space-y-3" : `mt-3 space-y-3 ${GUIDE_PROSE_CLASS}`}`}
+          <Fragment key={heading || `group-${groupIndex}`}>
+            <section
+              id={heading ? sectionIdFromHeading(heading) : undefined}
+              className={
+                showGroupHeader
+                  ? `grid scroll-mt-8 ${hideSectionIndex ? "gap-4" : "gap-6"}`
+                  : "grid"
+              }
+            >
+              {showGroupHeader ? (
+                <div>
+                  {hideSectionIndex ? null : (
+                    <p className="mb-2 text-[11px] font-semibold tracking-[0.22em] text-[#B1A9D9]">
+                      {String(groupIndex + 1).padStart(2, "0")}
+                    </p>
+                  )}
+                  <h2
+                    className={
+                      hideSectionIndex
+                        ? `${GUIDE_DISPLAY_H2_CLASS} !text-[#1c1916]`
+                        : GUIDE_DISPLAY_H2_CLASS
+                    }
                   >
-                    {description.split(/\n\n+/).map((paragraph) => (
-                      <p
-                        key={paragraph.slice(0, 24)}
-                        className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
-                      >
-                        <GuideProseText
-                          text={paragraph}
-                          guidePath={currentGuidePath}
-                        />
-                      </p>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-            {rendered.length > 0 ? (
-              <div className={`grid ${hideSectionIndex ? "gap-5" : "gap-8"}`}>
-                {rendered}
-              </div>
-            ) : null}
-          </section>
+                    {heading}
+                  </h2>
+                  {description ? (
+                    <div
+                      className={`${hideSectionIndex ? "mt-2 max-w-[58rem] space-y-3" : `mt-3 space-y-3 ${GUIDE_PROSE_CLASS}`}`}
+                    >
+                      {description.split(/\n\n+/).map((paragraph) => (
+                        <p
+                          key={paragraph.slice(0, 24)}
+                          className="font-sans text-[16px] font-normal leading-[1.65] text-[#4a4b5c] antialiased [font-synthesis:none]"
+                        >
+                          <GuideProseText
+                            text={paragraph}
+                            guidePath={currentGuidePath}
+                          />
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+              {rendered.length > 0 ? (
+                <div className={`grid ${hideSectionIndex ? "gap-5" : "gap-8"}`}>
+                  {rendered}
+                </div>
+              ) : null}
+            </section>
+            {afterGroup &&
+            afterGroupIndex === groupIndex &&
+            afterItemIndex == null
+              ? afterGroup
+              : null}
+          </Fragment>
         );
       })}
     </div>

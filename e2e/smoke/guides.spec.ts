@@ -93,13 +93,31 @@ test.describe("Films like Flow guide", () => {
     await expect(
       page.getByRole("link", { name: "Explore more like Flow" })
     ).toHaveCount(0);
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
+    await expect(
+      page.getByText("Like this list? Let's make it more personal.")
+    ).toBeVisible();
+    await expect(
+      page.getByText("Rate a few films to discover animation picked for you.")
+    ).toBeVisible();
     await expect(
       page.getByText("Finding great animation is one thing.")
     ).toBeVisible();
-    await expect(
-      page.getByText("Finding what you'll love is another.")
-    ).toBeVisible();
+    const tasteCtaBox = await page
+      .locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+      .boundingBox();
+    const travellingHeadingBox = await page
+      .getByRole("heading", {
+        level: 2,
+        name: "If you wanted to keep travelling",
+      })
+      .boundingBox();
+    expect(tasteCtaBox?.y ?? 0).toBeLessThan(travellingHeadingBox?.y ?? 0);
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",
       "/guides"
@@ -173,9 +191,19 @@ test.describe("Films like Flow guide", () => {
   }) => {
     await page.goto(PATH);
 
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
-    await expect(page.getByTestId("article-taste-cta-get-started")).toBeEnabled();
-    await page.getByTestId("article-taste-cta-get-started").click();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
+    const inlineCta = page.locator(
+      '[data-testid="article-taste-cta"][data-variant="inline"]'
+    );
+    await expect(
+      inlineCta.getByTestId("article-taste-cta-get-started")
+    ).toBeEnabled();
+    await inlineCta.getByTestId("article-taste-cta-get-started").click();
     await expect(page.getByTestId("guest-onboarding-picker")).toBeVisible();
     await expect(
       page.getByTestId("guest-onboarding-poster").first()
@@ -258,7 +286,15 @@ test.describe("Films like Coraline guide", () => {
     }
     await expect(page.getByTestId("guide-personal-note")).toHaveCount(0);
     await expect(page.getByTestId("guide-cta")).toHaveCount(0);
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
+    await expect(
+      page.getByText("Like this list? Let's make it more personal.")
+    ).toBeVisible();
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",
       "/guides"
@@ -391,7 +427,12 @@ test.describe("Beautiful animated films guide", () => {
     await expect(page.getByTestId("guide-anchor-poster")).toHaveCount(0);
     await expect(page.getByTestId("guide-personal-note")).toHaveCount(0);
     await expect(page.getByTestId("guide-cta")).toHaveCount(0);
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",
       "/guides"
@@ -515,7 +556,12 @@ test.describe("Strange festival animated movies guide", () => {
     await expect(page.getByTestId("guide-anchor-poster")).toHaveCount(0);
     await expect(page.getByTestId("guide-personal-note")).toHaveCount(0);
     await expect(page.getByTestId("guide-cta")).toHaveCount(0);
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",
       "/guides"
@@ -639,7 +685,12 @@ test.describe("Animation styles guide", () => {
     await expect(page.getByTestId("guide-anchor-poster")).toHaveCount(0);
     await expect(page.getByTestId("guide-personal-note")).toHaveCount(0);
     await expect(page.getByTestId("guide-cta")).toHaveCount(0);
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",
       "/guides"
@@ -767,7 +818,12 @@ test.describe("Indie animated movies beyond studios guide", () => {
     await expect(page.getByTestId("guide-anchor-poster")).toHaveCount(0);
     await expect(page.getByTestId("guide-personal-note")).toHaveCount(0);
     await expect(page.getByTestId("guide-cta")).toHaveCount(0);
-    await expect(page.getByTestId("article-taste-cta")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="inline"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid="article-taste-cta"][data-variant="banner"]')
+    ).toBeVisible();
     await expect(page.getByTestId("guide-section-link")).toHaveAttribute(
       "href",
       "/guides"

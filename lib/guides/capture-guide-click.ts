@@ -7,6 +7,7 @@ type GuideClickProps = {
   label?: string;
   filmId?: string;
   filmTitle?: string;
+  ctaPlacement?: "inline" | "banner";
 };
 
 /**
@@ -19,6 +20,7 @@ export function captureGuideClick({
   label,
   filmId,
   filmTitle,
+  ctaPlacement,
 }: GuideClickProps): void {
   captureAnalyticsEvent("guide_nav_clicked", {
     guide_path: guidePath,
@@ -28,5 +30,6 @@ export function captureGuideClick({
     label: label ?? null,
     film_id: filmId ?? null,
     film_title: filmTitle ?? null,
+    cta_placement: ctaPlacement ?? null,
   });
 }

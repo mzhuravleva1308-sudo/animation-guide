@@ -24,6 +24,7 @@ type GuestOnboardingPickerProps = {
   onClose: () => void;
   analyticsSource?: "homepage" | "article";
   analyticsSourcePath?: string;
+  analyticsCtaPlacement?: "inline" | "banner" | null;
 };
 
 type FilmSearchResponse = {
@@ -44,6 +45,7 @@ function GuestOnboardingPosterButton({
   fromSearch,
   analyticsSource,
   analyticsSourcePath,
+  analyticsCtaPlacement,
   onToggleFilm,
 }: {
   film: Film;
@@ -52,6 +54,7 @@ function GuestOnboardingPosterButton({
   fromSearch: boolean;
   analyticsSource?: "homepage" | "article";
   analyticsSourcePath?: string;
+  analyticsCtaPlacement?: "inline" | "banner" | null;
   onToggleFilm: (filmId: string) => void;
 }) {
   const posterUrl = getFilmPosterUrl(film);
@@ -69,6 +72,7 @@ function GuestOnboardingPosterButton({
           source_path: analyticsSourcePath ?? null,
           guide_path:
             analyticsSource === "article" ? analyticsSourcePath ?? null : null,
+          cta_placement: analyticsCtaPlacement ?? null,
           from_search: fromSearch,
         });
         onToggleFilm(film.id);
@@ -135,6 +139,7 @@ export default function GuestOnboardingPicker({
   onClose,
   analyticsSource,
   analyticsSourcePath,
+  analyticsCtaPlacement = null,
 }: GuestOnboardingPickerProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -455,6 +460,7 @@ export default function GuestOnboardingPicker({
                     fromSearch={isSearchActive}
                     analyticsSource={analyticsSource}
                     analyticsSourcePath={analyticsSourcePath}
+                    analyticsCtaPlacement={analyticsCtaPlacement}
                     onToggleFilm={onToggleFilm}
                   />
                 </li>

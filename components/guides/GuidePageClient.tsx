@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import ArticleTasteOnboarding from "@/components/ArticleTasteOnboarding";
+import ArticleTasteOnboarding, {
+  ArticleTasteOnboardingCta,
+} from "@/components/ArticleTasteOnboarding";
 import CatalogFilmCount from "@/components/CatalogFilmCount";
 import EmailAuthModal from "@/components/EmailAuthModal";
 import FestivalYearSwitcher, {
@@ -34,7 +36,11 @@ import SiteFooter from "@/components/SiteFooter";
 import { listTechniqueFiltersPresentOnFilms } from "@/lib/animation-technique-filters.mjs";
 import { getAwardFestivalFiltersForFilms } from "@/lib/award-festival-filters.mjs";
 import { getFilmPosterUrl } from "@/lib/film-poster";
-import { shouldShowArticleTasteCta } from "@/lib/article-taste-cta";
+import {
+  articleTasteCtaPlacement,
+  articleTasteInlineCtaCopy,
+  shouldShowArticleTasteCta,
+} from "@/lib/article-taste-cta";
 import { captureGuideClick } from "@/lib/guides/capture-guide-click";
 import {
   filterCatalogFilterGuideGroups,
@@ -245,6 +251,9 @@ export default function GuidePageClient({
       filmRatings,
       ratingsReady,
     });
+  const tasteCtaPlacement = showArticleTasteCta
+    ? articleTasteCtaPlacement(visibleGroups)
+    : null;
   const discoveryHero = content.discoveryHero
     ? { ...content.discoveryHero, h1: content.h1 }
     : null;
@@ -478,6 +487,16 @@ export default function GuidePageClient({
           onRatingChange={handleRatingChange}
           onAuthRequired={auth ? undefined : handleAuthRequired}
           currentGuidePath={postAuthPath}
+          afterGroupIndex={tasteCtaPlacement?.groupIndex ?? null}
+          afterItemIndex={tasteCtaPlacement?.itemIndex ?? null}
+          afterGroup={
+            showArticleTasteCta ? (
+              <ArticleTasteOnboardingCta
+                variant="inline"
+                copy={articleTasteInlineCtaCopy(content)}
+              />
+            ) : null
+          }
         />
       ) : null}
 
@@ -498,14 +517,7 @@ export default function GuidePageClient({
 
       <div className={`mt-8 ${GUIDE_PROSE_CLASS}`}>
         {showArticleTasteCta ? (
-          <ArticleTasteOnboarding
-            auth={auth}
-            autoLikeFilm={anchorFilm}
-            guidePath={postAuthPath}
-            modalOpen={modalOpen}
-            onRatingChange={handleRatingChange}
-            openAuthModal={openAuthModal}
-          />
+          <ArticleTasteOnboardingCta variant="banner" />
         ) : null}
         <div className="mt-10" data-testid="guide-related">
           <p className="font-sans text-[15px] font-medium leading-[1.65] text-[#1A1B2E] antialiased [font-synthesis:none]">
@@ -570,9 +582,24 @@ export default function GuidePageClient({
     </main>
   );
 
+  const withOnboarding = showArticleTasteCta ? (
+    <ArticleTasteOnboarding
+      auth={auth}
+      autoLikeFilm={anchorFilm}
+      guidePath={postAuthPath}
+      modalOpen={modalOpen}
+      onRatingChange={handleRatingChange}
+      openAuthModal={openAuthModal}
+    >
+      {page}
+    </ArticleTasteOnboarding>
+  ) : (
+    page
+  );
+
   if (!discoveryHero) {
-    return page;
+    return withOnboarding;
   }
 
-  return <div className="min-h-full bg-[#f7f2ea]">{page}</div>;
+  return <div className="min-h-full bg-[#f7f2ea]">{withOnboarding}</div>;
 }

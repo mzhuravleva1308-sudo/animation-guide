@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import ArticleTasteCta from "@/components/ArticleTasteCta";
 import GuestOnboardingPicker from "@/components/GuestOnboardingPicker";
@@ -27,17 +36,34 @@ type CatalogApiPayload = {
   films?: Film[];
 };
 
+type ArticleTasteInlineCopy = {
+  heading: string;
+  body: string;
+  ctaLabel: string;
+};
+
 type ArticleTasteOnboardingProps = {
   auth: AuthUserSummary | null;
   guidePath: string;
   modalOpen: boolean;
   autoLikeFilm?: Film | null;
+  children: ReactNode;
   onRatingChange: (filmId: string, rating: number | null) => void;
   openAuthModal: (
     restoreFocus?: HTMLElement | null,
     reason?: AuthModalReason
   ) => void;
 };
+
+type ArticleTasteCtaPlacement = "inline" | "banner";
+
+type ArticleTasteOnboardingContextValue = {
+  canStart: boolean;
+  start: (placement: ArticleTasteCtaPlacement) => void;
+};
+
+const ArticleTasteOnboardingContext =
+  createContext<ArticleTasteOnboardingContextValue | null>(null);
 
 async function fetchAnimationCatalogFilms(): Promise<Film[]> {
   const response = await fetch(`/api/catalog?media=${MEDIA_TYPE.animation}`);
@@ -48,11 +74,34 @@ async function fetchAnimationCatalogFilms(): Promise<Film[]> {
   return payload.films ?? [];
 }
 
+export function ArticleTasteOnboardingCta({
+  variant = "banner",
+  copy,
+}: {
+  variant?: "banner" | "inline";
+  copy?: ArticleTasteInlineCopy;
+}) {
+  const onboarding = useContext(ArticleTasteOnboardingContext);
+  if (!onboarding) {
+    return null;
+  }
+
+  return (
+    <ArticleTasteCta
+      variant={variant}
+      copy={copy}
+      disabled={!onboarding.canStart}
+      onGetStarted={() => onboarding.start(variant)}
+    />
+  );
+}
+
 export default function ArticleTasteOnboarding({
   auth,
   guidePath,
   modalOpen,
   autoLikeFilm = null,
+  children,
   onRatingChange,
   openAuthModal,
 }: ArticleTasteOnboardingProps) {
@@ -60,6 +109,8 @@ export default function ArticleTasteOnboarding({
   const [catalogFilms, setCatalogFilms] = useState<Film[]>([]);
   const [catalogReady, setCatalogReady] = useState(false);
   const [open, setOpen] = useState(false);
+  const [ctaPlacement, setCtaPlacement] =
+    useState<ArticleTasteCtaPlacement | null>(null);
   const [likedFilmIds, setLikedFilmIds] = useState<Set<string>>(
     () => new Set()
   );
@@ -197,55 +248,72 @@ export default function ArticleTasteOnboarding({
     setMoreLikeLoading(false);
   }, []);
 
+  const start = useCallback((placement: ArticleTasteCtaPlacement) => {
+    const autoLikeId = resolvedAutoLikeFilm?.id?.trim() ?? "";
+    setCtaPlacement(placement);
+    setStep("pick");
+    setMoreLikeFilms([]);
+    setMoreLikeTitle(null);
+    setMoreLikeLoading(false);
+    setLikedFilmIds((current) => {
+      if (!autoLikeId) {
+        return current;
+      }
+      const next = new Set(current);
+      next.add(autoLikeId);
+      return next;
+    });
+    setOpen(true);
+    void loadNeighbors();
+    if (autoLikeId) {
+      const nextLiked = new Set(likedFilmIds);
+      nextLiked.add(autoLikeId);
+      void loadNeighbors().then((neighbors) => {
+        const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
+          catalogFilms,
+          autoLikeId,
+          nextLiked,
+          neighbors
+        );
+        if (
+          presaved.length < GUEST_ONBOARDING_MORE_LIKE_COUNT &&
+          resolvedAutoLikeFilm?.title
+        ) {
+          prefetchLikeAnchor(resolvedAutoLikeFilm.title);
+        }
+      });
+    }
+    captureGuideClick({
+      guidePath,
+      target: "taste_cta",
+      label: "Discover more of what you love",
+      ctaPlacement: placement,
+    });
+    captureAnalyticsEvent("guest_onboarding_started", {
+      source: "article",
+      guide_path: guidePath,
+      cta_placement: placement,
+    });
+  }, [
+    catalogFilms,
+    guidePath,
+    likedFilmIds,
+    loadNeighbors,
+    prefetchLikeAnchor,
+    resolvedAutoLikeFilm,
+  ]);
+
+  const contextValue = useMemo(
+    () => ({
+      canStart: catalogReady && pickerFilms.length > 0,
+      start,
+    }),
+    [catalogReady, pickerFilms.length, start]
+  );
+
   return (
-    <>
-      <ArticleTasteCta
-        disabled={!catalogReady || pickerFilms.length === 0}
-        onGetStarted={() => {
-          const autoLikeId = resolvedAutoLikeFilm?.id?.trim() ?? "";
-          setStep("pick");
-          setMoreLikeFilms([]);
-          setMoreLikeTitle(null);
-          setMoreLikeLoading(false);
-          setLikedFilmIds((current) => {
-            if (!autoLikeId) {
-              return current;
-            }
-            const next = new Set(current);
-            next.add(autoLikeId);
-            return next;
-          });
-          setOpen(true);
-          void loadNeighbors();
-          if (autoLikeId) {
-            const nextLiked = new Set(likedFilmIds);
-            nextLiked.add(autoLikeId);
-            void loadNeighbors().then((neighbors) => {
-              const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-                catalogFilms,
-                autoLikeId,
-                nextLiked,
-                neighbors
-              );
-              if (
-                presaved.length < GUEST_ONBOARDING_MORE_LIKE_COUNT &&
-                resolvedAutoLikeFilm?.title
-              ) {
-                prefetchLikeAnchor(resolvedAutoLikeFilm.title);
-              }
-            });
-          }
-          captureGuideClick({
-            guidePath,
-            target: "taste_cta",
-            label: "Discover more of what you love",
-          });
-          captureAnalyticsEvent("guest_onboarding_started", {
-            source: "article",
-            guide_path: guidePath,
-          });
-        }}
-      />
+    <ArticleTasteOnboardingContext.Provider value={contextValue}>
+      {children}
 
       <GuestOnboardingPicker
         open={open && !modalOpen}
@@ -253,6 +321,7 @@ export default function ArticleTasteOnboarding({
         likedFilmIds={likedFilmIds}
         analyticsSource="article"
         analyticsSourcePath={guidePath}
+        analyticsCtaPlacement={ctaPlacement}
         step={step}
         recommendationFilms={moreLikeFilms}
         recommendationAnchorTitle={moreLikeTitle}
@@ -298,6 +367,8 @@ export default function ArticleTasteOnboarding({
             captureAnalyticsEvent("guest_onboarding_likes_saved", {
               liked_count: pending.filmIds.length,
               source: "article",
+              guide_path: guidePath,
+              cta_placement: ctaPlacement,
             });
 
             const anchorId = pickGuestOnboardingMoreLikeAnchorId(likedFilmIds);
@@ -382,6 +453,6 @@ export default function ArticleTasteOnboarding({
         }}
         onClose={resetFlow}
       />
-    </>
+    </ArticleTasteOnboardingContext.Provider>
   );
 }
