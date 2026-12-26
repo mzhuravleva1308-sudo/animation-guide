@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CircleCheck, LoaderCircle } from "lucide-react";
-import type { PersonalRankingStatus as PersonalRankingStatusValue } from "@/lib/personal-ranking-status.mjs";
-
-const UPDATED_STATUS_VISIBLE_MS = 30_000;
+import {
+  personalRankingUpdatedStorageKey,
+  readPersonalRankingUpdatedRecord,
+  remainingPersonalRankingUpdatedMs,
+  writePersonalRankingUpdatedRecord,
+  type PersonalRankingStatus as PersonalRankingStatusValue,
+} from "@/lib/personal-ranking-status.mjs";
 
 type PersonalRankingStatusProps = {
   status: PersonalRankingStatusValue;
+  profileId?: string | null;
+  rankingGeneration?: string | null;
 };
 
 function isStatusSeen(node: HTMLElement) {
@@ -19,20 +25,57 @@ function isStatusSeen(node: HTMLElement) {
   return rect.bottom > 0 && rect.top < window.innerHeight && rect.height > 0;
 }
 
+function readStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function subscribeToUpdatedBannerStorage(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  return () => window.removeEventListener("storage", onStoreChange);
+}
+
+function isUpdatedBannerDismissed(storageKey: string | null) {
+  if (!storageKey) {
+    return false;
+  }
+  const record = readPersonalRankingUpdatedRecord(readStorage(), storageKey);
+  return remainingPersonalRankingUpdatedMs(record) <= 0;
+}
+
 export default function PersonalRankingStatus({
   status,
+  profileId = null,
+  rankingGeneration = null,
 }: PersonalRankingStatusProps) {
   const updatedRef = useRef<HTMLDivElement>(null);
-  const [trackedStatus, setTrackedStatus] = useState(status);
+  const storageKey = personalRankingUpdatedStorageKey(
+    profileId,
+    rankingGeneration
+  );
+  const storedDismissed = useSyncExternalStore(
+    subscribeToUpdatedBannerStorage,
+    () => isUpdatedBannerDismissed(storageKey),
+    () => true
+  );
+  const [trackedKey, setTrackedKey] = useState(
+    `${status}:${storageKey ?? ""}`
+  );
   const [updatedHidden, setUpdatedHidden] = useState(false);
 
-  if (trackedStatus !== status) {
-    setTrackedStatus(status);
+  const nextKey = `${status}:${storageKey ?? ""}`;
+  if (trackedKey !== nextKey) {
+    setTrackedKey(nextKey);
     setUpdatedHidden(false);
   }
 
+  const hidden = storedDismissed || updatedHidden;
+
   useEffect(() => {
-    if (status !== "updated" || updatedHidden) {
+    if (status !== "updated" || hidden) {
       return;
     }
 
@@ -44,14 +87,43 @@ export default function PersonalRankingStatus({
     let hideTimer: number | undefined;
     let seen = false;
 
+    const persistSeen = (seenAt: number) => {
+      writePersonalRankingUpdatedRecord(readStorage(), storageKey, {
+        seenAt,
+        dismissed: false,
+      });
+    };
+
+    const persistDismissed = (seenAt: number | null) => {
+      writePersonalRankingUpdatedRecord(readStorage(), storageKey, {
+        seenAt,
+        dismissed: true,
+      });
+      setUpdatedHidden(true);
+    };
+
     const startHideTimer = () => {
       if (seen) {
         return;
       }
       seen = true;
+      const existing = readPersonalRankingUpdatedRecord(
+        readStorage(),
+        storageKey
+      );
+      const seenAt = existing.seenAt ?? Date.now();
+      persistSeen(seenAt);
+      const remaining = remainingPersonalRankingUpdatedMs({
+        seenAt,
+        dismissed: existing.dismissed,
+      });
+      if (remaining <= 0) {
+        persistDismissed(seenAt);
+        return;
+      }
       hideTimer = window.setTimeout(() => {
-        setUpdatedHidden(true);
-      }, UPDATED_STATUS_VISIBLE_MS);
+        persistDismissed(seenAt);
+      }, remaining);
     };
 
     const maybeStartHideTimer = () => {
@@ -91,7 +163,7 @@ export default function PersonalRankingStatus({
         window.clearTimeout(hideTimer);
       }
     };
-  }, [status, updatedHidden]);
+  }, [status, hidden, storageKey]);
 
   if (status === "updating") {
     return (
@@ -117,7 +189,7 @@ export default function PersonalRankingStatus({
     );
   }
 
-  if (updatedHidden) {
+  if (hidden) {
     return null;
   }
 

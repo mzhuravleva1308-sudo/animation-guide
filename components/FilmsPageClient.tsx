@@ -42,7 +42,11 @@ import { captureAnalyticsEvent } from "@/lib/analytics";
 import { canAccessRatingDetail } from "@/lib/rating-detail-access.mjs";
 import { canAccessSimilarDirectors } from "@/lib/similar-directors-access.mjs";
 import { hasLikedHighFilmRating } from "@/lib/rating-onboarding";
-import { resolvePersonalRankingStatus } from "@/lib/personal-ranking-status.mjs";
+import {
+  buildPersonalRankingGeneration,
+  resolvePersonalRankingStatus,
+  scoresCoverCurrentRatings,
+} from "@/lib/personal-ranking-status.mjs";
 import { loadFilmRatingDetails } from "@/lib/film-profile-mutations";
 import type { FilmRatingDetail } from "@/lib/rating-detail";
 import type { QuickFilter } from "@/components/QuickFilters";
@@ -114,15 +118,15 @@ type CatalogApiPayload = {
   loadError?: string | null;
   scoresLastComputedAt?: string | null;
   scoreRebuildPending?: boolean;
+  singleLikeRankingReady?: boolean;
   similarDirectorFilmIds?: string[];
   similarDirectorMatchesByFilmId?: Record<string, SimilarDirectorMatch>;
 };
 
 type ListMediaFilter = "all" | MediaType;
 
-/** Score jobs debounce 60s, then cron/worker can take another 1–2 min. */
-const SCORE_CATALOG_REFRESH_INITIAL_MS = 70_000;
-const SCORE_CATALOG_REFRESH_POLL_MS = 15_000;
+/** Keep polling while scores or the rebuild job are still catching up. */
+const SCORE_CATALOG_REFRESH_POLL_MS = 3_000;
 const SCORE_CATALOG_REFRESH_DEADLINE_MS = 4 * 60_000;
 
 function catalogSliceKey(media: MediaType): string {
@@ -271,6 +275,8 @@ type FilmsPageClientProps = {
   scoresLastComputedAt?: string | null;
   /** True while a rating-triggered score rebuild is queued or running. */
   scoreRebuildPending?: boolean;
+  /** True when one liked film is already ranked from Movies like orders. */
+  singleLikeRankingReady?: boolean;
   /** Public catalog freshness label, e.g. "Catalog updated March 2026". */
   catalogUpdatedLabel?: string | null;
   /** Short freshness next to film count, e.g. "Updated Mar 2026". */
@@ -320,6 +326,7 @@ export default function FilmsPageClient({
   initialSavedAtMs,
   scoresLastComputedAt = null,
   scoreRebuildPending = false,
+  singleLikeRankingReady = false,
   catalogUpdatedLabel = null,
   catalogUpdatedShortLabel = null,
   mediaType: initialMediaType = MEDIA_TYPE.animation,
@@ -396,6 +403,8 @@ export default function FilmsPageClient({
   >(null);
   const [scoreRebuildPendingState, setScoreRebuildPendingState] =
     useState(scoreRebuildPending);
+  const [singleLikeRankingReadyState, setSingleLikeRankingReadyState] =
+    useState(singleLikeRankingReady);
   const [ratingDetails, setRatingDetails] = useState<
     Record<string, FilmRatingDetail>
   >({});
@@ -438,7 +447,13 @@ export default function FilmsPageClient({
   const catalogSlicesRef = useRef(catalogSlices);
   catalogSlicesRef.current = catalogSlices;
   const scoresLastComputedAtRef = useRef(scoresLastComputedAtState);
+  const scoreRebuildPendingRef = useRef(scoreRebuildPendingState);
+  const singleLikeRankingReadyRef = useRef(singleLikeRankingReadyState);
+  const filmRatingsRef = useRef(filmRatings);
+  const ratingUpdatedAtMsRef = useRef(ratingUpdatedAtMs);
   const scoresPollTimeoutsRef = useRef<number[]>([]);
+  filmRatingsRef.current = filmRatings;
+  ratingUpdatedAtMsRef.current = ratingUpdatedAtMs;
 
   const applyCatalogPayload = useCallback(
     (
@@ -464,7 +479,12 @@ export default function FilmsPageClient({
       scoresLastComputedAtRef.current = nextComputedAt;
       setScoresLastComputedAtState(nextComputedAt);
       if (typeof payload.scoreRebuildPending === "boolean") {
+        scoreRebuildPendingRef.current = payload.scoreRebuildPending;
         setScoreRebuildPendingState(payload.scoreRebuildPending);
+      }
+      if (typeof payload.singleLikeRankingReady === "boolean") {
+        singleLikeRankingReadyRef.current = payload.singleLikeRankingReady;
+        setSingleLikeRankingReadyState(payload.singleLikeRankingReady);
       }
       return slice;
     },
@@ -725,44 +745,40 @@ export default function FilmsPageClient({
     }
 
     setScoreRefreshRequestedAtMs(Date.now());
-    clearScoresCatalogPoll();
-    const previousComputedAt = scoresLastComputedAtRef.current;
-    const deadline = Date.now() + SCORE_CATALOG_REFRESH_DEADLINE_MS;
+  }, [auth]);
 
-    const poll = async () => {
-      await refreshPersonalizedCatalog();
-      const nextComputedAt = scoresLastComputedAtRef.current;
-      if (nextComputedAt && nextComputedAt !== previousComputedAt) {
-        return;
-      }
-      if (Date.now() >= deadline) {
-        return;
-      }
-      const timeoutId = window.setTimeout(() => {
-        void poll();
-      }, SCORE_CATALOG_REFRESH_POLL_MS);
-      scoresPollTimeoutsRef.current.push(timeoutId);
-    };
-
-    const timeoutId = window.setTimeout(() => {
-      void poll();
-    }, SCORE_CATALOG_REFRESH_INITIAL_MS);
-    scoresPollTimeoutsRef.current.push(timeoutId);
-  }, [auth, clearScoresCatalogPoll, refreshPersonalizedCatalog]);
+  const catalogRankingNeedsRefresh =
+    Boolean(auth) &&
+    ratingsReady &&
+    hasLikedHighFilmRating(filmRatings) &&
+    (scoreRefreshRequestedAtMs != null ||
+      scoreRebuildPendingState ||
+      !scoresCoverCurrentRatings({
+        scoresLastComputedAt: scoresLastComputedAtState,
+        filmRatings,
+        ratingUpdatedAtMs,
+      }));
 
   useEffect(() => {
-    if (!auth || !ratingsReady) {
-      return;
-    }
-    if (scoresLastComputedAtState) {
-      return;
-    }
-    if (!hasLikedHighFilmRating(filmRatings)) {
+    if (!catalogRankingNeedsRefresh) {
       return;
     }
 
     clearScoresCatalogPoll();
     const deadline = Date.now() + SCORE_CATALOG_REFRESH_DEADLINE_MS;
+    let cancelled = false;
+
+    const rankingCaughtUp = () => {
+      const scoresReady = scoresCoverCurrentRatings({
+        scoresLastComputedAt: scoresLastComputedAtRef.current,
+        filmRatings: filmRatingsRef.current,
+        ratingUpdatedAtMs: ratingUpdatedAtMsRef.current,
+      });
+      return (
+        (scoresReady || singleLikeRankingReadyRef.current) &&
+        !scoreRebuildPendingRef.current
+      );
+    };
 
     const poll = async () => {
       const guestScoreJobId = readGuestOnboardingScoreJobIdFromSession();
@@ -770,10 +786,10 @@ export default function FilmsPageClient({
         attachGuestOnboardingScoresForSession(guestScoreJobId);
       }
       await refreshPersonalizedCatalog();
-      if (scoresLastComputedAtRef.current) {
+      if (cancelled) {
         return;
       }
-      if (Date.now() >= deadline) {
+      if (rankingCaughtUp() || Date.now() >= deadline) {
         return;
       }
       const timeoutId = window.setTimeout(() => {
@@ -784,15 +800,17 @@ export default function FilmsPageClient({
 
     const timeoutId = window.setTimeout(() => {
       void poll();
-    }, 1500);
+    }, 400);
     scoresPollTimeoutsRef.current.push(timeoutId);
+
+    return () => {
+      cancelled = true;
+      clearScoresCatalogPoll();
+    };
   }, [
-    auth,
+    catalogRankingNeedsRefresh,
     clearScoresCatalogPoll,
-    filmRatings,
-    ratingsReady,
     refreshPersonalizedCatalog,
-    scoresLastComputedAtState,
   ]);
 
   useEffect(() => () => clearScoresCatalogPoll(), [clearScoresCatalogPoll]);
@@ -801,17 +819,22 @@ export default function FilmsPageClient({
     if (scoreRefreshRequestedAtMs == null) {
       return;
     }
-    const scoresMs = Date.parse(scoresLastComputedAtState ?? "");
     if (
-      (Number.isFinite(scoresMs) && scoresMs >= scoreRefreshRequestedAtMs) ||
-      scoreRebuildPendingState
+      singleLikeRankingReadyState ||
+      scoresCoverCurrentRatings({
+        scoresLastComputedAt: scoresLastComputedAtState,
+        filmRatings,
+        ratingUpdatedAtMs,
+      })
     ) {
       setScoreRefreshRequestedAtMs(null);
     }
   }, [
+    filmRatings,
+    ratingUpdatedAtMs,
     scoreRefreshRequestedAtMs,
     scoresLastComputedAtState,
-    scoreRebuildPendingState,
+    singleLikeRankingReadyState,
   ]);
 
   useEffect(() => {
@@ -1125,9 +1148,15 @@ export default function FilmsPageClient({
     ratingsReady,
     filmRatings,
     scoresLastComputedAt: scoresLastComputedAtState,
+    ratingUpdatedAtMs,
     scoreRefreshPending: scoreRefreshRequestedAtMs != null,
     scoreRebuildPending: scoreRebuildPendingState,
+    singleLikeRankingReady: singleLikeRankingReadyState,
   });
+  const personalRankingGeneration = buildPersonalRankingGeneration(
+    filmRatings,
+    ratingUpdatedAtMs
+  );
   const showGuestOnboarding =
     !auth &&
     showCatalogSubtitle &&
@@ -1336,6 +1365,8 @@ export default function FilmsPageClient({
             similarDirectorMatchesByFilmId={similarDirectorMatchesByFilmId}
             filmsPending={catalogPending || catalogLoading}
             rankingStatus={personalRankingStatus}
+            rankingStatusProfileId={profileId}
+            rankingStatusGeneration={personalRankingGeneration}
             hero={
               showCatalogSubtitle
                 ? {

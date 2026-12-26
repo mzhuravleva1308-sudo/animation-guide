@@ -29,6 +29,10 @@ import {
   sortFilmsForDualModeCatalog,
 } from "@/lib/profile-film-scoring";
 import {
+  findSingleHighLikeFilmId,
+  shouldUseSingleLikeCatalogOrder,
+} from "@/lib/single-like-catalog-ranking.mjs";
+import {
   buildAnimationLikeAnchorRanking,
   loadAnimationAxisEmbeddings,
   resolveLikeAnchorFilm,
@@ -1082,6 +1086,7 @@ export async function loadPublicFilmCatalog(options?: {
         initialSavedAtMs: personalized.savedAtMs,
         scoresLastComputedAt: personalized.scoresLastComputedAt,
         scoreRebuildPending: personalized.scoreRebuildPending,
+        singleLikeRankingReady: false,
         catalogUpdatedLabel,
         catalogUpdatedShortLabel,
         mediaType: ranking.mediaType,
@@ -1134,6 +1139,37 @@ export async function loadPublicFilmCatalog(options?: {
     ratedFilmIds.has(film.id)
   );
 
+  const singleLikeFilmId =
+    profileId && ranking.mediaType === MEDIA_TYPE.animation
+      ? findSingleHighLikeFilmId(personalized.ratings, {
+          scoreMode: ranking.scoreMode,
+          sourceMedia: ranking.sourceMedia,
+          mediaType: ranking.mediaType,
+        })
+      : null;
+  const useSingleLikeOrder = shouldUseSingleLikeCatalogOrder({
+    mediaType: ranking.mediaType,
+    scoreMode: ranking.scoreMode,
+    singleLikeFilmId,
+    scoreRows: personalized.scoreRows,
+    scoresUnavailable: personalized.scoresUnavailable,
+  });
+  let singleLikeRankingReady = false;
+  let singleLikeOrderedUnrated: Film[] | null = null;
+  if (useSingleLikeOrder && singleLikeFilmId) {
+    const likeTimed = await timeAsyncStage(() =>
+      loadCachedLikeAnchorOrder(publicBase.films, singleLikeFilmId)
+    );
+    likeAnchorEmbeddingsMs = likeTimed.ms;
+    const orderedFilms = likeTimed.value?.films as Film[] | undefined;
+    if (orderedFilms?.length) {
+      singleLikeOrderedUnrated = orderedFilms.filter(
+        (film) => !ratedFilmIds.has(film.id)
+      );
+      singleLikeRankingReady = singleLikeOrderedUnrated.length > 0;
+    }
+  }
+
   let perLikeRerank: Awaited<
     ReturnType<typeof buildLiveActionPerLikeRerank>
   > = null;
@@ -1178,17 +1214,24 @@ export async function loadPublicFilmCatalog(options?: {
     value: { films, freshTastePicks, rankingMode, scoresFallbackCause },
     ms: normalizeSortMs,
   } = timeSyncStage(() => {
-    const sorted = sortFilmsForDualModeCatalog({
-      films: unratedFilms,
-      viewer: profileId ? "authenticated" : "guest",
-      ratings: personalized.ratings,
-      scoreRows: personalized.scoreRows,
-      scoresUnavailable: personalized.scoresUnavailable,
-      scoreMode: ranking.scoreMode,
-      sourceMedia: ranking.sourceMedia,
-      mediaType: ranking.mediaType,
-      perLikeRerank,
-    });
+    const sorted = singleLikeOrderedUnrated
+      ? {
+          films: singleLikeOrderedUnrated,
+          mode: "smart" as const,
+          reason: "single-like-order" as const,
+          scoresFallbackCause: null,
+        }
+      : sortFilmsForDualModeCatalog({
+          films: unratedFilms,
+          viewer: profileId ? "authenticated" : "guest",
+          ratings: personalized.ratings,
+          scoreRows: personalized.scoreRows,
+          scoresUnavailable: personalized.scoresUnavailable,
+          scoreMode: ranking.scoreMode,
+          sourceMedia: ranking.sourceMedia,
+          mediaType: ranking.mediaType,
+          perLikeRerank,
+        });
 
     if (sorted.reason === "smart-scores-unavailable") {
       console.warn("[catalog] smart ranking unavailable; using cold-start", {
@@ -1262,6 +1305,7 @@ export async function loadPublicFilmCatalog(options?: {
     initialSavedAtMs: personalized.savedAtMs,
     scoresLastComputedAt: personalized.scoresLastComputedAt,
     scoreRebuildPending: personalized.scoreRebuildPending,
+    singleLikeRankingReady,
     catalogUpdatedLabel,
     catalogUpdatedShortLabel,
     mediaType: ranking.mediaType,

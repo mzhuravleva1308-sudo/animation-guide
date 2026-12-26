@@ -120,6 +120,8 @@ type FilmCatalogProps = {
   >;
   /** Signed-in personal ranking status, shown above the card list. */
   rankingStatus?: PersonalRankingStatusValue | null;
+  rankingStatusProfileId?: string | null;
+  rankingStatusGeneration?: string | null;
 };
 
 function CatalogSectionHeading({
@@ -190,6 +192,8 @@ export default function FilmCatalog({
   similarDirectorFilmIds = [],
   similarDirectorMatchesByFilmId = {},
   rankingStatus = null,
+  rankingStatusProfileId = null,
+  rankingStatusGeneration = null,
 }: FilmCatalogProps) {
   const pathname = usePathname() || "/";
   const [page, setPage] = useState(1);
@@ -701,7 +705,13 @@ export default function FilmCatalog({
         ) : null}
       </div>
 
-      {rankingStatus ? <PersonalRankingStatus status={rankingStatus} /> : null}
+      {rankingStatus ? (
+        <PersonalRankingStatus
+          status={rankingStatus}
+          profileId={rankingStatusProfileId}
+          rankingGeneration={rankingStatusGeneration}
+        />
+      ) : null}
 
       {vibeState.isLoading ||
       (filmsPending && !isSearchActive && !vibeState.isActive) ? (

@@ -102,6 +102,7 @@ async function HomeCatalogBody({
       initialSavedAtMs={catalog.initialSavedAtMs}
       scoresLastComputedAt={catalog.scoresLastComputedAt}
       scoreRebuildPending={catalog.scoreRebuildPending}
+      singleLikeRankingReady={catalog.singleLikeRankingReady}
       catalogUpdatedLabel={catalog.catalogUpdatedLabel}
       catalogUpdatedShortLabel={catalog.catalogUpdatedShortLabel}
       mediaType={catalog.mediaType}
