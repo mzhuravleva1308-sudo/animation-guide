@@ -29,6 +29,8 @@ const DEFAULT_MIGRATION_FILES = [
   "supabase/migrations/20261028_film_discovery_candidates_review_flags.sql",
   "supabase/migrations/20261102_films_watch_availability.sql",
   "supabase/migrations/20261122_film_rating_details_enqueue_score_rebuild.sql",
+  "supabase/migrations/20261225_guest_onboarding_score_jobs.sql",
+  "supabase/migrations/20261226_guest_onboarding_email_bind.sql",
 ];
 
 function parseArgs(argv) {

@@ -831,26 +831,43 @@ function withAxisRatings(film, overall, detail) {
   };
 }
 
+const EMBEDDING_IN_FILTER_BATCH_SIZE = 100;
+
 async function getFilmEmbeddings(tableName, filmIds) {
+  const embeddingByFilmId = new Map();
   if (!filmIds.length) {
-    return new Map();
+    return embeddingByFilmId;
   }
 
-  const { data, error } = await supabase
-    .from(tableName)
-    .select("film_id, embedding")
-    .in("film_id", filmIds)
-    .order("film_id");
+  const uniqueFilmIds = [...new Set(filmIds)];
+  for (
+    let index = 0;
+    index < uniqueFilmIds.length;
+    index += EMBEDDING_IN_FILTER_BATCH_SIZE
+  ) {
+    const chunk = uniqueFilmIds.slice(
+      index,
+      index + EMBEDDING_IN_FILTER_BATCH_SIZE
+    );
+    const { data, error } = await supabase
+      .from(tableName)
+      .select("film_id, embedding")
+      .in("film_id", chunk)
+      .order("film_id");
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    for (const row of data ?? []) {
+      const embedding = parseEmbedding(row.embedding);
+      if (embedding) {
+        embeddingByFilmId.set(row.film_id, embedding);
+      }
+    }
   }
 
-  return new Map(
-    (data ?? [])
-      .map((row) => [row.film_id, parseEmbedding(row.embedding)])
-      .filter(([, embedding]) => embedding)
-  );
+  return embeddingByFilmId;
 }
 
 async function upsertScores(profileId, scoreRows) {
@@ -929,6 +946,8 @@ export { selectCandidateFilmsForScoring } from "../lib/profile-film-score-candid
  *   filmIds?: string[] | null,
  *   quiet?: boolean,
  *   diagnostics?: boolean,
+ *   ratings?: Array<{ film_id: string, rating: number | null }>,
+ *   tasteCores?: object[],
  * }} [options]
  * @returns {Promise<object[] | {
  *   scoreRows: object[],
@@ -969,7 +988,15 @@ export async function calculateProfileScores(profile, allFilms, options = {}) {
     );
   }
 
-  const tasteCores = await getTasteCores(profile.id, sourceMedia);
+  const tasteCores = Array.isArray(options.tasteCores)
+    ? options.tasteCores
+        .map((core) => ({
+          ...core,
+          centerEmbedding:
+            core.centerEmbedding ?? parseEmbedding(core.center_embedding),
+        }))
+        .filter((core) => core.centerEmbedding)
+    : await getTasteCores(profile.id, sourceMedia);
   const emotionalCores = tasteCores.filter(
     (core) => core.core_type === "emotional"
   );
@@ -1038,7 +1065,9 @@ export async function calculateProfileScores(profile, allFilms, options = {}) {
     ])
   );
 
-  const ratings = await getRatings(profile.id);
+  const ratings = Array.isArray(options.ratings)
+    ? options.ratings
+    : await getRatings(profile.id);
   const ratingByFilmId = new Map(
     ratings
       .filter((item) => item.rating !== null)
@@ -1426,6 +1455,8 @@ export async function calculateAllProfileScoreArtifacts(
   const quiet = options.quiet !== false;
   const filmIds = options.filmIds ?? null;
   const rows = [];
+  const ratings = options.ratings;
+  const tasteCoresByMedia = options.tasteCoresByMedia ?? null;
 
   // Catalog ranking is native-only per media (Films ← live-action likes,
   // Animation ← animation likes). Cross-media scores are not written here.
@@ -1438,6 +1469,8 @@ export async function calculateAllProfileScoreArtifacts(
       sourceMedia: mediaType,
       filmIds,
       quiet,
+      ratings,
+      tasteCores: tasteCoresByMedia?.[mediaType],
     });
     rows.push(...nativeRows);
 
@@ -1448,6 +1481,8 @@ export async function calculateAllProfileScoreArtifacts(
         sourceMedia: mediaType,
         filmIds,
         quiet,
+        ratings,
+        tasteCores: tasteCoresByMedia?.[mediaType],
       });
       rows.push(...threeAxisRows);
     }

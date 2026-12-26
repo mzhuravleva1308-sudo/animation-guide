@@ -14,6 +14,7 @@ export type ActingProfile = {
   id: string;
   name: string | null;
   slug: string;
+  createdAt: string;
 };
 
 export type ActingAuthContext = {
@@ -33,7 +34,7 @@ async function loadProfileForUserId(
   const admin = getAdminSupabase();
   const { data, error } = await admin
     .from("profiles")
-    .select("id, name, slug")
+    .select("id, name, slug, created_at")
     .eq("user_id", userId)
     .maybeSingle();
 
@@ -41,7 +42,7 @@ async function loadProfileForUserId(
     throw error;
   }
 
-  if (!data?.id || !data.slug) {
+  if (!data?.id || !data.slug || !data.created_at) {
     return null;
   }
 
@@ -49,6 +50,7 @@ async function loadProfileForUserId(
     id: data.id,
     name: data.name ?? null,
     slug: data.slug,
+    createdAt: data.created_at,
   };
 }
 

@@ -35,6 +35,7 @@ export async function GET(request: Request) {
       mediaType: catalog.mediaType,
       sortParam: catalog.sortParam,
       scoresLastComputedAt: catalog.scoresLastComputedAt,
+      scoreRebuildPending: catalog.scoreRebuildPending,
       similarDirectorFilmIds: catalog.similarDirectorFilmIds,
       similarDirectorMatchesByFilmId: catalog.similarDirectorMatchesByFilmId,
     });

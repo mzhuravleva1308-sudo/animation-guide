@@ -6,6 +6,8 @@ import {
   normalizeAuthEmail,
 } from "@/lib/auth/magic-link-auth";
 import { createClient } from "@/lib/supabase/client";
+import { bindGuestOnboardingEmailForSession } from "@/lib/start-guest-onboarding-score-precompute";
+import { readPendingOnboardingRatingsFromSession } from "@/lib/pending-onboarding-ratings";
 
 type AuthActionError = {
   code?: string | null;
@@ -47,6 +49,10 @@ export async function requestMagicLink(
       emailRedirectTo,
     },
   });
+
+  if (!error && readPendingOnboardingRatingsFromSession()) {
+    await bindGuestOnboardingEmailForSession(normalizedEmail);
+  }
 
   return {
     error: error

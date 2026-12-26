@@ -4,6 +4,7 @@ export type LinkedProfile = {
   id: string;
   name: string;
   slug: string;
+  createdAt?: string | null;
 };
 
 export type AuthUserSummary = {
@@ -30,6 +31,7 @@ export async function getAuthUserSummary(): Promise<AuthUserSummary | null> {
           id: context.actingProfile.id,
           name: context.actingProfile.name ?? context.actingProfile.slug,
           slug: context.actingProfile.slug,
+          createdAt: context.actingProfile.createdAt,
         }
       : null,
     viewAs: context.isViewAs

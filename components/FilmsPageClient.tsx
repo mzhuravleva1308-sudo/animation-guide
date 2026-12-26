@@ -30,11 +30,19 @@ import {
   pickGuestOnboardingMoreLikeFilms,
   pickGuestOnboardingPresavedMoreLikeFilms,
 } from "@/lib/guest-onboarding";
-import { storePendingOnboardingRatingsForSession } from "@/lib/pending-onboarding-ratings";
+import {
+  readGuestOnboardingScoreJobIdFromSession,
+  storePendingOnboardingRatingsForSession,
+} from "@/lib/pending-onboarding-ratings";
+import {
+  attachGuestOnboardingScoresForSession,
+  startGuestOnboardingScorePrecompute,
+} from "@/lib/start-guest-onboarding-score-precompute";
 import { captureAnalyticsEvent } from "@/lib/analytics";
 import { canAccessRatingDetail } from "@/lib/rating-detail-access.mjs";
 import { canAccessSimilarDirectors } from "@/lib/similar-directors-access.mjs";
 import { hasLikedHighFilmRating } from "@/lib/rating-onboarding";
+import { resolvePersonalRankingStatus } from "@/lib/personal-ranking-status.mjs";
 import { loadFilmRatingDetails } from "@/lib/film-profile-mutations";
 import type { FilmRatingDetail } from "@/lib/rating-detail";
 import type { QuickFilter } from "@/components/QuickFilters";
@@ -105,6 +113,7 @@ type CatalogApiPayload = {
   awardWinningFilmIds?: string[];
   loadError?: string | null;
   scoresLastComputedAt?: string | null;
+  scoreRebuildPending?: boolean;
   similarDirectorFilmIds?: string[];
   similarDirectorMatchesByFilmId?: Record<string, SimilarDirectorMatch>;
 };
@@ -260,6 +269,8 @@ type FilmsPageClientProps = {
   initialSavedAtMs?: Record<string, number>;
   /** Newest successful profile↔film score write time (ISO). */
   scoresLastComputedAt?: string | null;
+  /** True while a rating-triggered score rebuild is queued or running. */
+  scoreRebuildPending?: boolean;
   /** Public catalog freshness label, e.g. "Catalog updated March 2026". */
   catalogUpdatedLabel?: string | null;
   /** Short freshness next to film count, e.g. "Updated Mar 2026". */
@@ -308,6 +319,7 @@ export default function FilmsPageClient({
   initialRatingUpdatedAtMs,
   initialSavedAtMs,
   scoresLastComputedAt = null,
+  scoreRebuildPending = false,
   catalogUpdatedLabel = null,
   catalogUpdatedShortLabel = null,
   mediaType: initialMediaType = MEDIA_TYPE.animation,
@@ -379,6 +391,11 @@ export default function FilmsPageClient({
   const [scoresLastComputedAtState, setScoresLastComputedAtState] = useState<
     string | null
   >(scoresLastComputedAt);
+  const [scoreRefreshRequestedAtMs, setScoreRefreshRequestedAtMs] = useState<
+    number | null
+  >(null);
+  const [scoreRebuildPendingState, setScoreRebuildPendingState] =
+    useState(scoreRebuildPending);
   const [ratingDetails, setRatingDetails] = useState<
     Record<string, FilmRatingDetail>
   >({});
@@ -446,6 +463,9 @@ export default function FilmsPageClient({
       );
       scoresLastComputedAtRef.current = nextComputedAt;
       setScoresLastComputedAtState(nextComputedAt);
+      if (typeof payload.scoreRebuildPending === "boolean") {
+        setScoreRebuildPendingState(payload.scoreRebuildPending);
+      }
       return slice;
     },
     []
@@ -704,6 +724,7 @@ export default function FilmsPageClient({
       return;
     }
 
+    setScoreRefreshRequestedAtMs(Date.now());
     clearScoresCatalogPoll();
     const previousComputedAt = scoresLastComputedAtRef.current;
     const deadline = Date.now() + SCORE_CATALOG_REFRESH_DEADLINE_MS;
@@ -729,7 +750,69 @@ export default function FilmsPageClient({
     scoresPollTimeoutsRef.current.push(timeoutId);
   }, [auth, clearScoresCatalogPoll, refreshPersonalizedCatalog]);
 
+  useEffect(() => {
+    if (!auth || !ratingsReady) {
+      return;
+    }
+    if (scoresLastComputedAtState) {
+      return;
+    }
+    if (!hasLikedHighFilmRating(filmRatings)) {
+      return;
+    }
+
+    clearScoresCatalogPoll();
+    const deadline = Date.now() + SCORE_CATALOG_REFRESH_DEADLINE_MS;
+
+    const poll = async () => {
+      const guestScoreJobId = readGuestOnboardingScoreJobIdFromSession();
+      if (guestScoreJobId) {
+        attachGuestOnboardingScoresForSession(guestScoreJobId);
+      }
+      await refreshPersonalizedCatalog();
+      if (scoresLastComputedAtRef.current) {
+        return;
+      }
+      if (Date.now() >= deadline) {
+        return;
+      }
+      const timeoutId = window.setTimeout(() => {
+        void poll();
+      }, SCORE_CATALOG_REFRESH_POLL_MS);
+      scoresPollTimeoutsRef.current.push(timeoutId);
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      void poll();
+    }, 1500);
+    scoresPollTimeoutsRef.current.push(timeoutId);
+  }, [
+    auth,
+    clearScoresCatalogPoll,
+    filmRatings,
+    ratingsReady,
+    refreshPersonalizedCatalog,
+    scoresLastComputedAtState,
+  ]);
+
   useEffect(() => () => clearScoresCatalogPoll(), [clearScoresCatalogPoll]);
+
+  useEffect(() => {
+    if (scoreRefreshRequestedAtMs == null) {
+      return;
+    }
+    const scoresMs = Date.parse(scoresLastComputedAtState ?? "");
+    if (
+      (Number.isFinite(scoresMs) && scoresMs >= scoreRefreshRequestedAtMs) ||
+      scoreRebuildPendingState
+    ) {
+      setScoreRefreshRequestedAtMs(null);
+    }
+  }, [
+    scoreRefreshRequestedAtMs,
+    scoresLastComputedAtState,
+    scoreRebuildPendingState,
+  ]);
 
   useEffect(() => {
     if (!showRatingDetail || !auth?.profile?.id) {
@@ -1037,6 +1120,14 @@ export default function FilmsPageClient({
     listLength: listFilms.length,
   });
   const showCatalogSubtitle = showSubtitle && isCatalogTab;
+  const personalRankingStatus = resolvePersonalRankingStatus({
+    signedIn: Boolean(auth),
+    ratingsReady,
+    filmRatings,
+    scoresLastComputedAt: scoresLastComputedAtState,
+    scoreRefreshPending: scoreRefreshRequestedAtMs != null,
+    scoreRebuildPending: scoreRebuildPendingState,
+  });
   const showGuestOnboarding =
     !auth &&
     showCatalogSubtitle &&
@@ -1244,6 +1335,7 @@ export default function FilmsPageClient({
             similarDirectorFilmIds={similarDirectorFilmIds}
             similarDirectorMatchesByFilmId={similarDirectorMatchesByFilmId}
             filmsPending={catalogPending || catalogLoading}
+            rankingStatus={personalRankingStatus}
             hero={
               showCatalogSubtitle
                 ? {
@@ -1439,6 +1531,7 @@ export default function FilmsPageClient({
           captureAnalyticsEvent("guest_onboarding_likes_saved", {
             liked_count: pending.filmIds.length,
           });
+          startGuestOnboardingScorePrecompute(pending);
 
           const anchorId = pickGuestOnboardingMoreLikeAnchorId(
             guestOnboardingLikedIds
@@ -1511,6 +1604,7 @@ export default function FilmsPageClient({
           if (!pending) {
             return;
           }
+          startGuestOnboardingScorePrecompute(pending);
           setGuestOnboardingOpen(false);
           openAuthModal(null, "onboarding");
         }}

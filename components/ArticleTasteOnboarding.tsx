@@ -29,6 +29,7 @@ import {
 } from "@/lib/guest-onboarding";
 import { MEDIA_TYPE } from "@/lib/media-type";
 import { storePendingOnboardingRatingsForSession } from "@/lib/pending-onboarding-ratings";
+import { startGuestOnboardingScorePrecompute } from "@/lib/start-guest-onboarding-score-precompute";
 import { markScrollHomeToTop } from "@/lib/scroll-home-to-top";
 import type { Film } from "@/types/film";
 
@@ -370,6 +371,9 @@ export default function ArticleTasteOnboarding({
               guide_path: guidePath,
               cta_placement: ctaPlacement,
             });
+            if (!auth && "id" in pending) {
+              startGuestOnboardingScorePrecompute(pending);
+            }
 
             const anchorId = pickGuestOnboardingMoreLikeAnchorId(likedFilmIds);
             const anchorFilm =
@@ -431,6 +435,9 @@ export default function ArticleTasteOnboarding({
             const pending = await persistLikedRatings();
             if (!pending) {
               return;
+            }
+            if (!auth && "id" in pending) {
+              startGuestOnboardingScorePrecompute(pending);
             }
             if (!auth) {
               setOpen(false);

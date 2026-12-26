@@ -166,6 +166,8 @@ type PersonalizedCatalogData = {
   scoresUnavailable: boolean;
   /** Newest profile_film_scores.computed_at for this profile (any mode). */
   scoresLastComputedAt: string | null;
+  /** True while a rating-triggered score rebuild is queued or running. */
+  scoreRebuildPending: boolean;
   ratingsMs: number;
   savedMs: number;
   scoresMs: number | null;
@@ -187,6 +189,7 @@ const emptyPersonalized = (): PersonalizedCatalogData => ({
   scoreRows: null,
   scoresUnavailable: false,
   scoresLastComputedAt: null,
+  scoreRebuildPending: false,
   ratingsMs: 0,
   savedMs: 0,
   scoresMs: null,
@@ -212,7 +215,8 @@ async function loadPersonalizedCatalogRankingData(
   try {
     const adminSupabase = getAdminSupabase();
 
-    const [ratingsTimed, savedTimed, lastComputedTimed] = await Promise.all([
+    const [ratingsTimed, savedTimed, lastComputedTimed, rebuildJobTimed] =
+      await Promise.all([
       timeAsyncStage(() =>
         adminSupabase
           .from("film_ratings")
@@ -234,12 +238,20 @@ async function loadPersonalizedCatalogRankingData(
           .order("computed_at", { ascending: false })
           .limit(1)
       ),
+      timeAsyncStage(() =>
+        adminSupabase
+          .from("profile_score_rebuild_jobs")
+          .select("status")
+          .eq("profile_id", profileId)
+          .maybeSingle()
+      ),
     ]);
 
     const { data: ratingRows, error: ratingsError } = ratingsTimed.value;
     const { data: savedRows, error: savedError } = savedTimed.value;
     const { data: lastComputedRows, error: lastComputedError } =
       lastComputedTimed.value;
+    const { data: rebuildJob, error: rebuildJobError } = rebuildJobTimed.value;
 
     if (savedError) {
       console.error("[catalog] saved list load error", savedError);
@@ -253,6 +265,11 @@ async function loadPersonalizedCatalogRankingData(
 
     const scoresLastComputedAt =
       scoresLastComputedAtFromRows(lastComputedRows);
+    if (rebuildJobError) {
+      console.error("[catalog] score rebuild job load error", rebuildJobError);
+    }
+    const scoreRebuildPending =
+      rebuildJob?.status === "pending" || rebuildJob?.status === "running";
 
     const savedAtMs: Record<string, number> = {};
     const savedFilmIds: string[] = [];
@@ -276,6 +293,7 @@ async function loadPersonalizedCatalogRankingData(
         scoreRows: null,
         scoresUnavailable: true,
         scoresLastComputedAt,
+        scoreRebuildPending,
         ratingsMs: ratingsTimed.ms,
         savedMs: savedTimed.ms,
         scoresMs: null,
@@ -315,6 +333,7 @@ async function loadPersonalizedCatalogRankingData(
         scoreRows: null,
         scoresUnavailable: false,
         scoresLastComputedAt,
+        scoreRebuildPending,
         ratingsMs: ratingsTimed.ms,
         savedMs: savedTimed.ms,
         scoresMs: null,
@@ -344,6 +363,7 @@ async function loadPersonalizedCatalogRankingData(
         scoreRows: null,
         scoresUnavailable: true,
         scoresLastComputedAt,
+        scoreRebuildPending,
         ratingsMs: ratingsTimed.ms,
         savedMs: savedTimed.ms,
         scoresMs,
@@ -357,6 +377,7 @@ async function loadPersonalizedCatalogRankingData(
       scoreRows: (scoreRows as ProfileFilmScoreRow[] | null) ?? [],
       scoresUnavailable: false,
       scoresLastComputedAt,
+      scoreRebuildPending,
       ratingsMs: ratingsTimed.ms,
       savedMs: savedTimed.ms,
       scoresMs,
@@ -370,6 +391,7 @@ async function loadPersonalizedCatalogRankingData(
       scoreRows: null,
       scoresUnavailable: true,
       scoresLastComputedAt: null,
+      scoreRebuildPending: false,
       ratingsMs: 0,
       savedMs: 0,
       scoresMs: null,
@@ -969,6 +991,7 @@ export async function loadPublicFilmCatalog(options?: {
   const catalogUpdatedShortLabelPromise = loadCatalogUpdatedShortLabel();
   const freshTastePicksEnabled = canAccessFreshTastePicks({
     email: auth?.email,
+    registeredAt: auth?.profile?.createdAt,
   });
 
   const likeRaw =
@@ -1058,6 +1081,7 @@ export async function loadPublicFilmCatalog(options?: {
         ),
         initialSavedAtMs: personalized.savedAtMs,
         scoresLastComputedAt: personalized.scoresLastComputedAt,
+        scoreRebuildPending: personalized.scoreRebuildPending,
         catalogUpdatedLabel,
         catalogUpdatedShortLabel,
         mediaType: ranking.mediaType,
@@ -1237,6 +1261,7 @@ export async function loadPublicFilmCatalog(options?: {
     initialRatingUpdatedAtMs: ratingUpdatedAtMsFromRows(personalized.ratings),
     initialSavedAtMs: personalized.savedAtMs,
     scoresLastComputedAt: personalized.scoresLastComputedAt,
+    scoreRebuildPending: personalized.scoreRebuildPending,
     catalogUpdatedLabel,
     catalogUpdatedShortLabel,
     mediaType: ranking.mediaType,

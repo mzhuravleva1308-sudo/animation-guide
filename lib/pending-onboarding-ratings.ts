@@ -4,6 +4,7 @@ import {
   markPendingOnboardingRatingsApplied,
   parsePendingOnboardingRatings,
   PENDING_ONBOARDING_RATINGS_COOKIE_NAME,
+  readAppliedPendingOnboardingRatingsId,
   readPendingOnboardingRatings,
   storePendingOnboardingRatings,
 } from "@/lib/pending-onboarding-ratings-core.mjs";
@@ -70,13 +71,33 @@ export function readPendingOnboardingRatingsFromCookies(
   }
 }
 
+function samePendingFilmIds(
+  left: readonly string[],
+  right: readonly string[]
+): boolean {
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  const rightIds = new Set(right);
+  return left.every((filmId) => rightIds.has(filmId));
+}
+
 export function storePendingOnboardingRatingsForSession(
   filmIds: Iterable<string>
 ): PendingOnboardingRatings | null {
-  const pending = createPendingOnboardingRatings(filmIds);
-  if (!pending) {
+  const nextPending = createPendingOnboardingRatings(filmIds);
+  if (!nextPending) {
     return null;
   }
+
+  const existing = readPendingOnboardingRatings(getPendingOnboardingStorage());
+  const pending =
+    existing &&
+    existing.rating === nextPending.rating &&
+    samePendingFilmIds(existing.filmIds, nextPending.filmIds)
+      ? existing
+      : nextPending;
 
   storePendingOnboardingRatings(getPendingOnboardingStorage(), pending);
   storePendingOnboardingRatingsCookie(pending);
@@ -85,6 +106,17 @@ export function storePendingOnboardingRatingsForSession(
 
 export function readPendingOnboardingRatingsFromSession(): PendingOnboardingRatings | null {
   return readPendingOnboardingRatings(getPendingOnboardingStorage());
+}
+
+export function readAppliedPendingOnboardingRatingsIdFromSession(): string | null {
+  return readAppliedPendingOnboardingRatingsId(getPendingOnboardingStorage());
+}
+
+export function readGuestOnboardingScoreJobIdFromSession(): string | null {
+  return (
+    readPendingOnboardingRatingsFromSession()?.id ??
+    readAppliedPendingOnboardingRatingsIdFromSession()
+  );
 }
 
 export function clearPendingOnboardingRatingsFromSession(): void {

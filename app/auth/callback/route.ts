@@ -1,6 +1,10 @@
 import { createCallbackClient } from "@/lib/supabase/callback";
 import { applyPendingFilmActionWithClient } from "@/lib/apply-pending-film-action-callback";
 import { applyPendingOnboardingRatingsWithClient } from "@/lib/apply-pending-onboarding-ratings-callback";
+import {
+  claimGuestOnboardingScoresForProfile,
+  loadGuestOnboardingBindByEmail,
+} from "@/lib/guest-onboarding-scores";
 import { autoLinkE2eProfileForAuthUser } from "@/lib/e2e/auto-link-auth-profile";
 import {
   formatAuthCallbackError,
@@ -114,9 +118,24 @@ async function finalizeAuthenticatedCallback(
     await notifyNewUserSignup({ user, profile });
   }
 
-  const pendingOnboarding = readPendingOnboardingRatingsFromCookies(
+  const cookiePendingOnboarding = readPendingOnboardingRatingsFromCookies(
     request.cookies.getAll()
   );
+  let pendingOnboarding = cookiePendingOnboarding;
+  if (!pendingOnboarding && profileCreated && user.email) {
+    try {
+      pendingOnboarding = await loadGuestOnboardingBindByEmail(user.email);
+    } catch (error) {
+      console.error("[auth/callback] failed to load onboarding email bind", {
+        message:
+          error instanceof Error
+            ? error.message
+            : error && typeof error === "object" && "message" in error
+              ? String(error.message)
+              : "unknown error",
+      });
+    }
+  }
   const pendingAction =
     decodePendingFilmActionFromCallback(
       requestUrl.searchParams.get(PENDING_FILM_ACTION_QUERY_PARAM)
@@ -145,6 +164,25 @@ async function finalizeAuthenticatedCallback(
           "pending_action_failed"
         ),
       };
+    }
+
+    try {
+      await claimGuestOnboardingScoresForProfile({
+        jobId: pendingOnboarding.id,
+        filmIds: pendingOnboarding.filmIds,
+        profileId: profile.id,
+      });
+    } catch (error) {
+      console.error("[auth/callback] failed to attach guest onboarding scores", {
+        pendingId: pendingOnboarding.id,
+        profileId: profile.id,
+        message:
+          error instanceof Error
+            ? error.message
+            : error && typeof error === "object" && "message" in error
+              ? String(error.message)
+              : "unknown error",
+      });
     }
   }
 
@@ -181,7 +219,7 @@ async function finalizeAuthenticatedCallback(
       authCallbackType,
     }),
     clearPendingCookie: Boolean(pendingAction),
-    clearOnboardingCookie: Boolean(pendingOnboarding),
+    clearOnboardingCookie: Boolean(cookiePendingOnboarding),
   };
 }
 

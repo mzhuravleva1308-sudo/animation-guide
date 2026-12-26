@@ -7,6 +7,7 @@ import {
   getAllFilms,
 } from "@/scripts/rebuild-profile-film-scores.mjs";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { processGuestOnboardingScoreJob } from "@/lib/guest-onboarding-scores";
 
 export const dynamic = "force-dynamic";
 /** Full rebuild (cores + ~1k score rows) often exceeds 60s on hosted. */
@@ -47,6 +48,15 @@ export async function GET(request: Request) {
 
   if (!cronSecret || authorization !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const guestResult = await processGuestOnboardingScoreJob();
+    if (guestResult.processed) {
+      return NextResponse.json({ processed: 1, guest: true, jobId: guestResult.jobId });
+    }
+  } catch (error) {
+    console.error("[profile-score-worker] guest onboarding rebuild failed", error);
   }
 
   const supabase = getAdminSupabase();

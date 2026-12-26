@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { captureAnalyticsEvent } from "@/lib/analytics";
 import { applyPendingFilmAction } from "@/lib/apply-pending-film-action";
 import { applyPendingOnboardingRatings } from "@/lib/apply-pending-onboarding-ratings";
+import { attachGuestOnboardingScoresForSession } from "@/lib/start-guest-onboarding-score-precompute";
 import {
   reasonFromPendingAction,
   toPendingFilmActionInput,
@@ -172,6 +173,16 @@ export function useCatalogFilmInteraction({
 
       applyInFlightRef.current = (async () => {
         const onboardingResult = await applyPendingOnboardingRatings();
+        if (
+          onboardingResult.status === "applied" ||
+          onboardingResult.status === "already_applied"
+        ) {
+          attachGuestOnboardingScoresForSession(
+            onboardingResult.status === "applied"
+              ? onboardingResult.pending.id
+              : onboardingResult.pendingId
+          );
+        }
         if (onboardingResult.status === "applied") {
           const appliedPending = onboardingResult.pending;
           bumpInteractionGeneration();

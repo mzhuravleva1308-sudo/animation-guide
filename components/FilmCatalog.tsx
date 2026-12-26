@@ -11,6 +11,8 @@ import { ArchiveRestore, X } from "lucide-react";
 import { Film } from "@/types/film";
 import CatalogFilmCount from "@/components/CatalogFilmCount";
 import CatalogHeroBanner from "@/components/CatalogHeroBanner";
+import PersonalRankingStatus from "@/components/PersonalRankingStatus";
+import type { PersonalRankingStatus as PersonalRankingStatusValue } from "@/lib/personal-ranking-status.mjs";
 import FilmSearch from "@/components/FilmSearch";
 import VibeSearch, { vibeSearchUiConstants } from "@/components/VibeSearch";
 import FilmCard from "@/components/FilmCard";
@@ -116,6 +118,8 @@ type FilmCatalogProps = {
       likedFilmTitle: string;
     }
   >;
+  /** Signed-in personal ranking status, shown above the card list. */
+  rankingStatus?: PersonalRankingStatusValue | null;
 };
 
 function CatalogSectionHeading({
@@ -147,13 +151,13 @@ function CatalogSectionMeta({
   }
 
   return (
-    <div className="mb-1 flex flex-wrap items-end gap-x-3 gap-y-0.5">
+    <div className="mb-1 flex w-full flex-wrap items-end justify-between gap-x-3 gap-y-0.5">
       {description ? (
         <p className="min-w-0 max-w-xl font-sans text-[13px] font-normal leading-snug tracking-tight text-[#8b8c9e] antialiased [font-synthesis:none]">
           {description}
         </p>
       ) : null}
-      {trailing}
+      {trailing ? <div className="ml-auto shrink-0">{trailing}</div> : null}
     </div>
   );
 }
@@ -185,6 +189,7 @@ export default function FilmCatalog({
   similarDirectorsEnabled = false,
   similarDirectorFilmIds = [],
   similarDirectorMatchesByFilmId = {},
+  rankingStatus = null,
 }: FilmCatalogProps) {
   const pathname = usePathname() || "/";
   const [page, setPage] = useState(1);
@@ -528,6 +533,7 @@ export default function FilmCatalog({
     rankingMode === "like-anchor" && Boolean(likeAnchor);
   const showTasteSortedHeading =
     isTasteSorted &&
+    rankingStatus !== "updating" &&
     !isSearchActive &&
     !loadError &&
     (visibleFilms.length > 0 || showFreshTastePicks);
@@ -694,6 +700,8 @@ export default function FilmCatalog({
           </p>
         ) : null}
       </div>
+
+      {rankingStatus ? <PersonalRankingStatus status={rankingStatus} /> : null}
 
       {vibeState.isLoading ||
       (filmsPending && !isSearchActive && !vibeState.isActive) ? (
@@ -905,7 +913,7 @@ export default function FilmCatalog({
               showLikeAnchorHeading
                 ? "The whole catalog, ranked by proximity."
                 : showTasteSortedHeading
-                  ? "The rest of the catalog, ranked for you."
+                  ? "The whole catalog, ranked for you."
                   : undefined
             }
             trailing={catalogFilmCount}
