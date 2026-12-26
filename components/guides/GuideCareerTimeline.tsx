@@ -57,6 +57,10 @@ export type GuideCareerTimelineFeature = {
   title: string;
   countries?: string;
   duration?: string;
+  /** Year the feature work began, used for a generic timeline phase bar. */
+  started?: number;
+  /** Year production began, used to split a generic phase bar. */
+  productionYear?: number;
   image: string;
 };
 
@@ -593,13 +597,17 @@ export default function GuideCareerTimeline({
                   <text
                     className={styles.phaseLabel}
                     x={
-                      hasProduction
+                      hasProduction && timelineLayout.id !== "generic"
                         ? start + darkWidth / 2
                         : bar.x + bar.width / 2
                     }
                     y={bar.y + 22}
                     textAnchor="middle"
-                    fill={hasProduction ? "#fff" : PURPLE}
+                    fill={
+                      hasProduction && timelineLayout.id !== "generic"
+                        ? "#fff"
+                        : PURPLE
+                    }
                     fontFamily="Georgia, serif"
                     fontWeight="bold"
                     fontSize={21}

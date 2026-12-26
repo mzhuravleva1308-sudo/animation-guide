@@ -261,7 +261,13 @@ export const ZILBALODIS_TIMELINE_LAYOUT: CareerTimelineLayout = {
 
 export type GenericCareerTimelineInput = {
   ticks?: number[];
-  features?: { year: number; title: string }[];
+  features?: {
+    year: number;
+    title: string;
+    duration?: string;
+    started?: number;
+    productionYear?: number;
+  }[];
   other?: { year: number; end?: number; title: string; type?: string }[];
   featuredShort?: { title: string; imageSrc: string };
   masthead?: { eyebrow: string };
@@ -336,6 +342,36 @@ export function buildGenericCareerTimelineLayout(
     return { x, y, width: workWidth, height: 92, path };
   });
 
+  const phaseBars = features.flatMap((feature) => {
+    if (!feature.started || !feature.duration) return [];
+    const startTick = tickIndexForYear(ticks, feature.started);
+    const endTick = tickIndexForYear(ticks, feature.year);
+    const x1 = yearMarks[startTick] ?? 0;
+    const x2 = yearMarks[endTick] ?? 0;
+    const x = Math.min(x1, x2);
+    const width = Math.max(Math.abs(x2 - x1), 96);
+    const span = feature.year - feature.started;
+    const productionFraction =
+      feature.productionYear && span > 0
+        ? Math.min(
+            1,
+            Math.max(0, (feature.year - feature.productionYear) / span),
+          )
+        : 0;
+    return [
+      {
+        x,
+        y: 478,
+        width,
+        productionFraction,
+        label: feature.duration,
+      },
+    ];
+  });
+  const showDevelopmentLegend = phaseBars.some(
+    (bar) => bar.productionFraction > 0,
+  );
+
   const phoneOther = other.map((item, index) => ({
     top: 8 + index * 52,
     yearTop: 16 + index * 52,
@@ -362,7 +398,7 @@ export function buildGenericCareerTimelineLayout(
     yearMarks,
     featureLayout,
     workLayout,
-    phaseBars: [],
+    phaseBars,
     yearsPill: null,
     decoration: null,
     phoneHeaderArt: null,
@@ -370,10 +406,10 @@ export function buildGenericCareerTimelineLayout(
     phoneFeatures,
     phoneTimelineHeight,
     featuresLabel: "Animated features",
-    otherWorkLabel: "Short films",
+    otherWorkLabel: showDevelopmentLegend ? "Other work" : "Short films",
     desktopAria: aria,
     phoneAria: aria,
-    showDevelopmentLegend: false,
+    showDevelopmentLegend,
     featuredShorts: input.featuredShort ? [input.featuredShort] : [],
     trailingStemDot: null,
   };
