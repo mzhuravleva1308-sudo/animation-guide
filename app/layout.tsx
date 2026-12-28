@@ -4,8 +4,12 @@ import AuthSessionKeeper from "@/components/AuthSessionKeeper";
 import GoogleTag from "@/components/GoogleTag";
 import ViewAsBanner from "@/components/ViewAsBanner";
 import { ToastProvider } from "@/components/ToastProvider";
+import { loadPublicContentCacheMarker } from "@/lib/public-content-cache";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site-seo";
 import "./globals.css";
+
+/** Safety TTL. Catalog changes invalidate the `public-content` tag on demand. */
+export const revalidate = 86400;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,11 +38,13 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
 };
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await loadPublicContentCacheMarker();
+
   return (
     <html
       lang="en"

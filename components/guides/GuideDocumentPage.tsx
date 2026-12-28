@@ -179,7 +179,7 @@ async function GuideDocumentBody({
       ) : null}
       <GuidePageClient
         key="guide-ready"
-        auth={page.auth}
+        auth={null}
         groups={page.groups}
         missingTitles={page.missingTitles}
         loadError={page.loadError}

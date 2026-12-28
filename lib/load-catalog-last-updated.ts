@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import {
   formatCatalogUpdatedLabel,
   formatCatalogUpdatedShortLabel,
@@ -60,7 +61,7 @@ function getCachedCatalogLastUpdatedAtLoader() {
   return unstable_cache(
     loadCatalogLastUpdatedAtUncached,
     ["catalog-last-updated-at", "visible-film-or-go-live-v1"],
-    { revalidate: 120 }
+    publicContentCacheOptions()
   );
 }
 

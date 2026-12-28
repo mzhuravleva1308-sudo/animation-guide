@@ -3,8 +3,7 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { SPANISH_ANIMATED_MOVIES_GUIDE } from "@/lib/guides/spanish-animated-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 86400;
 
 const PATH = `/guides/${SPANISH_ANIMATED_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =

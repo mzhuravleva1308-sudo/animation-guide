@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import {
   freshTastePicksSinceIso,
   mergeRecentCatalogFilmIds,
@@ -66,11 +67,15 @@ async function loadRecentCatalogFilmIdsUncached(): Promise<string[]> {
   return [...mergeRecentCatalogFilmIds(fromBatches, fromCreatedAt)];
 }
 
-function getCachedRecentCatalogFilmIdsLoader() {
+function recentCatalogFilmIdsWindowDay(nowMs = Date.now()) {
+  return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+function getCachedRecentCatalogFilmIdsLoader(windowDay: string) {
   return unstable_cache(
     loadRecentCatalogFilmIdsUncached,
-    ["recent-catalog-film-ids", "visible-or-go-live-30d-v1"],
-    { revalidate: 120 }
+    ["recent-catalog-film-ids", "visible-or-go-live-30d-v1", windowDay],
+    publicContentCacheOptions()
   );
 }
 
@@ -80,7 +85,9 @@ function getCachedRecentCatalogFilmIdsLoader() {
  */
 export async function loadRecentCatalogFilmIds(): Promise<Set<string>> {
   try {
-    const ids = await getCachedRecentCatalogFilmIdsLoader()();
+    const ids = await getCachedRecentCatalogFilmIdsLoader(
+      recentCatalogFilmIdsWindowDay()
+    )();
     return new Set(ids);
   } catch (error) {
     console.error("[catalog] recent film ids cache load failed", error);

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
+import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import { attachPublicFestivalBadges } from "@/lib/attach-public-festival-badges";
 import {
   createCatalogPageLoadTimer,
@@ -585,7 +586,7 @@ function getCachedPublicCatalogBaseLoader(mediaType: string) {
       "no-error-cache-v1",
       mediaType,
     ],
-    { revalidate: 120 }
+    publicContentCacheOptions()
   );
 }
 
@@ -921,7 +922,7 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
       };
     },
     ["animation-like-anchor-order-v4", likeAnchor.id, catalogKey],
-    { revalidate: 600 }
+    publicContentCacheOptions()
   );
 
   const cached = await load();

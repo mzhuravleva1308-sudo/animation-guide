@@ -3,8 +3,7 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { FILMS_LIKE_FLOW_GUIDE } from "@/lib/guides/films-like-flow.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 86400;
 
 const PATH = `/guides/${FILMS_LIKE_FLOW_GUIDE.slug}`;
 const DESCRIPTION =

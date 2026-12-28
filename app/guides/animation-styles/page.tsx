@@ -3,8 +3,7 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { ANIMATION_STYLES_GUIDE } from "@/lib/guides/animation-styles.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 86400;
 
 const PATH = `/guides/${ANIMATION_STYLES_GUIDE.slug}`;
 const DESCRIPTION =

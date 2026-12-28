@@ -8,8 +8,7 @@ import {
 } from "@/lib/festivals/public-festival-paths.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 86400;
 
 const YEAR = CURRENT_FESTIVAL_YEAR;
 const PATH = `/festivals/${YEAR}/annecy`;

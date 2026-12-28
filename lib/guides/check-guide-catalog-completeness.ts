@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import { isCatalogFilterGuide } from "@/lib/guides/catalog-filter-guide.mjs";
 import {
   listGuideRequiredCatalogTitles,
@@ -78,9 +80,20 @@ export async function checkGuideCatalogCompletenessUncached(
   };
 }
 
-/** Per-request dedupe for generateMetadata. */
+/** Per-request + ISR cache for generateMetadata. */
 export const checkGuideCatalogCompleteness = cache(
-  checkGuideCatalogCompletenessUncached
+  async (guide: GuideContent) => {
+    const slug =
+      String((guide as { slug?: string | null }).slug ?? "").trim() ||
+      listGuideRequiredCatalogTitles(guide).join("|") ||
+      "unknown";
+    const load = unstable_cache(
+      async () => checkGuideCatalogCompletenessUncached(guide),
+      ["guide-catalog-completeness", slug, "v1"],
+      publicContentCacheOptions()
+    );
+    return load();
+  }
 );
 
 /**

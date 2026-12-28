@@ -28,6 +28,8 @@ const TITLE = `Animation Festivals ${YEAR} | Resonale`;
 const DESCRIPTION =
   "Major animation festivals Resonale tracks in 2026 — dates, locations, and official links.";
 
+/** Safety TTL. Catalog changes invalidate the `public-content` tag on demand. */
+export const revalidate = 86400;
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: TITLE,

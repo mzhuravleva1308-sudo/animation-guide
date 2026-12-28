@@ -1,30 +1,55 @@
+"use client";
+
 import Link from "next/link";
-import { getActingAuthContext } from "@/lib/auth/acting-context";
+import { useEffect, useState } from "react";
+import { loadActingCatalogState } from "@/lib/auth/resolve-auth-profile";
 
-export default async function ViewAsBanner() {
-  let context;
-  try {
-    context = await getActingAuthContext();
-  } catch {
+type ViewAsState = {
+  label: string;
+  email: string | null;
+};
+
+/**
+ * Admin view-as chrome. Loaded on the client so the root layout stays
+ * independent of cookies and public HTML can be cached.
+ */
+export default function ViewAsBanner() {
+  const [viewAs, setViewAs] = useState<ViewAsState | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void loadActingCatalogState().then((state) => {
+      if (cancelled || !state?.viewAs) {
+        return;
+      }
+
+      const label =
+        state.profile?.profileName?.trim() ||
+        state.viewAs.email ||
+        state.viewAs.userId;
+      setViewAs({
+        label,
+        email: state.profile?.profileName ? state.viewAs.email : null,
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!viewAs) {
     return null;
   }
-
-  if (!context?.isViewAs) {
-    return null;
-  }
-
-  const label =
-    context.actingProfile?.name?.trim() ||
-    context.actingEmail ||
-    context.actingUserId;
 
   return (
     <div className="sticky top-0 z-50 border-b border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <p>
-          Viewing as <span className="font-medium">{label}</span>
-          {context.actingProfile?.name && context.actingEmail ? (
-            <span className="text-amber-800"> ({context.actingEmail})</span>
+          Viewing as <span className="font-medium">{viewAs.label}</span>
+          {viewAs.email ? (
+            <span className="text-amber-800"> ({viewAs.email})</span>
           ) : null}
           . Admin session is still active.
         </p>
