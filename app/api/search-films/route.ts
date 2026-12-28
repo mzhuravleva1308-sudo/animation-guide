@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeFilms } from "@/lib/normalize-film";
 import {
   filmSearchConstants,
@@ -35,14 +35,14 @@ export async function GET(request: Request) {
 
     let { data, error } = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        supabase.from("films").select(SEARCH_FILM_SELECT_FIELDS_WITH_WATCH)
+        getAdminSupabase().from("films").select(SEARCH_FILM_SELECT_FIELDS_WITH_WATCH)
       ),
       MEDIA_TYPE.animation
     ).order("title");
     if (error && isMissingWatchAvailabilityColumnError(error.message)) {
       ({ data, error } = await applyPublicCatalogMediaTypeFilter(
         applyPublicCatalogVisibilityFilter(
-          supabase.from("films").select(SEARCH_FILM_SELECT_FIELDS_WITHOUT_WATCH)
+          getAdminSupabase().from("films").select(SEARCH_FILM_SELECT_FIELDS_WITHOUT_WATCH)
         ),
         MEDIA_TYPE.animation
       ).order("title"));

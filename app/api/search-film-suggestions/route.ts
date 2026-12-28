@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeFilms } from "@/lib/normalize-film";
 import {
   filmSearchSuggestionConstants,
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
 
     const { data, error } = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        supabase.from("films").select(SUGGESTION_FILM_SELECT_FIELDS)
+        getAdminSupabase().from("films").select(SUGGESTION_FILM_SELECT_FIELDS)
       ),
       MEDIA_TYPE.animation
     ).order("title");

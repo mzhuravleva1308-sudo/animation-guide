@@ -177,7 +177,7 @@ async function loadGuideFilmsByTitles(titles: string[]): Promise<{
   let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
   let result = await applyPublicCatalogMediaTypeFilter(
     applyPublicCatalogVisibilityFilter(
-      supabase.from("films").select(select).in("title", titles)
+      getAdminSupabase().from("films").select(select).in("title", titles)
     ),
     MEDIA_TYPE.animation
   );
@@ -190,7 +190,7 @@ async function loadGuideFilmsByTitles(titles: string[]): Promise<{
     select = guideFilmSelectForError(result.error.message);
     result = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        supabase.from("films").select(select).in("title", titles)
+        getAdminSupabase().from("films").select(select).in("title", titles)
       ),
       MEDIA_TYPE.animation
     );
@@ -214,12 +214,12 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   let result = await applyPublicCatalogMediaTypeFilter(
     applyPublicCatalogVisibilityFilter(
       productionCountries.length > 0
-        ? supabase
+        ? getAdminSupabase()
             .from("films")
             .select(select)
             .in("primary_country", productionCountries)
             .limit(1000)
-        : supabase
+        : getAdminSupabase()
             .from("films")
             .select(select)
             .or(legacyOrFilter as string)
@@ -243,18 +243,18 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
     result = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
         missingProduction
-          ? supabase
+          ? getAdminSupabase()
               .from("films")
               .select(select)
               .or(legacyOrFilter as string)
               .limit(1000)
           : productionCountries.length > 0
-            ? supabase
+            ? getAdminSupabase()
                 .from("films")
                 .select(select)
                 .in("primary_country", productionCountries)
                 .limit(1000)
-            : supabase
+            : getAdminSupabase()
                 .from("films")
                 .select(select)
                 .or(legacyOrFilter as string)
@@ -482,7 +482,7 @@ export const loadGuideCoverFilms = cache(async (titles: string[]) => {
 
   const { data, error } = await applyPublicCatalogMediaTypeFilter(
     applyPublicCatalogVisibilityFilter(
-      supabase
+      getAdminSupabase()
         .from("films")
         .select("id, title, poster_url, image_url")
         .in("title", uniqueTitles)

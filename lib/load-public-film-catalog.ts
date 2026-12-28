@@ -434,9 +434,10 @@ async function loadPersonalizedCatalogRankingData(
 }
 
 async function loadPublicCatalogFilms(mediaType: string) {
+  const catalogDb = getAdminSupabase();
   let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
   let result = await applyPublicCatalogMediaTypeFilter(
-    applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
+    applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
     mediaType
   );
 
@@ -448,7 +449,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
   ) {
     select = resolvePublicCatalogFilmSelect(result.error.message);
     result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
+      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
       mediaType
     );
   }
@@ -461,7 +462,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
   ) {
     result = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        supabase
+        catalogDb
           .from("films")
           .select(PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH)
       ),
@@ -475,7 +476,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
       withWatch: !isMissingWatchAvailabilityColumnError(result.error.message),
     });
     result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
+      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
       mediaType
     );
   }

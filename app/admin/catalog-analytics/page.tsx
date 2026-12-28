@@ -4,7 +4,7 @@ import { CatalogAnalyticsDashboard } from "@/components/CatalogAnalyticsDashboar
 import { getAdminAccessStatus } from "@/lib/auth/require-admin";
 import { analyzeFilmCatalog } from "@/lib/catalog-analytics.mjs";
 import { CATALOG_ANALYTICS_FILM_FIELDS } from "@/lib/load-films-catalog.mjs";
-import { supabase } from "@/lib/supabase";
+import { getAdminSupabase } from "@/lib/supabase/admin";
 import { Film } from "@/types/film";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function CatalogAnalyticsPage() {
     notFound();
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await getAdminSupabase()
     .from("films")
     .select(CATALOG_ANALYTICS_FILM_FIELDS)
     .order("id");

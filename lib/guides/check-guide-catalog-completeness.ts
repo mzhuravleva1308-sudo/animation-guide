@@ -11,7 +11,7 @@ import {
   applyPublicCatalogVisibilityFilter,
 } from "@/lib/public-catalog-films.mjs";
 import { SITE_OG_IMAGE_PATH } from "@/lib/site-seo";
-import { supabase } from "@/lib/supabase";
+import { getAdminSupabase } from "@/lib/supabase/admin";
 
 type GuideContent = Parameters<typeof resolveGuideFilms>[0];
 
@@ -27,7 +27,7 @@ async function loadVisibleCatalogTitles(titles: string[]): Promise<{
 
   const result = await applyPublicCatalogMediaTypeFilter(
     applyPublicCatalogVisibilityFilter(
-      supabase.from("films").select("title").in("title", titles)
+      getAdminSupabase().from("films").select("title").in("title", titles)
     ),
     MEDIA_TYPE.animation
   );

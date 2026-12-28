@@ -6,11 +6,10 @@ import {
   formatCatalogUpdatedShortLabel,
   maxIsoTimestamps,
 } from "@/lib/catalog-last-updated.mjs";
-import { supabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 async function loadNewestVisibleFilmCreatedAt(): Promise<string | null> {
-  const { data, error } = await supabase
+  const { data, error } = await getAdminSupabase()
     .from("films")
     .select("created_at")
     .eq("catalog_visible", true)

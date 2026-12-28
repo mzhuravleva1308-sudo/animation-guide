@@ -6,14 +6,13 @@ import {
   mergeRecentCatalogFilmIds,
 } from "@/lib/fresh-taste-picks.mjs";
 import { applyPublicCatalogVisibilityFilter } from "@/lib/public-catalog-films.mjs";
-import { supabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 async function loadRecentFilmIdsFromCreatedAt(
   sinceIso: string
 ): Promise<string[]> {
   const { data, error } = await applyPublicCatalogVisibilityFilter(
-    supabase.from("films").select("id").gte("created_at", sinceIso)
+    getAdminSupabase().from("films").select("id").gte("created_at", sinceIso)
   );
 
   if (error) {
