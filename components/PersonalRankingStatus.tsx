@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CircleCheck, LoaderCircle } from "lucide-react";
 import {
   personalRankingUpdatedStorageKey,
@@ -15,6 +15,14 @@ type PersonalRankingStatusProps = {
   profileId?: string | null;
   rankingGeneration?: string | null;
 };
+
+type UpdatedBannerRecord = {
+  seenAt: number | null;
+  dismissed: boolean;
+};
+
+const UPDATED_BANNER_EVENT = "animationpre:ranking-updated";
+const memoryRecords = new Map<string, UpdatedBannerRecord>();
 
 function isStatusSeen(node: HTMLElement) {
   if (document.visibilityState !== "visible") {
@@ -33,17 +41,63 @@ function readStorage() {
   }
 }
 
+function notifyUpdatedBannerStorage() {
+  window.dispatchEvent(new Event(UPDATED_BANNER_EVENT));
+}
+
 function subscribeToUpdatedBannerStorage(onStoreChange: () => void) {
   window.addEventListener("storage", onStoreChange);
-  return () => window.removeEventListener("storage", onStoreChange);
+  window.addEventListener(UPDATED_BANNER_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(UPDATED_BANNER_EVENT, onStoreChange);
+  };
+}
+
+function readUpdatedBannerRecord(storageKey: string | null): UpdatedBannerRecord {
+  if (!storageKey) {
+    return { seenAt: null, dismissed: false };
+  }
+
+  const stored = readPersonalRankingUpdatedRecord(readStorage(), storageKey);
+  if (stored.dismissed || stored.seenAt) {
+    memoryRecords.set(storageKey, stored);
+    return stored;
+  }
+
+  return memoryRecords.get(storageKey) ?? stored;
+}
+
+function writeUpdatedBannerRecord(
+  storageKey: string | null,
+  record: UpdatedBannerRecord
+) {
+  if (!storageKey) {
+    return;
+  }
+
+  memoryRecords.set(storageKey, record);
+  writePersonalRankingUpdatedRecord(readStorage(), storageKey, record);
+  notifyUpdatedBannerStorage();
 }
 
 function isUpdatedBannerDismissed(storageKey: string | null) {
   if (!storageKey) {
     return false;
   }
-  const record = readPersonalRankingUpdatedRecord(readStorage(), storageKey);
-  return remainingPersonalRankingUpdatedMs(record) <= 0;
+  return remainingPersonalRankingUpdatedMs(readUpdatedBannerRecord(storageKey)) <= 0;
+}
+
+function rankingUpdatedStorageKey(
+  profileId: string | null | undefined,
+  rankingGeneration: string | null | undefined
+) {
+  return (
+    personalRankingUpdatedStorageKey(profileId, rankingGeneration) ??
+    (rankingGeneration
+      ? `animationpre:ranking-updated:pending:${rankingGeneration}`
+      : null)
+  );
 }
 
 export default function PersonalRankingStatus({
@@ -51,11 +105,8 @@ export default function PersonalRankingStatus({
   profileId = null,
   rankingGeneration = null,
 }: PersonalRankingStatusProps) {
-  const updatedRef = useRef<HTMLDivElement>(null);
-  const storageKey = personalRankingUpdatedStorageKey(
-    profileId,
-    rankingGeneration
-  );
+  const [updatedNode, setUpdatedNode] = useState<HTMLDivElement | null>(null);
+  const storageKey = rankingUpdatedStorageKey(profileId, rankingGeneration);
   const storedDismissed = useSyncExternalStore(
     subscribeToUpdatedBannerStorage,
     () => isUpdatedBannerDismissed(storageKey),
@@ -75,31 +126,29 @@ export default function PersonalRankingStatus({
   const hidden = storedDismissed || updatedHidden;
 
   useEffect(() => {
-    if (status !== "updated" || hidden) {
-      return;
-    }
-
-    const node = updatedRef.current;
-    if (!node) {
+    if (status !== "updated" || hidden || !updatedNode) {
       return;
     }
 
     let hideTimer: number | undefined;
+    let hideInterval: number | undefined;
     let seen = false;
 
-    const persistSeen = (seenAt: number) => {
-      writePersonalRankingUpdatedRecord(readStorage(), storageKey, {
-        seenAt,
-        dismissed: false,
-      });
-    };
-
     const persistDismissed = (seenAt: number | null) => {
-      writePersonalRankingUpdatedRecord(readStorage(), storageKey, {
+      writeUpdatedBannerRecord(storageKey, {
         seenAt,
         dismissed: true,
       });
       setUpdatedHidden(true);
+    };
+
+    const hideIfExpired = () => {
+      const existing = readUpdatedBannerRecord(storageKey);
+      if (remainingPersonalRankingUpdatedMs(existing) > 0) {
+        return false;
+      }
+      persistDismissed(existing.seenAt);
+      return true;
     };
 
     const startHideTimer = () => {
@@ -107,27 +156,29 @@ export default function PersonalRankingStatus({
         return;
       }
       seen = true;
-      const existing = readPersonalRankingUpdatedRecord(
-        readStorage(),
-        storageKey
-      );
+      const existing = readUpdatedBannerRecord(storageKey);
       const seenAt = existing.seenAt ?? Date.now();
-      persistSeen(seenAt);
+      writeUpdatedBannerRecord(storageKey, {
+        seenAt,
+        dismissed: existing.dismissed,
+      });
+      if (hideIfExpired()) {
+        return;
+      }
       const remaining = remainingPersonalRankingUpdatedMs({
         seenAt,
         dismissed: existing.dismissed,
       });
-      if (remaining <= 0) {
-        persistDismissed(seenAt);
-        return;
-      }
       hideTimer = window.setTimeout(() => {
         persistDismissed(seenAt);
       }, remaining);
+      hideInterval = window.setInterval(() => {
+        hideIfExpired();
+      }, 1000);
     };
 
     const maybeStartHideTimer = () => {
-      if (isStatusSeen(node)) {
+      if (isStatusSeen(updatedNode)) {
         startHideTimer();
       }
     };
@@ -140,6 +191,9 @@ export default function PersonalRankingStatus({
         if (hideTimer != null) {
           window.clearTimeout(hideTimer);
         }
+        if (hideInterval != null) {
+          window.clearInterval(hideInterval);
+        }
       };
     }
 
@@ -149,10 +203,10 @@ export default function PersonalRankingStatus({
           maybeStartHideTimer();
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0 }
     );
 
-    observer.observe(node);
+    observer.observe(updatedNode);
     document.addEventListener("visibilitychange", maybeStartHideTimer);
     maybeStartHideTimer();
 
@@ -162,8 +216,11 @@ export default function PersonalRankingStatus({
       if (hideTimer != null) {
         window.clearTimeout(hideTimer);
       }
+      if (hideInterval != null) {
+        window.clearInterval(hideInterval);
+      }
     };
-  }, [status, hidden, storageKey]);
+  }, [status, hidden, storageKey, updatedNode]);
 
   if (status === "updating") {
     return (
@@ -195,7 +252,7 @@ export default function PersonalRankingStatus({
 
   return (
     <div
-      ref={updatedRef}
+      ref={setUpdatedNode}
       className="mb-5"
       data-testid="personal-ranking-status"
       data-status="updated"
