@@ -978,6 +978,12 @@ test.describe("Guides index", () => {
       page.getByTestId("guides-index-cover-michael-dudok-de-wit-movies")
     ).toBeVisible();
     await expect(
+      page.getByTestId("guides-index-gints-zilbalodis-movies")
+    ).toHaveAttribute("href", "/guides/gints-zilbalodis-movies");
+    await expect(
+      page.getByTestId("guides-index-cover-gints-zilbalodis-movies")
+    ).toBeVisible();
+    await expect(
       page.getByTestId("guides-index-sylvain-chomet-movies")
     ).toHaveAttribute("href", "/guides/sylvain-chomet-movies");
     await expect(
