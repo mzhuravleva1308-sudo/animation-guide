@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import FestivalsIndexClient from "@/components/festivals/FestivalsIndexClient";
-import { getAuthUserSummary } from "@/lib/auth/session";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { PUBLIC_FESTIVAL_AWARD_LINKS } from "@/lib/festivals/public-festival-award-links.mjs";
 import { FESTIVALS_INDEX_PATH } from "@/lib/festivals/public-festival-paths.mjs";
@@ -127,9 +126,10 @@ function buildFestivalsIndexJsonLd(
   };
 }
 
+export const revalidate = 86400;
+
 export default async function FestivalsIndexPage() {
-  const [auth, covers, catalogUpdatedLabel] = await Promise.all([
-    getAuthUserSummary(),
+  const [covers, catalogUpdatedLabel] = await Promise.all([
     loadGuideCoverFilms(
       PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => festival.coverTitle)
     ),
@@ -158,7 +158,7 @@ export default async function FestivalsIndexPage() {
         }}
       />
       <FestivalsIndexClient
-        auth={auth}
+        auth={null}
         festivals={festivals}
         catalogUpdatedLabel={catalogUpdatedLabel}
       />

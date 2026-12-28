@@ -41,6 +41,7 @@ import {
 import { captureAnalyticsEvent } from "@/lib/analytics";
 import { canAccessRatingDetail } from "@/lib/rating-detail-access.mjs";
 import { canAccessSimilarDirectors } from "@/lib/similar-directors-access.mjs";
+import { canAccessLiveActionCatalog } from "@/lib/live-action-catalog-access.mjs";
 import { hasLikedHighFilmRating } from "@/lib/rating-onboarding";
 import {
   buildPersonalRankingGeneration,
@@ -63,6 +64,7 @@ import UpdateTasteProfileButton from "@/components/UpdateTasteProfileButton";
 import type { AuthUserSummary } from "@/lib/auth/session";
 import {
   buildCatalogPath,
+  parseCatalogLikeParam,
   parseCatalogQuickFilter,
   syncCatalogUrl,
 } from "@/lib/catalog-url";
@@ -331,7 +333,7 @@ export default function FilmsPageClient({
   catalogUpdatedShortLabel = null,
   mediaType: initialMediaType = MEDIA_TYPE.animation,
   sortParam: _unusedSortParam = "native",
-  showLiveActionTab = false,
+  showLiveActionTab: initialShowLiveActionTab = false,
   similarDirectorFilmIds: initialSimilarDirectorFilmIds = [],
   similarDirectorMatchesByFilmId: initialSimilarDirectorMatchesByFilmId = {},
   catalogPending = false,
@@ -410,8 +412,11 @@ export default function FilmsPageClient({
   >({});
   const showRatingDetail = canAccessRatingDetail(auth?.email);
   // Allowlisted live-action early access only: Saved/Watched open on Animation.
+  const [showLiveActionTab, setShowLiveActionTab] = useState(
+    initialShowLiveActionTab
+  );
   const [listMediaFilter, setListMediaFilter] = useState<ListMediaFilter>(() =>
-    showLiveActionTab ? MEDIA_TYPE.animation : "all"
+    initialShowLiveActionTab ? MEDIA_TYPE.animation : "all"
   );
   const [catalogSlices, setCatalogSlices] = useState<
     Record<string, CatalogSlice>
@@ -652,15 +657,55 @@ export default function FilmsPageClient({
     [activeQuickFilter, applyCatalogPayload, prefetchLikeAnchor]
   );
 
+  const urlBootstrapDoneRef = useRef(false);
   useEffect(() => {
+    if (urlBootstrapDoneRef.current) {
+      return;
+    }
+    urlBootstrapDoneRef.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlMedia = normalizeMediaType(
+      params.get("media"),
+      MEDIA_TYPE.animation
+    );
+    const urlLike = parseCatalogLikeParam(params.get("like"));
+
+    if (urlMedia === MEDIA_TYPE.liveAction) {
+      setActiveMedia(MEDIA_TYPE.liveAction);
+      setActiveTab("films");
+      void ensureCatalog(MEDIA_TYPE.liveAction);
+      return;
+    }
+
+    if (urlLike) {
+      void selectLikeAnchor(urlLike);
+      return;
+    }
+
     syncCatalogUrl({
       media: initialMediaType,
       filter: initialQuickFilter,
       like: likeParamForUrl(initialLikeAnchor),
     });
-  }, [initialMediaType, initialQuickFilter, initialLikeAnchor]);
+  }, [
+    ensureCatalog,
+    initialLikeAnchor,
+    initialMediaType,
+    initialQuickFilter,
+    selectLikeAnchor,
+  ]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (
+      parseCatalogLikeParam(params.get("like")) ||
+      normalizeMediaType(params.get("media"), MEDIA_TYPE.animation) ===
+        MEDIA_TYPE.liveAction
+    ) {
+      return;
+    }
+
     const key = catalogSliceKey(initialMediaType);
     setLikeAnchor(initialLikeAnchor);
     setCatalogSlices((current) => ({
@@ -693,6 +738,12 @@ export default function FilmsPageClient({
       setActiveTab("all");
     }
   }, [auth, activeTab]);
+
+  useEffect(() => {
+    setShowLiveActionTab(
+      initialShowLiveActionTab || canAccessLiveActionCatalog(auth?.email)
+    );
+  }, [auth?.email, initialShowLiveActionTab]);
 
   // Prefetch the other catalog so Films ↔ Animation feels like a local tab switch.
   useEffect(() => {
@@ -903,6 +954,39 @@ export default function FilmsPageClient({
       console.error("[similar-directors] refresh failed", error);
     }
   }, [auth?.email]);
+
+  const personalizedCatalogAuthKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!auth) {
+      personalizedCatalogAuthKeyRef.current = null;
+      return;
+    }
+
+    const authKey = `${auth.profile?.id ?? auth.email ?? "signed-in"}:${catalogLikeParam ?? ""}:${activeMedia}`;
+    if (personalizedCatalogAuthKeyRef.current === authKey) {
+      return;
+    }
+    personalizedCatalogAuthKeyRef.current = authKey;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlMedia = normalizeMediaType(
+      params.get("media"),
+      MEDIA_TYPE.animation
+    );
+    const urlFilter = parseCatalogQuickFilter(params.get("filter"), urlMedia);
+    if (urlFilter) {
+      setActiveQuickFilter(urlFilter);
+    }
+
+    void refreshPersonalizedCatalog();
+    void refreshSimilarDirectorFilmIds();
+  }, [
+    activeMedia,
+    auth,
+    catalogLikeParam,
+    refreshPersonalizedCatalog,
+    refreshSimilarDirectorFilmIds,
+  ]);
 
   const handleRatingChangeAndRefresh = useCallback(
     (filmId: string, rating: number | null) => {

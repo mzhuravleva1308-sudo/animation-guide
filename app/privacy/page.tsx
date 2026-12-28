@@ -15,6 +15,9 @@ const TITLE = "Privacy Policy | Resonale";
 const DESCRIPTION =
   "How Resonale collects, uses, and stores the data needed to sign you in and remember your film taste.";
 
+
+/** Safety TTL. Catalog changes invalidate the `public-content` tag on demand. */
+export const revalidate = 86400;
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: TITLE,

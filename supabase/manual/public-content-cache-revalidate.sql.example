@@ -1,0 +1,21 @@
+-- Run manually in the Supabase SQL Editor after applying:
+-- 20261228_public_content_cache_invalidation.sql
+--
+-- Replace both placeholders before running. Do not commit a filled-in copy.
+-- The bearer secret must match CRON_SECRET on Vercel.
+
+SELECT vault.create_secret(
+  'https://YOUR_PRODUCTION_HOST.example.com/api/internal/revalidate-public-cache',
+  'animationpre_public_content_revalidate_url',
+  'Production URL for public content cache revalidation'
+);
+
+SELECT vault.create_secret(
+  'REPLACE_WITH_THE_SAME_CRON_SECRET_AS_VERCEL',
+  'animationpre_public_content_revalidate_secret',
+  'Bearer secret for public content cache revalidation'
+);
+
+-- The migration already schedules animationpre-public-content-cache.
+-- Idle ticks stay inside Postgres. Vercel is called only when
+-- revision > invalidated_revision after the debounce window.

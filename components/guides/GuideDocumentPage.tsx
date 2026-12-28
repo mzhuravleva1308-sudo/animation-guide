@@ -179,7 +179,7 @@ async function GuideDocumentBody({
       ) : null}
       <GuidePageClient
         key="guide-ready"
-        auth={page.auth}
+        auth={null}
         groups={page.groups}
         missingTitles={page.missingTitles}
         loadError={page.loadError}
@@ -209,7 +209,8 @@ async function GuideDocumentBody({
 
 /**
  * Guide + festival award document.
- * Awaits catalog + auth in one pass so the initial HTML includes the full
+ * Public film payload only — auth, ratings, and saves hydrate on the client.
+ * Awaits catalog in one pass so the initial HTML includes the full
  * editorial body (no Suspense/$RC hidden slot). Segment loading.tsx was
  * removed so async generateMetadata can land in the first </head> together
  * with a correct noindex completeness check — a loading boundary was

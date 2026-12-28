@@ -3,8 +3,7 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { GINTS_ZILBALODIS_MOVIES_GUIDE } from "@/lib/guides/gints-zilbalodis-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 86400;
 
 const PATH = `/guides/${GINTS_ZILBALODIS_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =

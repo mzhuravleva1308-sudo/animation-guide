@@ -262,7 +262,14 @@ export function useCatalogFilmInteraction({
     [bumpInteractionGeneration]
   );
 
+  const clientResolvedAuthRef = useRef(false);
   useEffect(() => {
+    // Public HTML always ships guest auth. After the client resolves a session,
+    // do not snap back to the guest SSR payload on parent re-renders.
+    if (!initialAuth && clientResolvedAuthRef.current) {
+      return;
+    }
+
     setAuth(initialAuth);
     setProfileId(initialAuth?.profile?.id);
     setProfileSlug(initialAuth?.profile?.slug);
@@ -384,6 +391,7 @@ export function useCatalogFilmInteraction({
         setRatingsReady(true);
       }
 
+      clientResolvedAuthRef.current = true;
       setAuth({
         email: getUserDisplayEmail(user),
         profile: profile

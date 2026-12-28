@@ -1,19 +1,19 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import {
   freshTastePicksSinceIso,
   mergeRecentCatalogFilmIds,
 } from "@/lib/fresh-taste-picks.mjs";
 import { applyPublicCatalogVisibilityFilter } from "@/lib/public-catalog-films.mjs";
-import { supabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 async function loadRecentFilmIdsFromCreatedAt(
   sinceIso: string
 ): Promise<string[]> {
   const { data, error } = await applyPublicCatalogVisibilityFilter(
-    supabase.from("films").select("id").gte("created_at", sinceIso)
+    getAdminSupabase().from("films").select("id").gte("created_at", sinceIso)
   );
 
   if (error) {
@@ -71,7 +71,7 @@ function getCachedRecentCatalogFilmIdsLoader() {
   return unstable_cache(
     loadRecentCatalogFilmIdsUncached,
     ["recent-catalog-film-ids", "visible-or-go-live-30d-v1"],
-    { revalidate: 120 }
+    publicContentCacheOptions()
   );
 }
 
