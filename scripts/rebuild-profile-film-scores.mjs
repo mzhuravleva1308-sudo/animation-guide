@@ -2,7 +2,7 @@ import { applyAppEnv } from "./load-app-env.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {
   MEDIA_TYPE,
-  MEDIA_TYPES,
+  ACTIVE_SCORING_MEDIA_TYPES,
   SCORE_MODE,
   normalizeMediaType,
   normalizeScoreMode,
@@ -765,13 +765,22 @@ async function getTasteCores(profileId, mediaType = MEDIA_TYPE.animation) {
     .filter((core) => core.centerEmbedding);
 }
 
-export async function getAllFilms() {
-  const { data, error } = await supabase
+export async function getAllFilms(options = {}) {
+  const includeLiveAction = Boolean(options.includeLiveAction);
+  let query = supabase
     .from("films")
     .select(
       "id, title, moods, aesthetic_tags, visual_world_tags, storytelling_tags, technique, year, media_type, catalog_visible"
     )
     .order("id");
+
+  if (!includeLiveAction) {
+    query = query.or(
+      `media_type.eq.${MEDIA_TYPE.animation},media_type.is.null`
+    );
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw error;
@@ -906,7 +915,7 @@ export async function upsertScoreRows(profileId, scoreRows) {
       material_score: row.material_score,
       visual_world_score: row.visual_world_score ?? 0,
       storytelling_score: row.storytelling_score ?? 0,
-      score_mode: row.score_mode ?? SCORE_MODE.native,
+      score_mode: row.score_mode ?? SCORE_MODE.native3Axis,
       source_media: row.source_media ?? MEDIA_TYPE.animation,
       computed_at: row.computed_at,
     }));
@@ -1414,7 +1423,7 @@ export async function calculateProfileScores(profile, allFilms, options = {}) {
 }
 
 function normalizeScoreModeOption(value) {
-  return normalizeScoreMode(value, SCORE_MODE.native);
+  return normalizeScoreMode(value, SCORE_MODE.native3Axis);
 }
 
 /**
@@ -1458,44 +1467,28 @@ export async function calculateAllProfileScoreArtifacts(
   const ratings = options.ratings;
   const tasteCoresByMedia = options.tasteCoresByMedia ?? null;
 
-  // Catalog ranking is native-only per media (Films ← live-action likes,
-  // Animation ← animation likes). Cross-media scores are not written here.
-  // Animation also writes native_3axis alongside legacy native for allowlisted
-  // rollback-safe rollout (readers choose which mode to load).
-  for (const mediaType of MEDIA_TYPES) {
-    const nativeRows = await calculateProfileScores(profile, allFilms, {
+  // Ranking processes score animation only: mood + material + storytelling.
+  // Live-action films stay in the database for a later catalog.
+  for (const mediaType of ACTIVE_SCORING_MEDIA_TYPES) {
+    const threeAxisRows = await calculateProfileScores(profile, allFilms, {
       mediaType,
-      scoreMode: SCORE_MODE.native,
+      scoreMode: SCORE_MODE.native3Axis,
       sourceMedia: mediaType,
       filmIds,
       quiet,
       ratings,
       tasteCores: tasteCoresByMedia?.[mediaType],
     });
-    rows.push(...nativeRows);
-
-    if (mediaType === MEDIA_TYPE.animation) {
-      const threeAxisRows = await calculateProfileScores(profile, allFilms, {
-        mediaType,
-        scoreMode: SCORE_MODE.native3Axis,
-        sourceMedia: mediaType,
-        filmIds,
-        quiet,
-        ratings,
-        tasteCores: tasteCoresByMedia?.[mediaType],
-      });
-      rows.push(...threeAxisRows);
-    }
+    rows.push(...threeAxisRows);
   }
 
   return rows;
 }
 
 /**
- * Score only newly added films for every profile (no full-catalog rebuild).
- * Always writes native scores for each film's own media_type (Films from
- * live-action taste, Animation from animation taste). Rating-triggered jobs
- * keep using full rebuildProfileScores + replace-all.
+ * Score only newly added animation films for every profile (no full-catalog rebuild).
+ * Writes native_3axis scores. Live-action imports stay unscored.
+ * Rating-triggered jobs keep using full rebuildProfileScores + replace-all.
  *
  * @param {string[]} filmIds
  * @param {{ profiles?: object[], allFilms?: object[] }} [options]
@@ -1508,52 +1501,49 @@ export async function scoreNewFilmsForAllProfiles(filmIds, options = {}) {
 
   const profiles = options.profiles ?? (await getProfiles());
   const allFilms = options.allFilms ?? (await getAllFilms());
-  const newFilms = allFilms.filter((film) => ids.includes(film.id));
-  const mediaTypesPresent = [
-    ...new Set(
-      newFilms.map((film) =>
-        normalizeMediaType(film.media_type, MEDIA_TYPE.animation)
-      )
-    ),
-  ];
+  const newFilms = allFilms.filter(
+    (film) =>
+      ids.includes(film.id) &&
+      normalizeMediaType(film.media_type, MEDIA_TYPE.animation) ===
+        MEDIA_TYPE.animation
+  );
+  const mediaFilmIds = newFilms.map((film) => film.id);
 
   let rowCount = 0;
   let emptyProfiles = 0;
 
   console.log(
-    `\n▶ Incremental native profile scores for ${ids.length} film(s) × ${profiles.length} profile(s)\n`
+    `\n▶ Incremental animation 3-axis scores for ${mediaFilmIds.length} film(s) × ${profiles.length} profile(s)\n`
   );
 
   for (const profile of profiles) {
     const scoreRows = [];
-
-    for (const mediaType of mediaTypesPresent) {
-      const mediaFilmIds = newFilms
-        .filter(
-          (film) =>
-            normalizeMediaType(film.media_type, MEDIA_TYPE.animation) ===
-            mediaType
-        )
-        .map((film) => film.id);
-
-      if (!mediaFilmIds.length) continue;
-
+    if (mediaFilmIds.length) {
       scoreRows.push(
         ...(await calculateProfileScores(profile, allFilms, {
-          mediaType,
-          scoreMode: SCORE_MODE.native,
-          sourceMedia: mediaType,
+          mediaType: MEDIA_TYPE.animation,
+          scoreMode: SCORE_MODE.native3Axis,
+          sourceMedia: MEDIA_TYPE.animation,
           filmIds: mediaFilmIds,
           quiet: true,
         }))
       );
 
-      if (mediaType === MEDIA_TYPE.animation) {
+      // Until this profile is fully rebuilt onto 3-axis, keep legacy native
+      // rows current so catalog fallback still includes newly added films.
+      const { count: nativeCount, error: nativeCountError } = await supabase
+        .from("profile_film_scores")
+        .select("film_id", { count: "exact", head: true })
+        .eq("profile_id", profile.id)
+        .eq("score_mode", SCORE_MODE.native)
+        .eq("source_media", MEDIA_TYPE.animation);
+      if (nativeCountError) throw nativeCountError;
+      if ((nativeCount ?? 0) > 0) {
         scoreRows.push(
           ...(await calculateProfileScores(profile, allFilms, {
-            mediaType,
-            scoreMode: SCORE_MODE.native3Axis,
-            sourceMedia: mediaType,
+            mediaType: MEDIA_TYPE.animation,
+            scoreMode: SCORE_MODE.native,
+            sourceMedia: MEDIA_TYPE.animation,
             filmIds: mediaFilmIds,
             quiet: true,
           }))
@@ -1590,19 +1580,14 @@ export async function rebuildProfileScores(profile, allFilms) {
   const { rebuildAestheticTasteCoresForProfile } = await import(
     "./build-aesthetic-cores.mjs"
   );
-  const { rebuildLiveActionAxisTasteCoresForProfile } = await import(
-    "./build-live-action-axis-cores.mjs"
-  );
-
   await rebuildEmotionalTasteCoresForProfile(profile);
   await rebuildAestheticTasteCoresForProfile(profile);
-  await rebuildLiveActionAxisTasteCoresForProfile(profile);
 
   const scoreRows = await calculateAllProfileScoreArtifacts(profile, allFilms, {
     quiet: false,
   });
   await upsertScores(profile.id, scoreRows);
-  console.log(`  Stored ${scoreRows.length} native film scores (all media).`);
+  console.log(`  Stored ${scoreRows.length} animation 3-axis film scores.`);
 }
 
 async function main() {

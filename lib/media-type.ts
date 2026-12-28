@@ -1,6 +1,7 @@
 import {
   MEDIA_TYPE as MEDIA_TYPE_RAW,
   MEDIA_TYPES as MEDIA_TYPES_RAW,
+  ACTIVE_SCORING_MEDIA_TYPES as ACTIVE_SCORING_MEDIA_TYPES_RAW,
   SCORE_MODE as SCORE_MODE_RAW,
   SCORE_MODES as SCORE_MODES_RAW,
   normalizeMediaType as normalizeMediaTypeRaw,
@@ -26,6 +27,9 @@ export const MEDIA_TYPE = MEDIA_TYPE_RAW as {
 };
 
 export const MEDIA_TYPES = MEDIA_TYPES_RAW as readonly MediaType[];
+
+export const ACTIVE_SCORING_MEDIA_TYPES =
+  ACTIVE_SCORING_MEDIA_TYPES_RAW as readonly MediaType[];
 
 export const SCORE_MODE = SCORE_MODE_RAW as {
   readonly native: "native";

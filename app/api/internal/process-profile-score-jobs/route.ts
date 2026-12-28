@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { rebuildAestheticTasteCoresForProfile } from "@/scripts/build-aesthetic-cores.mjs";
-import { rebuildLiveActionAxisTasteCoresForProfile } from "@/scripts/build-live-action-axis-cores.mjs";
 import { rebuildEmotionalTasteCoresForProfile } from "@/scripts/build-taste-cores.mjs";
 import {
   calculateAllProfileScoreArtifacts,
@@ -93,12 +92,11 @@ export async function GET(request: Request) {
         throw profileError;
       }
 
-      // Rebuild taste cores before scores so native ranking uses fresh profile tags.
-      // Same trigger path as animation: film_ratings → score job → worker.
+      // Rebuild animation taste cores before 3-axis scores. Live-action cores
+      // stay stored and are not rebuilt while that catalog is unused.
       if (profile) {
         await rebuildEmotionalTasteCoresForProfile(profile);
         await rebuildAestheticTasteCoresForProfile(profile);
-        await rebuildLiveActionAxisTasteCoresForProfile(profile);
       }
 
       const scoreRows = profile

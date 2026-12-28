@@ -151,11 +151,18 @@ async function main() {
     throw new Error(`No profile found for slug: ${profileSlug}`);
   }
   const profile = profiles[0];
-  const allFilms = await getAllFilms();
+  const allFilms = await getAllFilms({
+    includeLiveAction: mediaType === MEDIA_TYPE.liveAction,
+  });
+
+  const scoreMode =
+    mediaType === MEDIA_TYPE.animation
+      ? SCORE_MODE.native3Axis
+      : SCORE_MODE.native;
 
   const diagnostics = await calculateProfileScores(profile, allFilms, {
     mediaType,
-    scoreMode: SCORE_MODE.native,
+    scoreMode,
     sourceMedia: mediaType,
     quiet: true,
     diagnostics: true,
@@ -180,7 +187,7 @@ async function main() {
   );
   const balancedScores = buildBalancedScores(visibleCandidates, rawById, {
     mediaType,
-    scoreMode: SCORE_MODE.native,
+    scoreMode,
   });
 
   const embedIds = [

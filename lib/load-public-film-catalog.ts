@@ -10,7 +10,7 @@ import {
   getAuthUserSummary,
   type AuthUserSummary,
 } from "@/lib/auth/session";
-import { canAccessAnimationThreeAxis } from "@/lib/animation-three-axis-access.mjs";
+import { pickAnimationCatalogScoreMode } from "@/lib/animation-score-mode.mjs";
 import { canAccessLiveActionCatalog } from "@/lib/live-action-catalog-access";
 import {
   MEDIA_TYPE,
@@ -347,16 +347,46 @@ async function loadPersonalizedCatalogRankingData(
     const {
       value: { data: scoreRows, error: scoresError },
       ms: scoresMs,
-    } = await timeAsyncStage(() =>
-      adminSupabase
-        .from("profile_film_scores")
-        .select(
-          "film_id, emotional_score, material_score, visual_world_score, storytelling_score"
-        )
-        .eq("profile_id", profileId)
-        .eq("score_mode", ranking.scoreMode)
-        .eq("source_media", ranking.sourceMedia)
-    );
+    } = await timeAsyncStage(async () => {
+      const selectScores = (scoreMode: string) =>
+        adminSupabase
+          .from("profile_film_scores")
+          .select(
+            "film_id, emotional_score, material_score, visual_world_score, storytelling_score"
+          )
+          .eq("profile_id", profileId)
+          .eq("score_mode", scoreMode)
+          .eq("source_media", ranking.sourceMedia);
+
+      if (
+        ranking.mediaType === MEDIA_TYPE.animation &&
+        ranking.scoreMode === SCORE_MODE.native3Axis
+      ) {
+        const [threeAxisResult, nativeResult] = await Promise.all([
+          selectScores(SCORE_MODE.native3Axis),
+          selectScores(SCORE_MODE.native),
+        ]);
+        const error = threeAxisResult.error ?? nativeResult.error;
+        if (error) {
+          return { data: null, error };
+        }
+
+        const effectiveMode = pickAnimationCatalogScoreMode({
+          threeAxisCount: threeAxisResult.data?.length ?? 0,
+          nativeCount: nativeResult.data?.length ?? 0,
+        }) as CatalogRankingParams["scoreMode"];
+        ranking.scoreMode = effectiveMode;
+        return {
+          data:
+            effectiveMode === SCORE_MODE.native3Axis
+              ? threeAxisResult.data
+              : nativeResult.data,
+          error: null,
+        };
+      }
+
+      return selectScores(ranking.scoreMode);
+    });
 
     if (scoresError) {
       console.error("[catalog] profile_film_scores load error", scoresError);
@@ -926,32 +956,23 @@ export function resolveCatalogRankingForViewer(
   const parsed = parseCatalogRankingParams(rawParams ?? {});
   const showLiveActionTab = canAccessLiveActionCatalog(email);
 
-  const useAnimationThreeAxis =
-    parsed.mediaType === MEDIA_TYPE.animation &&
-    canAccessAnimationThreeAxis(email);
-  const scoreMode = useAnimationThreeAxis
-    ? SCORE_MODE.native3Axis
-    : SCORE_MODE.native;
-
   if (!showLiveActionTab) {
     return {
       mediaType: MEDIA_TYPE.animation,
-      scoreMode,
+      scoreMode: SCORE_MODE.native3Axis,
       sourceMedia: MEDIA_TYPE.animation,
       sortParam: "native",
       showLiveActionTab: false,
     };
   }
 
-  // Catalog always ranks by that media's own taste cores/scores (native).
-  // Cross-media scores may still exist in the DB for later use, but are not
-  // exposed as a user-facing sort mode.
-  // Allowlisted accounts read animation native_3axis; everyone else stays on
-  // legacy native (2-axis). Flip allowlist off to roll back without rebuild.
+  // Live-action stays stored. Animation always ranks by mood + material + storytelling.
   return {
     mediaType: parsed.mediaType,
     scoreMode:
-      parsed.mediaType === MEDIA_TYPE.animation ? scoreMode : SCORE_MODE.native,
+      parsed.mediaType === MEDIA_TYPE.animation
+        ? SCORE_MODE.native3Axis
+        : SCORE_MODE.native,
     sourceMedia: parsed.mediaType,
     sortParam: "native",
     showLiveActionTab: true,

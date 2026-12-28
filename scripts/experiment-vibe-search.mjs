@@ -10,6 +10,7 @@ import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
 import { applyAppEnv } from "./load-app-env.mjs";
 import { MEDIA_TYPE, SCORE_MODE } from "../lib/media-type.mjs";
+import { pickAnimationCatalogScoreMode } from "../lib/animation-score-mode.mjs";
 import { applyPublicCatalogVisibilityFilter } from "../lib/public-catalog-films.mjs";
 import { parseEmbedding } from "../lib/per-like-catalog-ranking.mjs";
 import { buildBalancedScores } from "../lib/profile-film-scoring.mjs";
@@ -103,16 +104,31 @@ async function loadRatings(supabase, profileId) {
 }
 
 async function loadPersonalScores(supabase, profileId, films) {
-  const { data, error } = await supabase
-    .from("profile_film_scores")
-    .select(
-      "film_id, emotional_score, material_score, visual_world_score, storytelling_score"
-    )
-    .eq("profile_id", profileId)
-    .eq("score_mode", SCORE_MODE.native)
-    .eq("source_media", MEDIA_TYPE.animation);
+  const selectScores = (scoreMode) =>
+    supabase
+      .from("profile_film_scores")
+      .select(
+        "film_id, emotional_score, material_score, visual_world_score, storytelling_score"
+      )
+      .eq("profile_id", profileId)
+      .eq("score_mode", scoreMode)
+      .eq("source_media", MEDIA_TYPE.animation);
 
+  const [threeAxisResult, nativeResult] = await Promise.all([
+    selectScores(SCORE_MODE.native3Axis),
+    selectScores(SCORE_MODE.native),
+  ]);
+  const error = threeAxisResult.error ?? nativeResult.error;
   if (error) throw error;
+
+  const scoreMode = pickAnimationCatalogScoreMode({
+    threeAxisCount: threeAxisResult.data?.length ?? 0,
+    nativeCount: nativeResult.data?.length ?? 0,
+  });
+  const data =
+    scoreMode === SCORE_MODE.native3Axis
+      ? threeAxisResult.data
+      : nativeResult.data;
 
   const rawById = new Map(
     (data ?? []).map((row) => [
@@ -128,7 +144,7 @@ async function loadPersonalScores(supabase, profileId, films) {
 
   return buildBalancedScores(films, rawById, {
     mediaType: MEDIA_TYPE.animation,
-    scoreMode: SCORE_MODE.native,
+    scoreMode,
   });
 }
 

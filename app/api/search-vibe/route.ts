@@ -4,6 +4,7 @@ import { requireActingProfileId } from "@/lib/auth/acting-context";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { canAccessVibeSearch } from "@/lib/vibe-search-access.mjs";
 import { MEDIA_TYPE, SCORE_MODE } from "@/lib/media-type.mjs";
+import { pickAnimationCatalogScoreMode } from "@/lib/animation-score-mode.mjs";
 import {
   applyPublicCatalogMediaTypeFilter,
   applyPublicCatalogVisibilityFilter,
@@ -123,10 +124,21 @@ export async function GET(request: Request) {
     const filmIds = films.map((film) => film.id);
     const openai = new OpenAI({ apiKey: openaiApiKey });
 
+    const selectAnimationScores = (scoreMode: string) =>
+      admin
+        .from("profile_film_scores")
+        .select(
+          "film_id, emotional_score, material_score, visual_world_score, storytelling_score"
+        )
+        .eq("profile_id", profileId)
+        .eq("score_mode", scoreMode)
+        .eq("source_media", MEDIA_TYPE.animation);
+
     const [
       moodEmbeddingByFilmId,
       ratingsResult,
-      scoresResult,
+      threeAxisScoresResult,
+      nativeScoresResult,
       hiddenResult,
       normalized,
     ] = await Promise.all([
@@ -135,14 +147,8 @@ export async function GET(request: Request) {
         .from("film_ratings")
         .select("film_id")
         .eq("profile_id", profileId),
-      admin
-        .from("profile_film_scores")
-        .select(
-          "film_id, emotional_score, material_score, visual_world_score, storytelling_score"
-        )
-        .eq("profile_id", profileId)
-        .eq("score_mode", SCORE_MODE.native)
-        .eq("source_media", MEDIA_TYPE.animation),
+      selectAnimationScores(SCORE_MODE.native3Axis),
+      selectAnimationScores(SCORE_MODE.native),
       admin
         .from("profile_film_lists")
         .select("film_id")
@@ -150,6 +156,18 @@ export async function GET(request: Request) {
         .eq("list_type", VIBE_HIDDEN_LIST_TYPE),
       normalizeVibeQueryToEnglish(openai, query),
     ]);
+
+    const scoreMode = pickAnimationCatalogScoreMode({
+      threeAxisCount: threeAxisScoresResult.data?.length ?? 0,
+      nativeCount: nativeScoresResult.data?.length ?? 0,
+    });
+    const scoresResult = {
+      data:
+        scoreMode === SCORE_MODE.native3Axis
+          ? threeAxisScoresResult.data
+          : nativeScoresResult.data,
+      error: threeAxisScoresResult.error ?? nativeScoresResult.error,
+    };
 
     if (ratingsResult.error) {
       return NextResponse.json(
@@ -196,7 +214,7 @@ export async function GET(request: Request) {
     );
     const personalByFilmId = buildBalancedScores(films, rawById, {
       mediaType: MEDIA_TYPE.animation,
-      scoreMode: SCORE_MODE.native,
+      scoreMode,
     });
 
     const limit = Number.isFinite(limitParam)

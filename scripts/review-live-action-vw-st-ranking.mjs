@@ -116,7 +116,7 @@ async function main() {
     );
   }
   const profile = profiles[0];
-  const allFilms = await getAllFilms();
+  const allFilms = await getAllFilms({ includeLiveAction: true });
   const liveActionFilms = allFilms.filter(
     (film) => film.media_type === MEDIA_TYPE.liveAction
   );

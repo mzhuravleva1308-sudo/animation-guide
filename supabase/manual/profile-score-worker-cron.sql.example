@@ -27,6 +27,8 @@ BEGIN
     PERFORM cron.unschedule(existing_job.jobid);
   END LOOP;
 
+  -- Minute schedule stays: invoke_profile_score_worker() HTTP-calls Vercel
+  -- only when a profile or guest rebuild is actually due.
   PERFORM cron.schedule(
     'animationpre-profile-score-worker',
     '* * * * *',

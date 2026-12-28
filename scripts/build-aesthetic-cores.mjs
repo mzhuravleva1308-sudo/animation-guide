@@ -1,6 +1,6 @@
 import { applyAppEnv } from "./load-app-env.mjs";
 import { createClient } from "@supabase/supabase-js";
-import { MEDIA_TYPES, normalizeMediaType } from "../lib/media-type.mjs";
+import { ACTIVE_SCORING_MEDIA_TYPES, normalizeMediaType } from "../lib/media-type.mjs";
 
 applyAppEnv();
 
@@ -309,7 +309,7 @@ export async function rebuildAestheticTasteCoresForProfile(
     profile,
     options = {}
 ) {
-    const mediaTypes = options.mediaTypes ?? MEDIA_TYPES;
+    const mediaTypes = options.mediaTypes ?? ACTIVE_SCORING_MEDIA_TYPES;
     const moodEmbeddings = options.moodEmbeddings ?? (await getMoodEmbeddings());
     const filmAestheticEmbeddings =
         options.filmAestheticEmbeddings ?? (await getFilmAestheticEmbeddings());

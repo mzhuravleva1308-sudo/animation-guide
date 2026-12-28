@@ -115,7 +115,7 @@ async function replaceGuestScoreRows(
         material_score: row.material_score,
         visual_world_score: row.visual_world_score ?? 0,
         storytelling_score: row.storytelling_score ?? 0,
-        score_mode: row.score_mode ?? "native",
+        score_mode: row.score_mode ?? "native_3axis",
         source_media: row.source_media ?? "animation",
         computed_at: row.computed_at ?? new Date().toISOString(),
       }));
@@ -232,7 +232,7 @@ export async function attachGuestOnboardingScoresToProfile({
       material_score: row.material_score,
       visual_world_score: row.visual_world_score ?? 0,
       storytelling_score: row.storytelling_score ?? 0,
-      score_mode: row.score_mode ?? "native",
+      score_mode: row.score_mode ?? "native_3axis",
       source_media: row.source_media ?? "animation",
       computed_at: row.computed_at,
     }));
