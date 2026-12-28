@@ -11,9 +11,6 @@ const TITLE = "Contact | Resonale";
 const DESCRIPTION =
   "Email Resonale about the guide, your account, or a privacy request.";
 
-
-/** Safety TTL. Catalog changes invalidate the `public-content` tag on demand. */
-export const revalidate = 86400;
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: TITLE,

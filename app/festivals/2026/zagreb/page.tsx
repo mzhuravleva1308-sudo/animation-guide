@@ -7,7 +7,8 @@ import {
 } from "@/lib/festivals/public-festival-paths.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/festivals/${CURRENT_FESTIVAL_YEAR}/zagreb`;
 const DESCRIPTION =

@@ -3,7 +3,8 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { SAD_ANIMATED_MOVIES_GUIDE } from "@/lib/guides/sad-animated-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/guides/${SAD_ANIMATED_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =

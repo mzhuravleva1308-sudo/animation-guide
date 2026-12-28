@@ -3,7 +3,8 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { CLAY_ANIMATION_MOVIES_GUIDE } from "@/lib/guides/clay-animation-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/guides/${CLAY_ANIMATION_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =

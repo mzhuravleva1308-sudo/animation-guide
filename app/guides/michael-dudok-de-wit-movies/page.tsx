@@ -3,7 +3,8 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { MICHAEL_DUDOK_DE_WIT_MOVIES_GUIDE } from "@/lib/guides/michael-dudok-de-wit-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/guides/${MICHAEL_DUDOK_DE_WIT_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =

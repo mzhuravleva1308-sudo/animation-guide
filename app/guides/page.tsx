@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import GuidesIndexClient from "@/components/guides/GuidesIndexClient";
+import { getAuthUserSummary } from "@/lib/auth/session";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { absolutizeJsonLdUrl } from "@/lib/guides/build-guide-json-ld.mjs";
 import { serializeJsonLd } from "@/lib/guides/guide-document-seo";
@@ -127,11 +128,10 @@ function buildGuidesIndexJsonLd(
   };
 }
 
-export const revalidate = 86400;
-
 export default async function GuidesIndexPage() {
   const indexLinks = getGuidesIndexLinks();
-  const [covers, catalogUpdatedLabel] = await Promise.all([
+  const [auth, covers, catalogUpdatedLabel] = await Promise.all([
+    getAuthUserSummary(),
     loadGuideCoverFilms(indexLinks.map((guide) => guide.coverTitle)),
     loadCatalogUpdatedLabel(),
   ]);
@@ -167,7 +167,7 @@ export default async function GuidesIndexPage() {
         }}
       />
       <GuidesIndexClient
-        auth={null}
+        auth={auth}
         guides={guides}
         catalogUpdatedLabel={catalogUpdatedLabel}
       />

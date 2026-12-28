@@ -33,7 +33,6 @@ const DEFAULT_MIGRATION_FILES = [
   "supabase/migrations/20261226_guest_onboarding_email_bind.sql",
   "supabase/migrations/20261228_profile_score_worker_skip_idle.sql",
   "supabase/migrations/20261228_score_replace_statement_timeout.sql",
-  "supabase/migrations/20261228_public_content_cache_invalidation.sql",
 ];
 
 function parseArgs(argv) {

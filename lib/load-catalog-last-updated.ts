@@ -1,16 +1,16 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import {
   formatCatalogUpdatedLabel,
   formatCatalogUpdatedShortLabel,
   maxIsoTimestamps,
 } from "@/lib/catalog-last-updated.mjs";
+import { supabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 async function loadNewestVisibleFilmCreatedAt(): Promise<string | null> {
-  const { data, error } = await getAdminSupabase()
+  const { data, error } = await supabase
     .from("films")
     .select("created_at")
     .eq("catalog_visible", true)
@@ -61,7 +61,7 @@ function getCachedCatalogLastUpdatedAtLoader() {
   return unstable_cache(
     loadCatalogLastUpdatedAtUncached,
     ["catalog-last-updated-at", "visible-film-or-go-live-v1"],
-    publicContentCacheOptions()
+    { revalidate: 120 }
   );
 }
 

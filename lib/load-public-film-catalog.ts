@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
-import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import { attachPublicFestivalBadges } from "@/lib/attach-public-festival-badges";
 import {
   createCatalogPageLoadTimer,
@@ -435,10 +434,9 @@ async function loadPersonalizedCatalogRankingData(
 }
 
 async function loadPublicCatalogFilms(mediaType: string) {
-  const catalogDb = getAdminSupabase();
   let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
   let result = await applyPublicCatalogMediaTypeFilter(
-    applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
+    applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
     mediaType
   );
 
@@ -450,7 +448,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
   ) {
     select = resolvePublicCatalogFilmSelect(result.error.message);
     result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
+      applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
       mediaType
     );
   }
@@ -463,7 +461,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
   ) {
     result = await applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        catalogDb
+        supabase
           .from("films")
           .select(PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH)
       ),
@@ -477,7 +475,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
       withWatch: !isMissingWatchAvailabilityColumnError(result.error.message),
     });
     result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
+      applyPublicCatalogVisibilityFilter(supabase.from("films").select(select)),
       mediaType
     );
   }
@@ -551,7 +549,7 @@ function getCachedPublicCatalogBaseLoader(mediaType: string) {
       "no-error-cache-v1",
       mediaType,
     ],
-    publicContentCacheOptions()
+    { revalidate: 120 }
   );
 }
 
@@ -887,7 +885,7 @@ async function loadCachedLikeAnchorOrder(films: Film[], likeRaw: string) {
       };
     },
     ["animation-like-anchor-order-v4", likeAnchor.id, catalogKey],
-    publicContentCacheOptions()
+    { revalidate: 600 }
   );
 
   const cached = await load();

@@ -3,7 +3,8 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { TOMM_MOORE_MOVIES_GUIDE } from "@/lib/guides/tomm-moore-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/guides/${TOMM_MOORE_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =

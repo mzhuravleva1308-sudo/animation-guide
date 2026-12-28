@@ -3,7 +3,8 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { HOW_TO_FIND_ANIMATION_YOULL_LOVE_GUIDE } from "@/lib/guides/how-to-find-animation-youll-love.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/guides/${HOW_TO_FIND_ANIMATION_YOULL_LOVE_GUIDE.slug}`;
 const DESCRIPTION =

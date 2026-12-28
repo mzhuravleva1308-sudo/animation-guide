@@ -3,7 +3,8 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { SYLVAIN_CHOMET_MOVIES_GUIDE } from "@/lib/guides/sylvain-chomet-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const PATH = `/guides/${SYLVAIN_CHOMET_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =
