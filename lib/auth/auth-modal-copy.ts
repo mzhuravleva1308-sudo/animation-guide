@@ -7,7 +7,8 @@ export type AuthModalReason =
   | "saved_tab"
   | "watched_tab"
   | "vibe_search"
-  | "onboarding";
+  | "onboarding"
+  | "catalog";
 
 export type AuthModalStep = "email" | "sent";
 
@@ -66,6 +67,12 @@ export function getAuthModalCopy(
         title: "Save your taste and recommendations",
         description:
           "Create an account to keep the films you liked and get personalized film and director recommendations. Enter your email and we'll send a sign-in link.",
+      };
+    case "catalog":
+      return {
+        title: "Create an account to see more films",
+        description:
+          "You're on the first page of the catalog. Enter your email and we'll send a sign-in link so you can keep browsing indie and festival animation.",
       };
     case "saved_tab":
       return {

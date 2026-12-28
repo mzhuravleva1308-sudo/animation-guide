@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { requireActingProfileId } from "@/lib/auth/acting-context";
+import { attachCatalogFilmStills } from "@/lib/catalog-film-stills";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { canAccessVibeSearch } from "@/lib/vibe-search-access.mjs";
 import { MEDIA_TYPE, SCORE_MODE } from "@/lib/media-type.mjs";
@@ -241,7 +242,7 @@ export async function GET(request: Request) {
       translated: normalized.translated,
       mode: "vibe",
       results: ranked.map((row) => ({
-        film: row.film,
+        film: attachCatalogFilmStills(row.film as Film),
         score: Number(row.combinedScore.toFixed(3)),
         vibeScore: Number(row.score.toFixed(3)),
         personalScore: Number(row.personalScore.toFixed(3)),

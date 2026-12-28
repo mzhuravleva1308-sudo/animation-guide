@@ -1,4 +1,4 @@
-import { Bookmark, Compass, Sparkles, Star } from "lucide-react";
+import { Bookmark, Compass, Library, Sparkles, Star } from "lucide-react";
 import type { AuthModalReason } from "@/lib/auth/auth-modal-copy";
 
 type EmailAuthModalHeroProps = {
@@ -85,6 +85,19 @@ export default function EmailAuthModalHero({
         aria-hidden="true"
       >
         <Sparkles className="h-5 w-5" strokeWidth={1.75} />
+      </div>
+    );
+  }
+
+  if (reason === "catalog") {
+    return (
+      <div
+        className={iconShellClassName}
+        data-testid="email-auth-modal-hero"
+        data-hero="catalog"
+        aria-hidden="true"
+      >
+        <Library className="h-5 w-5" strokeWidth={1.75} />
       </div>
     );
   }

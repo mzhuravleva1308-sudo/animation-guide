@@ -70,6 +70,45 @@ test.describe("Public films catalog", () => {
     );
     await expect(page.getByRole("button", { name: "Sci-Fi" })).toHaveCount(0);
   });
+
+  test("guests only receive the first catalog page and are asked to sign in for more", async ({
+    page,
+    request,
+  }) => {
+    const response = await request.get("/api/catalog");
+    expect(response.ok()).toBeTruthy();
+    const payload = (await response.json()) as {
+      films?: unknown[];
+      catalogTotalCount?: number;
+    };
+    const films = payload.films ?? [];
+    const catalogTotalCount = payload.catalogTotalCount ?? films.length;
+
+    expect(films.length).toBeLessThanOrEqual(24);
+    if (catalogTotalCount > 24) {
+      expect(films.length).toBe(24);
+    }
+
+    await page.goto("/");
+    await expect(page.getByTestId("film-list")).toBeVisible();
+    await expect(page.getByTestId("film-card")).toHaveCount(films.length);
+
+    if (catalogTotalCount <= 24) {
+      test.skip(true, "Local catalog fits on one page.");
+    }
+
+    await expect(page.getByText(/Page 1 of /)).toBeVisible();
+    await page.getByTestId("catalog-pagination-next").click();
+    await expect(page.getByTestId("email-auth-modal")).toBeVisible();
+    await expect(page.getByTestId("email-auth-modal")).toHaveAttribute(
+      "data-auth-reason",
+      "catalog"
+    );
+    await expect(page.getByTestId("email-auth-modal-title")).toHaveText(
+      "Create an account to see more films"
+    );
+    await expect(page.getByText(/Page 1 of /)).toBeVisible();
+  });
 });
 
 test.describe("Signed-in catalog search and filters", () => {

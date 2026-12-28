@@ -13,7 +13,6 @@ import GuideShortFilmRow, {
   type GuideShortFilmItem,
 } from "@/components/guides/GuideShortFilmRow";
 import { GUIDE_DISPLAY_H2_CLASS } from "@/components/guides/guide-display-font";
-import { getCatalogFilmStills } from "@/lib/catalog-film-stills.mjs";
 import type { FilmCardStillSource } from "@/components/FilmCardStills";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
 import { useRatingOnboarding } from "@/lib/use-rating-onboarding";
@@ -65,7 +64,7 @@ function guideItemStills(
   }
 
   if (useCatalogCards) {
-    return item.film?.id ? getCatalogFilmStills(item.film.id) : [];
+    return item.film?.catalog_stills ?? [];
   }
 
   return (item.stills ?? [])

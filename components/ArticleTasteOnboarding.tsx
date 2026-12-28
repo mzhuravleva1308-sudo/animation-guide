@@ -25,8 +25,8 @@ import {
   pickGuestOnboardingFilms,
   pickGuestOnboardingMoreLikeAnchorId,
   pickGuestOnboardingMoreLikeFilms,
-  pickGuestOnboardingPresavedMoreLikeFilms,
 } from "@/lib/guest-onboarding";
+import { fetchGuestOnboardingMoreLikeFilms } from "@/lib/fetch-guest-onboarding-more-like";
 import { MEDIA_TYPE } from "@/lib/media-type";
 import { storePendingOnboardingRatingsForSession } from "@/lib/pending-onboarding-ratings";
 import { startGuestOnboardingScorePrecompute } from "@/lib/start-guest-onboarding-score-precompute";
@@ -35,6 +35,7 @@ import type { Film } from "@/types/film";
 
 type CatalogApiPayload = {
   films?: Film[];
+  guestOnboardingFilms?: Film[];
 };
 
 type ArticleTasteInlineCopy = {
@@ -72,6 +73,12 @@ async function fetchAnimationCatalogFilms(): Promise<Film[]> {
     throw new Error(`catalog ${response.status}`);
   }
   const payload = (await response.json()) as CatalogApiPayload;
+  if (
+    Array.isArray(payload.guestOnboardingFilms) &&
+    payload.guestOnboardingFilms.length > 0
+  ) {
+    return payload.guestOnboardingFilms;
+  }
   return payload.films ?? [];
 }
 
@@ -119,10 +126,8 @@ export default function ArticleTasteOnboarding({
   const [moreLikeFilms, setMoreLikeFilms] = useState<Film[]>([]);
   const [moreLikeTitle, setMoreLikeTitle] = useState<string | null>(null);
   const [moreLikeLoading, setMoreLikeLoading] = useState(false);
-  const neighborsRef = useRef<Record<string, string[]> | null>(null);
-  const neighborsPromiseRef = useRef<Promise<Record<string, string[]>> | null>(
-    null
-  );
+  const moreLikeFilmsByAnchorRef = useRef(new Map<string, Film[]>());
+  const moreLikePromisesRef = useRef(new Map<string, Promise<Film[]>>());
   const likePrefetchRef = useRef(
     new Map<string, Promise<CatalogApiPayload | null>>()
   );
@@ -152,23 +157,26 @@ export default function ArticleTasteOnboarding({
     return [autoLike, ...films].slice(0, GUEST_ONBOARDING_FILM_COUNT);
   }, [catalogFilms, resolvedAutoLikeFilm]);
 
-  const loadNeighbors = useCallback(() => {
-    if (neighborsRef.current) {
-      return Promise.resolve(neighborsRef.current);
+  const loadMoreLikeFilms = useCallback((filmId: string | null) => {
+    const id = filmId?.trim() ?? "";
+    if (!id) {
+      return Promise.resolve([] as Film[]);
     }
-    if (!neighborsPromiseRef.current) {
-      neighborsPromiseRef.current = import(
-        "@/lib/guest-onboarding-more-like.json"
-      ).then((mod) => {
-        const neighbors = (mod.default?.neighbors ?? {}) as Record<
-          string,
-          string[]
-        >;
-        neighborsRef.current = neighbors;
-        return neighbors;
-      });
+    const cached = moreLikeFilmsByAnchorRef.current.get(id);
+    if (cached) {
+      return Promise.resolve(cached);
     }
-    return neighborsPromiseRef.current;
+    const pending = moreLikePromisesRef.current.get(id);
+    if (pending) {
+      return pending;
+    }
+    const promise = fetchGuestOnboardingMoreLikeFilms(id).then((films) => {
+      moreLikeFilmsByAnchorRef.current.set(id, films);
+      moreLikePromisesRef.current.delete(id);
+      return films;
+    });
+    moreLikePromisesRef.current.set(id, promise);
+    return promise;
   }, []);
 
   const prefetchLikeAnchor = useCallback((filmTitle: string) => {
@@ -212,11 +220,10 @@ export default function ArticleTasteOnboarding({
           setCatalogReady(true);
         }
       });
-    void loadNeighbors();
     return () => {
       cancelled = true;
     };
-  }, [loadNeighbors]);
+  }, []);
 
   const persistLikedRatings = useCallback(async () => {
     if (!auth) {
@@ -265,16 +272,13 @@ export default function ArticleTasteOnboarding({
       return next;
     });
     setOpen(true);
-    void loadNeighbors();
     if (autoLikeId) {
       const nextLiked = new Set(likedFilmIds);
       nextLiked.add(autoLikeId);
-      void loadNeighbors().then((neighbors) => {
-        const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-          catalogFilms,
-          autoLikeId,
-          nextLiked,
-          neighbors
+      void loadMoreLikeFilms(autoLikeId).then((neighborFilms) => {
+        const presaved = pickGuestOnboardingMoreLikeFilms(
+          neighborFilms,
+          nextLiked
         );
         if (
           presaved.length < GUEST_ONBOARDING_MORE_LIKE_COUNT &&
@@ -299,7 +303,7 @@ export default function ArticleTasteOnboarding({
     catalogFilms,
     guidePath,
     likedFilmIds,
-    loadNeighbors,
+    loadMoreLikeFilms,
     prefetchLikeAnchor,
     resolvedAutoLikeFilm,
   ]);
@@ -339,14 +343,12 @@ export default function ArticleTasteOnboarding({
             return next;
           });
           if (liking) {
-            void loadNeighbors().then((neighbors) => {
+            void loadMoreLikeFilms(filmId).then((neighborFilms) => {
               const nextLiked = new Set(likedFilmIds);
               nextLiked.add(filmId);
-              const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-                catalogFilms,
-                filmId,
-                nextLiked,
-                neighbors
+              const presaved = pickGuestOnboardingMoreLikeFilms(
+                neighborFilms,
+                nextLiked
               );
               if (presaved.length < GUEST_ONBOARDING_MORE_LIKE_COUNT) {
                 const film =
@@ -385,13 +387,13 @@ export default function ArticleTasteOnboarding({
             setStep("recommendations");
             setMoreLikeTitle(anchorTitle || null);
 
-            const loadedNeighbors = neighborsRef.current;
+            const loadedNeighbors = moreLikeFilmsByAnchorRef.current.get(
+              anchorId ?? ""
+            );
             if (loadedNeighbors) {
-              const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-                catalogFilms,
-                anchorId,
-                likedFilmIds,
-                loadedNeighbors
+              const presaved = pickGuestOnboardingMoreLikeFilms(
+                loadedNeighbors,
+                likedFilmIds
               );
               if (presaved.length >= GUEST_ONBOARDING_MORE_LIKE_COUNT) {
                 setMoreLikeFilms(presaved);
@@ -403,12 +405,10 @@ export default function ArticleTasteOnboarding({
             setMoreLikeFilms([]);
             setMoreLikeLoading(true);
 
-            const neighbors = await loadNeighbors();
-            const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-              catalogFilms,
-              anchorId,
-              likedFilmIds,
-              neighbors
+            const neighborFilms = await loadMoreLikeFilms(anchorId);
+            const presaved = pickGuestOnboardingMoreLikeFilms(
+              neighborFilms,
+              likedFilmIds
             );
             if (presaved.length >= GUEST_ONBOARDING_MORE_LIKE_COUNT) {
               setMoreLikeFilms(presaved);

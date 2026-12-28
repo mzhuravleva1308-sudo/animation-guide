@@ -26,6 +26,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       films: catalog.films,
+      catalogTotalCount: catalog.catalogTotalCount,
+      guestOnboardingFilms: catalog.guestOnboardingFilms,
       freshTastePicks: catalog.freshTastePicks,
       rankingMode: catalog.rankingMode,
       likeAnchor: catalog.likeAnchor,

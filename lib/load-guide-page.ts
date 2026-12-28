@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { attachPublicFestivalBadges } from "@/lib/attach-public-festival-badges";
+import { attachCatalogFilmStills } from "@/lib/catalog-film-stills";
 import { getAuthUserSummary } from "@/lib/auth/session";
 import { normalizeWatchAvailability } from "@/lib/film-watch-availability.mjs";
 import {
@@ -131,11 +132,11 @@ function compactGuideFilmForClient(film: Film): Film {
       )
     : film.festival_badges;
 
-  return {
+  return attachCatalogFilmStills({
     ...film,
     watch_availability,
     festival_badges,
-  };
+  });
 }
 
 async function finalizeGuideFilmRows(

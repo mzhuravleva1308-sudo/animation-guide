@@ -18,6 +18,8 @@ export type Film = {
     image_url?: string | null;
     poster_url?: string | null;
     external_image_url?: string | null;
+    /** Catalog card stills attached on the server. */
+    catalog_stills?: { src: string; fullSrc: string }[] | null;
     trailer_url?: string | null;
     trailer_provider?: string | null;
     trailer_video_id?: string | null;

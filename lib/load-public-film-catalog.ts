@@ -13,6 +13,12 @@ import {
 import { pickAnimationCatalogScoreMode } from "@/lib/animation-score-mode.mjs";
 import { canAccessLiveActionCatalog } from "@/lib/live-action-catalog-access";
 import {
+  canBrowseFullPublicCatalog,
+  slicePublicCatalogFilmsForViewer,
+} from "@/lib/guest-catalog-access";
+import { pickGuestOnboardingFilms } from "@/lib/guest-onboarding";
+import { attachCatalogFilmStills } from "@/lib/catalog-film-stills";
+import {
   MEDIA_TYPE,
   SCORE_MODE,
   normalizeMediaType,
@@ -73,7 +79,7 @@ import { normalizeWatchAvailability } from "@/lib/film-watch-availability.mjs";
 import { Film } from "@/types/film";
 import type { FestivalBadge } from "@/types/festival-badge";
 
-/** Cards are large; keep first paint HTML small. Full list stays in client props for filters. */
+/** Cards are large; keep first paint HTML small. Signed-in clients keep the full list for filters. Guests receive the first page only. */
 export const PUBLIC_CATALOG_PAGE_SIZE = 24;
 
 /**
@@ -110,11 +116,40 @@ function compactFilmForPublicCatalogClient(film: Film): Film {
       )
     : film.festival_badges;
 
-  return {
+  return attachCatalogFilmStills({
     ...film,
     watch_availability,
     festival_badges,
+  });
+}
+
+function catalogFilmsForViewer(rankedFilms: Film[], auth: AuthUserSummary | null) {
+  const compacted = rankedFilms.map(compactFilmForPublicCatalogClient);
+  const windowed = slicePublicCatalogFilmsForViewer(compacted, {
+    authenticated: canBrowseFullPublicCatalog(auth),
+    pageSize: PUBLIC_CATALOG_PAGE_SIZE,
+  });
+  const visibleIds = new Set(windowed.films.map((film) => film.id));
+
+  return {
+    films: windowed.films,
+    catalogTotalCount: windowed.catalogTotalCount,
+    guestOnboardingFilms: canBrowseFullPublicCatalog(auth)
+      ? []
+      : pickGuestOnboardingFilms(compacted).map(compactFilmForPublicCatalogClient),
+    visibleIds,
   };
+}
+
+function awardWinningFilmIdsForViewer(
+  awardWinningFilmIds: string[],
+  visibleIds: Set<string>,
+  auth: AuthUserSummary | null
+) {
+  if (canBrowseFullPublicCatalog(auth)) {
+    return awardWinningFilmIds;
+  }
+  return awardWinningFilmIds.filter((id) => visibleIds.has(id));
 }
 
 export type CatalogRankingMode =
@@ -1091,13 +1126,21 @@ export async function loadPublicFilmCatalog(options?: {
         ratings: personalized.ratings,
       });
 
+      const likeCatalog = catalogFilmsForViewer(likeOrderedFilms, auth);
+
       return {
         auth,
-        films: likeOrderedFilms.map(compactFilmForPublicCatalogClient),
+        films: likeCatalog.films,
+        catalogTotalCount: likeCatalog.catalogTotalCount,
+        guestOnboardingFilms: likeCatalog.guestOnboardingFilms,
         freshTastePicks: [],
         rankingMode: "like-anchor" as const,
         likeAnchor,
-        awardWinningFilmIds: publicBase.awardWinningFilmIds,
+        awardWinningFilmIds: awardWinningFilmIdsForViewer(
+          publicBase.awardWinningFilmIds,
+          likeCatalog.visibleIds,
+          auth
+        ),
         loadError: publicBase.loadError,
         pageSize: PUBLIC_CATALOG_PAGE_SIZE,
         initialFilmRatings: ratingsRecordFromRows(personalized.ratings),
@@ -1312,13 +1355,21 @@ export async function loadPublicFilmCatalog(options?: {
     normalizeSortMs,
   });
 
+  const catalog = catalogFilmsForViewer(films, auth);
+
   return {
     auth,
-    films: films.map(compactFilmForPublicCatalogClient),
+    films: catalog.films,
+    catalogTotalCount: catalog.catalogTotalCount,
+    guestOnboardingFilms: catalog.guestOnboardingFilms,
     freshTastePicks: freshTastePicks.map(compactFilmForPublicCatalogClient),
     rankingMode,
     likeAnchor: null,
-    awardWinningFilmIds: publicBase.awardWinningFilmIds,
+    awardWinningFilmIds: awardWinningFilmIdsForViewer(
+      publicBase.awardWinningFilmIds,
+      catalog.visibleIds,
+      auth
+    ),
     loadError: publicBase.loadError,
     pageSize: PUBLIC_CATALOG_PAGE_SIZE,
     initialFilmRatings: ratingsRecordFromRows(personalized.ratings),

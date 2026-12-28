@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { attachCatalogFilmStillsToFilms } from "@/lib/catalog-film-stills";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeFilms } from "@/lib/normalize-film";
 import {
@@ -63,7 +64,11 @@ export async function GET(request: Request) {
         )
       : filmSearchConstants.DEFAULT_LIMIT;
 
-    const results = searchFilms(films, query, { limit }).map((result) => ({
+    const results = searchFilms(
+      attachCatalogFilmStillsToFilms(films),
+      query,
+      { limit }
+    ).map((result) => ({
       film: result.film,
       score: Number(result.score.toFixed(2)),
       matchedFields: result.matchedFields,

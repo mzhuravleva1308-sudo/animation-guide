@@ -28,8 +28,8 @@ import {
   pickGuestOnboardingFilms,
   pickGuestOnboardingMoreLikeAnchorId,
   pickGuestOnboardingMoreLikeFilms,
-  pickGuestOnboardingPresavedMoreLikeFilms,
 } from "@/lib/guest-onboarding";
+import { fetchGuestOnboardingMoreLikeFilms } from "@/lib/fetch-guest-onboarding-more-like";
 import {
   readGuestOnboardingScoreJobIdFromSession,
   storePendingOnboardingRatingsForSession,
@@ -63,9 +63,11 @@ import UpdateTasteProfileButton from "@/components/UpdateTasteProfileButton";
 import type { AuthUserSummary } from "@/lib/auth/session";
 import {
   buildCatalogPath,
+  parseCatalogLikeParam,
   parseCatalogQuickFilter,
   syncCatalogUrl,
 } from "@/lib/catalog-url";
+import { canAccessLiveActionCatalog } from "@/lib/live-action-catalog-access";
 import {
   MEDIA_TYPE,
   normalizeMediaType,
@@ -100,6 +102,7 @@ type SimilarDirectorMatch = {
 
 type CatalogSlice = {
   films: Film[];
+  catalogTotalCount: number;
   freshTastePicks: Film[];
   rankingMode: CatalogRankingMode;
   likeAnchor: CatalogLikeAnchor | null;
@@ -111,6 +114,8 @@ type CatalogSlice = {
 
 type CatalogApiPayload = {
   films?: Film[];
+  catalogTotalCount?: number;
+  guestOnboardingFilms?: Film[];
   freshTastePicks?: Film[];
   rankingMode?: CatalogRankingMode;
   likeAnchor?: CatalogLikeAnchor | null;
@@ -180,6 +185,10 @@ async function fetchCatalogPayload(
 function catalogSliceFromPayload(payload: CatalogApiPayload): CatalogSlice {
   return {
     films: payload.films ?? [],
+    catalogTotalCount:
+      typeof payload.catalogTotalCount === "number"
+        ? payload.catalogTotalCount
+        : (payload.films ?? []).length,
     freshTastePicks: payload.freshTastePicks ?? [],
     rankingMode: payload.rankingMode ?? "cold-start",
     likeAnchor: payload.likeAnchor ?? null,
@@ -251,6 +260,10 @@ type CatalogTab = "all" | "films" | "saved" | "watched";
 type FilmsPageClientProps = {
   auth: AuthUserSummary | null;
   films: Film[];
+  /** Ranked catalog size before the guest first-page window. */
+  catalogTotalCount?: number;
+  /** Popular posters for guest onboarding; independent of the first catalog page. */
+  guestOnboardingFilms?: Film[];
   /** Recent catalog arrivals ranked to the viewer's taste (signed-in smart mode). */
   freshTastePicks?: Film[];
   /** How the main catalog queue was ranked for this viewer. */
@@ -312,6 +325,8 @@ function sortFilmsByRecency(
 export default function FilmsPageClient({
   auth: initialAuth,
   films,
+  catalogTotalCount: initialCatalogTotalCount,
+  guestOnboardingFilms: initialGuestOnboardingFilms = [],
   freshTastePicks: initialFreshTastePicks = [],
   rankingMode: initialRankingMode = "cold-start",
   likeAnchor: initialLikeAnchor = null,
@@ -331,7 +346,7 @@ export default function FilmsPageClient({
   catalogUpdatedShortLabel = null,
   mediaType: initialMediaType = MEDIA_TYPE.animation,
   sortParam: _unusedSortParam = "native",
-  showLiveActionTab = false,
+  showLiveActionTab: initialShowLiveActionTab = false,
   similarDirectorFilmIds: initialSimilarDirectorFilmIds = [],
   similarDirectorMatchesByFilmId: initialSimilarDirectorMatchesByFilmId = {},
   catalogPending = false,
@@ -395,6 +410,8 @@ export default function FilmsPageClient({
     initialSavedAtMs,
     postAuthPath: catalogPostAuthPath,
   });
+  const showLiveActionTab =
+    initialShowLiveActionTab || canAccessLiveActionCatalog(auth?.email);
   const [scoresLastComputedAtState, setScoresLastComputedAtState] = useState<
     string | null
   >(scoresLastComputedAt);
@@ -418,6 +435,7 @@ export default function FilmsPageClient({
   >(() => ({
     [catalogSliceKey(initialMediaType)]: {
       films,
+      catalogTotalCount: initialCatalogTotalCount ?? films.length,
       freshTastePicks: initialFreshTastePicks,
       rankingMode: initialRankingMode,
       likeAnchor: initialLikeAnchor,
@@ -441,6 +459,12 @@ export default function FilmsPageClient({
     useState<string | null>(null);
   const [guestOnboardingMoreLikeLoading, setGuestOnboardingMoreLikeLoading] =
     useState(false);
+  const [guestOnboardingCatalogFilms, setGuestOnboardingCatalogFilms] =
+    useState<Film[]>(() =>
+      initialGuestOnboardingFilms.length > 0
+        ? initialGuestOnboardingFilms
+        : pickGuestOnboardingFilms(films)
+    );
   const catalogInflightRef = useRef(
     new Map<string, Promise<CatalogSlice | null>>()
   );
@@ -469,6 +493,13 @@ export default function FilmsPageClient({
         }
         return { ...current, [key]: slice };
       });
+      if (
+        media === MEDIA_TYPE.animation &&
+        Array.isArray(payload.guestOnboardingFilms) &&
+        payload.guestOnboardingFilms.length > 0
+      ) {
+        setGuestOnboardingCatalogFilms(payload.guestOnboardingFilms);
+      }
       if (media === MEDIA_TYPE.animation && overwrite) {
         setLikeAnchor(slice.likeAnchor);
       }
@@ -573,31 +604,33 @@ export default function FilmsPageClient({
   const likePrefetchRef = useRef(
     new Map<string, Promise<CatalogApiPayload | null>>()
   );
-  const guestOnboardingMoreLikeNeighborsRef = useRef<Record<
-    string,
-    string[]
-  > | null>(null);
-  const guestOnboardingMoreLikeNeighborsPromiseRef = useRef<Promise<
-    Record<string, string[]>
-  > | null>(null);
+  const guestOnboardingMoreLikeFilmsByAnchorRef = useRef(
+    new Map<string, Film[]>()
+  );
+  const guestOnboardingMoreLikePromisesRef = useRef(
+    new Map<string, Promise<Film[]>>()
+  );
 
-  const loadGuestOnboardingMoreLikeNeighbors = useCallback(() => {
-    if (guestOnboardingMoreLikeNeighborsRef.current) {
-      return Promise.resolve(guestOnboardingMoreLikeNeighborsRef.current);
+  const loadGuestOnboardingMoreLikeFilms = useCallback((filmId: string | null) => {
+    const id = filmId?.trim() ?? "";
+    if (!id) {
+      return Promise.resolve([] as Film[]);
     }
-    if (!guestOnboardingMoreLikeNeighborsPromiseRef.current) {
-      guestOnboardingMoreLikeNeighborsPromiseRef.current = import(
-        "@/lib/guest-onboarding-more-like.json"
-      ).then((mod) => {
-        const neighbors = (mod.default?.neighbors ?? {}) as Record<
-          string,
-          string[]
-        >;
-        guestOnboardingMoreLikeNeighborsRef.current = neighbors;
-        return neighbors;
-      });
+    const cached = guestOnboardingMoreLikeFilmsByAnchorRef.current.get(id);
+    if (cached) {
+      return Promise.resolve(cached);
     }
-    return guestOnboardingMoreLikeNeighborsPromiseRef.current;
+    const pending = guestOnboardingMoreLikePromisesRef.current.get(id);
+    if (pending) {
+      return pending;
+    }
+    const promise = fetchGuestOnboardingMoreLikeFilms(id).then((films) => {
+      guestOnboardingMoreLikeFilmsByAnchorRef.current.set(id, films);
+      guestOnboardingMoreLikePromisesRef.current.delete(id);
+      return films;
+    });
+    guestOnboardingMoreLikePromisesRef.current.set(id, promise);
+    return promise;
   }, []);
 
   const prefetchLikeAnchor = useCallback((filmTitle: string) => {
@@ -652,21 +685,62 @@ export default function FilmsPageClient({
     [activeQuickFilter, applyCatalogPayload, prefetchLikeAnchor]
   );
 
+  const urlBootstrapDoneRef = useRef(false);
   useEffect(() => {
+    if (urlBootstrapDoneRef.current) {
+      return;
+    }
+    urlBootstrapDoneRef.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlMedia = normalizeMediaType(
+      params.get("media"),
+      MEDIA_TYPE.animation
+    );
+    const urlLike = parseCatalogLikeParam(params.get("like"));
+
+    if (urlMedia === MEDIA_TYPE.liveAction) {
+      setActiveMedia(MEDIA_TYPE.liveAction);
+      setActiveTab("films");
+      void ensureCatalog(MEDIA_TYPE.liveAction);
+      return;
+    }
+
+    if (urlLike) {
+      void selectLikeAnchor(urlLike);
+      return;
+    }
+
     syncCatalogUrl({
       media: initialMediaType,
       filter: initialQuickFilter,
       like: likeParamForUrl(initialLikeAnchor),
     });
-  }, [initialMediaType, initialQuickFilter, initialLikeAnchor]);
+  }, [
+    ensureCatalog,
+    initialLikeAnchor,
+    initialMediaType,
+    initialQuickFilter,
+    selectLikeAnchor,
+  ]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (
+      parseCatalogLikeParam(params.get("like")) ||
+      normalizeMediaType(params.get("media"), MEDIA_TYPE.animation) ===
+        MEDIA_TYPE.liveAction
+    ) {
+      return;
+    }
+
     const key = catalogSliceKey(initialMediaType);
     setLikeAnchor(initialLikeAnchor);
     setCatalogSlices((current) => ({
       ...current,
       [key]: {
         films,
+        catalogTotalCount: initialCatalogTotalCount ?? films.length,
         freshTastePicks: initialFreshTastePicks,
         rankingMode: initialRankingMode,
         likeAnchor: initialLikeAnchor,
@@ -679,6 +753,7 @@ export default function FilmsPageClient({
   }, [
     initialMediaType,
     films,
+    initialCatalogTotalCount,
     initialFreshTastePicks,
     initialSimilarDirectorFilmIds,
     initialSimilarDirectorMatchesByFilmId,
@@ -904,6 +979,33 @@ export default function FilmsPageClient({
     }
   }, [auth?.email]);
 
+  const personalizedCatalogAuthKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!auth) {
+      personalizedCatalogAuthKeyRef.current = null;
+      return;
+    }
+
+    const authKey = auth.profile?.id ?? auth.email ?? "signed-in";
+    if (personalizedCatalogAuthKeyRef.current === authKey) {
+      return;
+    }
+    personalizedCatalogAuthKeyRef.current = authKey;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlMedia = normalizeMediaType(
+      params.get("media"),
+      MEDIA_TYPE.animation
+    );
+    const urlFilter = parseCatalogQuickFilter(params.get("filter"), urlMedia);
+    if (urlFilter) {
+      setActiveQuickFilter(urlFilter);
+    }
+
+    void refreshPersonalizedCatalog();
+    void refreshSimilarDirectorFilmIds();
+  }, [auth, refreshPersonalizedCatalog, refreshSimilarDirectorFilmIds]);
+
   const handleRatingChangeAndRefresh = useCallback(
     (filmId: string, rating: number | null) => {
       handleRatingChange(filmId, rating);
@@ -1014,6 +1116,8 @@ export default function FilmsPageClient({
 
   const currentSlice = catalogSlices[catalogSliceKey(activeMedia)] ?? null;
   const catalogFilms = currentSlice?.films ?? [];
+  const catalogTotalCount =
+    currentSlice?.catalogTotalCount ?? catalogFilms.length;
   const catalogFreshTastePicks = currentSlice?.freshTastePicks ?? [];
   const catalogRankingMode = currentSlice?.rankingMode ?? initialRankingMode;
   const catalogAwardIds = currentSlice?.awardWinningFilmIds ?? [];
@@ -1162,8 +1266,11 @@ export default function FilmsPageClient({
     showCatalogSubtitle &&
     activeMedia === MEDIA_TYPE.animation;
   const guestOnboardingFilms = useMemo(
-    () => pickGuestOnboardingFilms(catalogFilms),
-    [catalogFilms]
+    () =>
+      guestOnboardingCatalogFilms.length > 0
+        ? guestOnboardingCatalogFilms
+        : pickGuestOnboardingFilms(catalogFilms),
+    [catalogFilms, guestOnboardingCatalogFilms]
   );
   const animationNav = headerNavLabelCollapse(activeTab === "all");
   const filmsNav = headerNavLabelCollapse(activeTab === "films");
@@ -1326,6 +1433,13 @@ export default function FilmsPageClient({
             onPrefetchLikeAnchor={prefetchLikeAnchor}
             awardWinningFilmIds={catalogAwardIds}
             pageSize={pageSize}
+            catalogTotalCount={catalogTotalCount}
+            paginationRequiresAuth={!auth}
+            onPaginationAuthRequired={
+              auth
+                ? undefined
+                : () => openAuthModal(authTriggerRef.current, "catalog")
+            }
             loadError={catalogLoadError}
             catalogUpdatedShortLabel={catalogUpdatedShortLabel}
             mediaType={activeMedia}
@@ -1349,7 +1463,6 @@ export default function FilmsPageClient({
                     setGuestOnboardingMoreLikeTitle(null);
                     setGuestOnboardingMoreLikeLoading(false);
                     setGuestOnboardingOpen(true);
-                    void loadGuestOnboardingMoreLikeNeighbors();
                     captureAnalyticsEvent("guest_onboarding_started");
                   }}
                   disabled={
@@ -1532,24 +1645,24 @@ export default function FilmsPageClient({
             return next;
           });
           if (liking) {
-            void loadGuestOnboardingMoreLikeNeighbors().then((neighbors) => {
-              const nextLiked = new Set(guestOnboardingLikedIds);
-              nextLiked.add(filmId);
-              const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-                catalogFilms,
-                filmId,
-                nextLiked,
-                neighbors
-              );
-              if (presaved.length < GUEST_ONBOARDING_MORE_LIKE_COUNT) {
-                const film =
-                  catalogFilms.find((entry) => entry.id === filmId) ??
-                  guestOnboardingFilms.find((entry) => entry.id === filmId);
-                if (film?.title) {
-                  prefetchLikeAnchor(film.title);
+            void loadGuestOnboardingMoreLikeFilms(filmId).then(
+              (neighborFilms) => {
+                const nextLiked = new Set(guestOnboardingLikedIds);
+                nextLiked.add(filmId);
+                const presaved = pickGuestOnboardingMoreLikeFilms(
+                  neighborFilms,
+                  nextLiked
+                );
+                if (presaved.length < GUEST_ONBOARDING_MORE_LIKE_COUNT) {
+                  const film =
+                    catalogFilms.find((entry) => entry.id === filmId) ??
+                    guestOnboardingFilms.find((entry) => entry.id === filmId);
+                  if (film?.title) {
+                    prefetchLikeAnchor(film.title);
+                  }
                 }
               }
-            });
+            );
           }
         }}
         onContinue={() => {
@@ -1576,13 +1689,12 @@ export default function FilmsPageClient({
           setGuestOnboardingStep("recommendations");
           setGuestOnboardingMoreLikeTitle(anchorTitle || null);
 
-          const loadedNeighbors = guestOnboardingMoreLikeNeighborsRef.current;
+          const loadedNeighbors =
+            guestOnboardingMoreLikeFilmsByAnchorRef.current.get(anchorId ?? "");
           if (loadedNeighbors) {
-            const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-              catalogFilms,
-              anchorId,
-              guestOnboardingLikedIds,
-              loadedNeighbors
+            const presaved = pickGuestOnboardingMoreLikeFilms(
+              loadedNeighbors,
+              guestOnboardingLikedIds
             );
             if (presaved.length >= GUEST_ONBOARDING_MORE_LIKE_COUNT) {
               setGuestOnboardingMoreLikeFilms(presaved);
@@ -1595,12 +1707,11 @@ export default function FilmsPageClient({
           setGuestOnboardingMoreLikeLoading(true);
 
           void (async () => {
-            const neighbors = await loadGuestOnboardingMoreLikeNeighbors();
-            const presaved = pickGuestOnboardingPresavedMoreLikeFilms(
-              catalogFilms,
-              anchorId,
-              guestOnboardingLikedIds,
-              neighbors
+            const neighborFilms =
+              await loadGuestOnboardingMoreLikeFilms(anchorId);
+            const presaved = pickGuestOnboardingMoreLikeFilms(
+              neighborFilms,
+              guestOnboardingLikedIds
             );
             if (presaved.length >= GUEST_ONBOARDING_MORE_LIKE_COUNT) {
               setGuestOnboardingMoreLikeFilms(presaved);

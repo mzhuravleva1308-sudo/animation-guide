@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAuthUserSummary } from "@/lib/auth/session";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeFilms } from "@/lib/normalize-film";
 import {
@@ -29,6 +30,14 @@ const SUGGESTION_FILM_SELECT_FIELDS = [
 
 export async function GET(request: Request) {
   try {
+    const auth = await getAuthUserSummary();
+    if (!auth) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("q")?.trim() ?? "";
     const limitParam = Number(

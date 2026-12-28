@@ -18,7 +18,6 @@ import VibeSearch, { vibeSearchUiConstants } from "@/components/VibeSearch";
 import FilmCard from "@/components/FilmCard";
 import FilmEngageTracker from "@/components/FilmEngageTracker";
 import { usePathname } from "next/navigation";
-import { getCatalogFilmStills } from "@/lib/catalog-film-stills.mjs";
 import { filmSearchConstants } from "@/lib/film-search.mjs";
 import QuickFilters, { QuickFilter } from "@/components/QuickFilters";
 import { getAwardFestivalFiltersForFilms } from "@/lib/award-festival-filters.mjs";
@@ -33,7 +32,7 @@ import { MEDIA_TYPE, type MediaType } from "@/lib/media-type";
 import { useToast } from "@/components/ToastProvider";
 
 function getCatalogCardStills(film: Film) {
-  return getCatalogFilmStills(film.id);
+  return film.catalog_stills ?? [];
 }
 
 type CatalogLikeAnchor = {
@@ -79,6 +78,11 @@ type FilmCatalogProps = {
   onPrefetchLikeAnchor?: (filmTitle: string) => void;
   awardWinningFilmIds: string[];
   pageSize: number;
+  /** Full ranked catalog size when the client only received the first page. */
+  catalogTotalCount?: number | null;
+  /** Guests stay on page 1; Next opens sign-in instead of more films. */
+  paginationRequiresAuth?: boolean;
+  onPaginationAuthRequired?: () => void;
   loadError?: string | null;
   /** e.g. "Updated Mar 2026" — shown next to the film count. */
   catalogUpdatedShortLabel?: string | null;
@@ -174,6 +178,9 @@ export default function FilmCatalog({
   onPrefetchLikeAnchor,
   awardWinningFilmIds,
   pageSize,
+  catalogTotalCount = null,
+  paginationRequiresAuth = false,
+  onPaginationAuthRequired,
   loadError,
   catalogUpdatedShortLabel = null,
   interaction,
@@ -484,9 +491,17 @@ export default function FilmCatalog({
     ? { ...vibeState, mode: "vibe" as const }
     : { ...searchState, mode: "lookup" as const };
 
-  const totalCount = quickFilteredFilms.length;
+  const loadedCount = quickFilteredFilms.length;
+  const totalCount =
+    paginationRequiresAuth &&
+    typeof catalogTotalCount === "number" &&
+    catalogTotalCount > 0
+      ? catalogTotalCount
+      : loadedCount;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-  const currentPage = Math.min(page, totalPages);
+  const currentPage = paginationRequiresAuth
+    ? 1
+    : Math.min(page, totalPages);
 
   const filmRatings = interaction?.filmRatings;
   const authPendingFilmId = interaction?.authPendingFilmId ?? null;
@@ -511,12 +526,13 @@ export default function FilmCatalog({
       return excludeRated(excludeHidden(activeSearch.films));
     }
 
-    const start = (currentPage - 1) * pageSize;
+    const start = paginationRequiresAuth ? 0 : (currentPage - 1) * pageSize;
     return quickFilteredFilms.slice(start, start + pageSize);
   }, [
     quickFilteredFilms,
     currentPage,
     pageSize,
+    paginationRequiresAuth,
     isSearchActive,
     isSearchReady,
     activeSearch.films,
@@ -555,6 +571,7 @@ export default function FilmCatalog({
         updatedShortLabel={catalogUpdatedShortLabel}
       />
     ) : null;
+  const heroCountClearance = hero ? "min-[576px]:pt-6" : undefined;
 
   const searchControls = (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -798,7 +815,7 @@ export default function FilmCatalog({
       {showFreshTastePicks && !filmsPending && !vibeState.isLoading ? (
         <section
           data-testid="fresh-taste-picks"
-          className="mb-10 border-b border-[#e4e2f0] pb-10"
+          className={`mb-10 border-b border-[#e4e2f0] pb-10 ${heroCountClearance ?? ""}`}
           aria-labelledby="fresh-taste-picks-heading"
         >
           <CatalogSectionHeading
@@ -883,6 +900,7 @@ export default function FilmCatalog({
       {(!filmsPending || isShowingSearchResults) && !vibeState.isLoading ? (
       <section
         data-testid={isShowingSearchResults ? "film-search-results" : "film-list"}
+        className={!showFreshTastePicks ? heroCountClearance : undefined}
         aria-labelledby={
           showLikeAnchorHeading
             ? "like-anchor-catalog-heading"
@@ -1017,7 +1035,12 @@ export default function FilmCatalog({
           {currentPage < totalPages ? (
             <button
               type="button"
+              data-testid="catalog-pagination-next"
               onClick={() => {
+                if (paginationRequiresAuth) {
+                  onPaginationAuthRequired?.();
+                  return;
+                }
                 setPage(currentPage + 1);
                 window.scrollTo(0, 0);
               }}

@@ -476,7 +476,6 @@ async function main() {
     const existingPaths = existingStillPublicPaths(film.id);
     if (!force && existingPaths.length >= STILL_COUNT) {
       manifest.films[film.id] = {
-        title: film.title,
         stills: existingPaths.slice(0, STILL_COUNT),
       };
       console.log("SKIP", label, `${existingPaths.length}/${STILL_COUNT}`);
@@ -509,7 +508,7 @@ async function main() {
       }
 
       const paths = await writePickedStills(film.id, picked);
-      manifest.films[film.id] = { title: film.title, stills: paths };
+      manifest.films[film.id] = { stills: paths };
       console.log(
         "WRITE",
         label,
