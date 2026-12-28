@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  isPersonalizedPublicPath,
+  publicPathFromViewerPath,
+  requestHasSupabaseAuthCookie,
+  viewerPathForPublicPath,
+} from "@/lib/auth/viewer-route.mjs";
+import {
   AUTH_COOKIE_OPTIONS,
   isClearingAllAuthTokenCookies,
 } from "@/lib/supabase/cookie-options";
@@ -18,7 +24,7 @@ export async function updateSession(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    return supabaseResponse;
+    return rewriteSignedInPublicPage(request, supabaseResponse);
   }
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
@@ -58,5 +64,41 @@ export async function updateSession(request: NextRequest) {
   // Verify / refresh without an Auth /user round-trip on every request.
   await supabase.auth.getClaims();
 
-  return supabaseResponse;
+  return rewriteSignedInPublicPage(request, supabaseResponse);
+}
+
+function copySessionCookies(from: NextResponse, to: NextResponse) {
+  from.cookies.getAll().forEach((cookie) => {
+    to.cookies.set(cookie);
+  });
+  from.headers.forEach((value, key) => {
+    if (key === "x-middleware-next" || key === "x-middleware-rewrite") {
+      return;
+    }
+    to.headers.set(key, value);
+  });
+}
+
+function rewriteSignedInPublicPage(
+  request: NextRequest,
+  sessionResponse: NextResponse
+) {
+  const pathname = request.nextUrl.pathname;
+  if (publicPathFromViewerPath(pathname)) {
+    return sessionResponse;
+  }
+
+  if (
+    !isPersonalizedPublicPath(pathname) ||
+    !requestHasSupabaseAuthCookie(request.cookies.getAll())
+  ) {
+    return sessionResponse;
+  }
+
+  const url = request.nextUrl.clone();
+  url.pathname = viewerPathForPublicPath(pathname);
+  const rewritten = NextResponse.rewrite(url, { request });
+  copySessionCookies(sessionResponse, rewritten);
+  rewritten.headers.set("Cache-Control", "private, no-store");
+  return rewritten;
 }

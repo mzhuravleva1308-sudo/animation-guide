@@ -137,6 +137,7 @@ export type GuideDocumentPageProps = {
   sectionLink?: { href: string; label: string };
   pageTestId?: string;
   yearSwitcher?: { years: FestivalYearOption[]; activeYear: number } | null;
+  viewer?: boolean;
 };
 
 async function GuideDocumentBody({
@@ -146,8 +147,9 @@ async function GuideDocumentBody({
   sectionLink,
   pageTestId,
   yearSwitcher,
+  viewer = false,
 }: GuideDocumentPageProps) {
-  const page = await loadGuidePage(guide);
+  const page = await loadGuidePage(guide, { viewer });
   assertGuideFilmsLoaded(page);
   const indexMeta = findPublicGuideLinkBySlug(guide.slug);
   const attribution = guideAttribution(guide.slug);
@@ -179,7 +181,7 @@ async function GuideDocumentBody({
       ) : null}
       <GuidePageClient
         key="guide-ready"
-        auth={null}
+        auth={page.auth}
         groups={page.groups}
         missingTitles={page.missingTitles}
         loadError={page.loadError}
@@ -222,6 +224,7 @@ export default async function GuideDocumentPage({
   sectionLink = { href: GUIDES_INDEX_PATH, label: "Guides" },
   pageTestId = "guide-page",
   yearSwitcher = null,
+  viewer = false,
 }: GuideDocumentPageProps) {
   return (
     <GuideDocumentBody
@@ -231,6 +234,7 @@ export default async function GuideDocumentPage({
       sectionLink={sectionLink}
       pageTestId={pageTestId}
       yearSwitcher={yearSwitcher}
+      viewer={viewer}
     />
   );
 }

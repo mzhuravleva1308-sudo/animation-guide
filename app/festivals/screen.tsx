@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FestivalsIndexClient from "@/components/festivals/FestivalsIndexClient";
+import { getAuthUserSummary } from "@/lib/auth/session";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { PUBLIC_FESTIVAL_AWARD_LINKS } from "@/lib/festivals/public-festival-award-links.mjs";
 import { FESTIVALS_INDEX_PATH } from "@/lib/festivals/public-festival-paths.mjs";
@@ -8,6 +9,7 @@ import { serializeJsonLd } from "@/lib/guides/guide-document-seo";
 import { findGuideFilmByTitle } from "@/lib/guides/resolve-guide-films.mjs";
 import { loadCatalogUpdatedLabel } from "@/lib/load-catalog-last-updated";
 import { loadGuideCoverFilms } from "@/lib/load-guide-page";
+import type { PublicScreenProps } from "@/lib/public-screen-props";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/public-site-origin";
 
 const TITLE = "Animation Festival Winners | Resonale";
@@ -128,12 +130,15 @@ function buildFestivalsIndexJsonLd(
 
 export const revalidate = 86400;
 
-export default async function FestivalsIndexPage() {
-  const [covers, catalogUpdatedLabel] = await Promise.all([
+export default async function FestivalsIndexPage({
+  viewer = false,
+}: PublicScreenProps = {}) {
+  const [covers, catalogUpdatedLabel, auth] = await Promise.all([
     loadGuideCoverFilms(
       PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => festival.coverTitle)
     ),
     loadCatalogUpdatedLabel(),
+    viewer ? getAuthUserSummary() : Promise.resolve(null),
   ]);
 
   const festivals = PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => {
@@ -158,7 +163,7 @@ export default async function FestivalsIndexPage() {
         }}
       />
       <FestivalsIndexClient
-        auth={null}
+        auth={auth}
         festivals={festivals}
         catalogUpdatedLabel={catalogUpdatedLabel}
       />

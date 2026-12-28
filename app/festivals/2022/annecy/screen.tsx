@@ -22,9 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Annecy2022FeatureAwardsPage() {
+export default function Annecy2022FeatureAwardsPage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={ANNECY_2022_FEATURE_AWARDS}
       path={PATH}
       description={DESCRIPTION}

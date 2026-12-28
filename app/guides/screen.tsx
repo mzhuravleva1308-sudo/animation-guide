@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import GuidesIndexClient from "@/components/guides/GuidesIndexClient";
+import { getAuthUserSummary } from "@/lib/auth/session";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { absolutizeJsonLdUrl } from "@/lib/guides/build-guide-json-ld.mjs";
 import { serializeJsonLd } from "@/lib/guides/guide-document-seo";
@@ -10,6 +11,7 @@ import {
 import { findGuideFilmByTitle } from "@/lib/guides/resolve-guide-films.mjs";
 import { loadCatalogUpdatedLabel } from "@/lib/load-catalog-last-updated";
 import { loadGuideCoverFilms } from "@/lib/load-guide-page";
+import type { PublicScreenProps } from "@/lib/public-screen-props";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/public-site-origin";
 
 const TITLE = "Guides to Animated Films | Resonale";
@@ -129,11 +131,14 @@ function buildGuidesIndexJsonLd(
 
 export const revalidate = 86400;
 
-export default async function GuidesIndexPage() {
+export default async function GuidesIndexPage({
+  viewer = false,
+}: PublicScreenProps = {}) {
   const indexLinks = getGuidesIndexLinks();
-  const [covers, catalogUpdatedLabel] = await Promise.all([
+  const [covers, catalogUpdatedLabel, auth] = await Promise.all([
     loadGuideCoverFilms(indexLinks.map((guide) => guide.coverTitle)),
     loadCatalogUpdatedLabel(),
+    viewer ? getAuthUserSummary() : Promise.resolve(null),
   ]);
 
   const guides = indexLinks.map((guide) => {
@@ -167,7 +172,7 @@ export default async function GuidesIndexPage() {
         }}
       />
       <GuidesIndexClient
-        auth={null}
+        auth={auth}
         guides={guides}
         catalogUpdatedLabel={catalogUpdatedLabel}
       />

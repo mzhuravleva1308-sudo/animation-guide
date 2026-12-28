@@ -19,9 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function AnimationStylesGuidePage() {
+export default function AnimationStylesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={ANIMATION_STYLES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

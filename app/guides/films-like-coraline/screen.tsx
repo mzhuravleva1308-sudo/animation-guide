@@ -18,9 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function FilmsLikeCoralineGuidePage() {
+export default function FilmsLikeCoralineGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={FILMS_LIKE_CORALINE_GUIDE}
       path={PATH}
       description={DESCRIPTION}

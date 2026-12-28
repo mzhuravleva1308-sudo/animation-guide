@@ -20,9 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function ClayAnimationMoviesGuidePage() {
+export default function ClayAnimationMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={CLAY_ANIMATION_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

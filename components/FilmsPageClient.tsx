@@ -1022,7 +1022,6 @@ export default function FilmsPageClient({
     if (personalizedCatalogAuthKeyRef.current === authKey) {
       return;
     }
-    personalizedCatalogAuthKeyRef.current = authKey;
 
     const params = new URLSearchParams(window.location.search);
     const urlMedia = normalizeMediaType(
@@ -1034,12 +1033,22 @@ export default function FilmsPageClient({
       setActiveQuickFilter(urlFilter);
     }
 
+    // Signed-in SSR already painted the personalized catalog. Refetch only
+    // after a guest HTML hydrate or a later media/like change.
+    if (initialAuth && personalizedCatalogAuthKeyRef.current === null) {
+      personalizedCatalogAuthKeyRef.current = authKey;
+      void refreshSimilarDirectorFilmIds();
+      return;
+    }
+
+    personalizedCatalogAuthKeyRef.current = authKey;
     void refreshPersonalizedCatalog();
     void refreshSimilarDirectorFilmIds();
   }, [
     activeMedia,
     auth,
     catalogLikeParam,
+    initialAuth,
     refreshPersonalizedCatalog,
     refreshSimilarDirectorFilmIds,
   ]);

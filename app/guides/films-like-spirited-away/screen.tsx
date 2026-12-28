@@ -18,9 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function FilmsLikeSpiritedAwayGuidePage() {
+export default function FilmsLikeSpiritedAwayGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={FILMS_LIKE_SPIRITED_AWAY_GUIDE}
       path={PATH}
       description={DESCRIPTION}

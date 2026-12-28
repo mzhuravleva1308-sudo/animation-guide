@@ -20,9 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function MichaelDudokDeWitMoviesGuidePage() {
+export default function MichaelDudokDeWitMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={MICHAEL_DUDOK_DE_WIT_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

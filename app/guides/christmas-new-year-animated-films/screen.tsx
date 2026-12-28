@@ -18,9 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function ChristmasNewYearAnimatedFilmsGuidePage() {
+export default function ChristmasNewYearAnimatedFilmsGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={CHRISTMAS_NEW_YEAR_ANIMATED_FILMS_GUIDE}
       path={PATH}
       description={DESCRIPTION}

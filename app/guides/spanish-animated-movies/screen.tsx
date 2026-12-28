@@ -21,9 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function SpanishAnimatedMoviesGuidePage() {
+export default function SpanishAnimatedMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={SPANISH_ANIMATED_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

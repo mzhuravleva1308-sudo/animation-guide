@@ -20,9 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function FrenchAnimatedFilmsGuidePage() {
+export default function FrenchAnimatedFilmsGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={FRENCH_ANIMATED_FILMS_GUIDE}
       path={PATH}
       description={DESCRIPTION}

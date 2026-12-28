@@ -21,9 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function SylvainChometMoviesGuidePage() {
+export default function SylvainChometMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={SYLVAIN_CHOMET_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

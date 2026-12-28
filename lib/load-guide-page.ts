@@ -25,6 +25,10 @@ import {
   resolveGuideAnchorFilm,
   resolveGuideFilms,
 } from "@/lib/guides/resolve-guide-films.mjs";
+import {
+  getAuthUserSummary,
+  type AuthUserSummary,
+} from "@/lib/auth/session";
 import { loadCatalogUpdatedLabel } from "@/lib/load-catalog-last-updated";
 import { MEDIA_TYPE } from "@/lib/media-type";
 import { normalizeFilms } from "@/lib/normalize-film";
@@ -310,6 +314,79 @@ const EMPTY_GUIDE_VIEWER_STATE = {
   initialSavedAtMs: {} as Record<string, number>,
 };
 
+async function loadGuideViewerState(profileId: string | null): Promise<{
+  initialFilmRatings: Record<string, number>;
+  initialSavedFilmIds: string[];
+  initialRatingUpdatedAtMs: Record<string, number>;
+  initialSavedAtMs: Record<string, number>;
+}> {
+  if (!profileId) {
+    return EMPTY_GUIDE_VIEWER_STATE;
+  }
+
+  try {
+    const admin = getAdminSupabase();
+    const [ratingsResult, savedResult] = await Promise.all([
+      admin
+        .from("film_ratings")
+        .select("film_id, rating, updated_at")
+        .eq("profile_id", profileId),
+      admin
+        .from("profile_film_lists")
+        .select("film_id, created_at")
+        .eq("profile_id", profileId)
+        .eq("list_type", "to_watch"),
+    ]);
+
+    if (ratingsResult.error) {
+      console.error("[guide] ratings load error", ratingsResult.error);
+    }
+    if (savedResult.error) {
+      console.error("[guide] saved list load error", savedResult.error);
+    }
+
+    const initialFilmRatings: Record<string, number> = {};
+    const initialRatingUpdatedAtMs: Record<string, number> = {};
+    for (const row of (ratingsResult.data as
+      | { film_id: string; rating: number; updated_at?: string | null }[]
+      | null) ?? []) {
+      if (!row.film_id || typeof row.rating !== "number") continue;
+      initialFilmRatings[row.film_id] = row.rating;
+      if (row.updated_at) {
+        const ms = Date.parse(row.updated_at);
+        if (Number.isFinite(ms)) {
+          initialRatingUpdatedAtMs[row.film_id] = ms;
+        }
+      }
+    }
+
+    const initialSavedFilmIds: string[] = [];
+    const initialSavedAtMs: Record<string, number> = {};
+    for (const row of (savedResult.data as
+      | { film_id: string; created_at?: string | null }[]
+      | null) ?? []) {
+      if (!row.film_id) continue;
+      initialSavedFilmIds.push(row.film_id);
+      if (row.created_at) {
+        const ms = Date.parse(row.created_at);
+        if (Number.isFinite(ms)) {
+          initialSavedAtMs[row.film_id] = ms;
+        }
+      }
+    }
+
+    return {
+      initialFilmRatings,
+      initialSavedFilmIds,
+      initialRatingUpdatedAtMs,
+      initialSavedAtMs,
+    };
+  } catch (error) {
+    console.error("[guide] viewer state unavailable", error);
+    return EMPTY_GUIDE_VIEWER_STATE;
+  }
+}
+
 async function loadGuidePageUncached(guide: GuidePageContent) {
   const filterGuide = isCatalogFilterGuide(guide);
   const titles = filterGuide ? [] : guideTitlesToLoad(guide);
@@ -330,7 +407,7 @@ async function loadGuidePageUncached(guide: GuidePageContent) {
   const anchorFilm = resolveGuideAnchorFilm(guide, films) as Film | null;
 
   return {
-    auth: null,
+    auth: null as AuthUserSummary | null,
     loadError: filmsResult.loadError,
     ...EMPTY_GUIDE_VIEWER_STATE,
     catalogUpdatedLabel,
@@ -385,17 +462,33 @@ async function loadGuidePageUncached(guide: GuidePageContent) {
 
 /**
  * Guide + festival award pages: public film payload only.
- * Viewer ratings/saves hydrate on the client via /api/me/catalog-state.
+ * Signed-in viewer state is loaded separately so guest HTML stays cacheable.
  */
-export const loadGuidePage = cache(async (guide: GuidePageContent) => {
-  const slug = String(guide.slug ?? "").trim() || "unknown";
-  const load = unstable_cache(
-    async () => loadGuidePageUncached(guide),
-    ["public-guide-page", slug, "guest-html-v1"],
-    publicContentCacheOptions()
-  );
-  return load();
-});
+export const loadGuidePage = cache(
+  async (guide: GuidePageContent, options?: { viewer?: boolean }) => {
+    const slug = String(guide.slug ?? "").trim() || "unknown";
+    const load = unstable_cache(
+      async () => loadGuidePageUncached(guide),
+      ["public-guide-page", slug, "guest-html-v1"],
+      publicContentCacheOptions()
+    );
+    const page = await load();
+    if (!options?.viewer) {
+      return page;
+    }
+
+    const auth = await getAuthUserSummary();
+    const viewer = await loadGuideViewerState(auth?.profile?.id ?? null);
+    return {
+      ...page,
+      auth,
+      initialFilmRatings: viewer.initialFilmRatings,
+      initialSavedFilmIds: viewer.initialSavedFilmIds,
+      initialRatingUpdatedAtMs: viewer.initialRatingUpdatedAtMs,
+      initialSavedAtMs: viewer.initialSavedAtMs,
+    };
+  }
+);
 
 type GuideCoverFilm = Pick<Film, "id" | "title" | "poster_url" | "image_url">;
 

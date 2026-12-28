@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
+import type { PublicScreenProps } from "@/lib/public-screen-props";
 
 type PublicScreenModule = {
-  default: ComponentType;
+  default: ComponentType<PublicScreenProps>;
   metadata?: Metadata;
   generateMetadata?: () => Promise<Metadata> | Metadata;
 };

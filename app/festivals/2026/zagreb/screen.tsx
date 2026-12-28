@@ -23,9 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function Zagreb2026FeatureAwardsPage() {
+export default function Zagreb2026FeatureAwardsPage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={ZAGREB_2026_FEATURE_AWARDS}
       path={PATH}
       description={DESCRIPTION}

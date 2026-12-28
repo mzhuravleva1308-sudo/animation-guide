@@ -20,9 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function ClaudeBarrasMoviesGuidePage() {
+export default function ClaudeBarrasMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={CLAUDE_BARRAS_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

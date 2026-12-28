@@ -19,9 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function TommMooreMoviesGuidePage() {
+export default function TommMooreMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={TOMM_MOORE_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

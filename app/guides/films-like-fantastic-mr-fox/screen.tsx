@@ -18,9 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function FilmsLikeFantasticMrFoxGuidePage() {
+export default function FilmsLikeFantasticMrFoxGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={FILMS_LIKE_FANTASTIC_MR_FOX_GUIDE}
       path={PATH}
       description={DESCRIPTION}

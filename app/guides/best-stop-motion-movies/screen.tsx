@@ -21,9 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function BestStopMotionMoviesGuidePage() {
+export default function BestStopMotionMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={BEST_STOP_MOTION_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}

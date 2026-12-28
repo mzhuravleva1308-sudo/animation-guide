@@ -21,9 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function IndieAnimatedMoviesBeyondStudiosGuidePage() {
+export default function IndieAnimatedMoviesBeyondStudiosGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={INDIE_ANIMATED_MOVIES_BEYOND_STUDIOS_GUIDE}
       path={PATH}
       description={DESCRIPTION}
