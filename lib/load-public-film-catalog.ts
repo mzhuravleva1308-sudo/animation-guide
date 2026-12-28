@@ -54,7 +54,6 @@ import {
   applyPublicCatalogMediaTypeFilter,
   applyPublicCatalogVisibilityFilter,
 } from "@/lib/public-catalog-films.mjs";
-import { supabase } from "@/lib/supabase";
 import {
   loadCatalogUpdatedLabel,
   loadCatalogUpdatedShortLabel,
@@ -526,7 +525,7 @@ async function loadPublicCatalogBaseUncached(
   const [filmsTimed, awardIdsTimed] = await Promise.all([
     timeAsyncStage(() => loadPublicCatalogFilms(mediaType)),
     timeAsyncStage(() =>
-      supabase
+      getAdminSupabase()
         .from("film_festival_recognitions")
         .select("film_id")
         .eq("import_source", "manual_verified_major_awards_v1")
@@ -549,7 +548,7 @@ async function loadPublicCatalogBaseUncached(
     ms: festivalBadgesMs,
   } = await timeAsyncStage(() =>
     attachPublicFestivalBadges(
-      supabase,
+      getAdminSupabase(),
       normalizeFilms((filmsData as Film[] | null) ?? [])
     )
   );

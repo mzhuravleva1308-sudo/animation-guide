@@ -32,7 +32,6 @@ import {
   applyPublicCatalogMediaTypeFilter,
   applyPublicCatalogVisibilityFilter,
 } from "@/lib/public-catalog-films.mjs";
-import { supabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import type { FestivalBadge } from "@/types/festival-badge";
 import type { Film } from "@/types/film";
@@ -148,7 +147,10 @@ async function finalizeGuideFilmRows(
   }
 
   const normalized = normalizeFilms((result.data as Film[] | null) ?? []);
-  const withBadges = await attachPublicFestivalBadges(supabase, normalized);
+  const withBadges = await attachPublicFestivalBadges(
+    getAdminSupabase(),
+    normalized
+  );
   return {
     films: withBadges.map(compactGuideFilmForClient),
     loadError: null,
@@ -280,7 +282,7 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
 }
 
 async function loadAwardWinningFilmIds(): Promise<string[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getAdminSupabase()
     .from("film_festival_recognitions")
     .select("film_id")
     .eq("import_source", "manual_verified_major_awards_v1")
