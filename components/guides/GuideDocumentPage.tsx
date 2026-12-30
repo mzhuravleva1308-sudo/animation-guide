@@ -5,11 +5,6 @@ import {
   listGuideJsonLdFilms,
 } from "@/lib/guides/build-guide-json-ld.mjs";
 import {
-  filmmakerGuideCurrentCrumb,
-  filmmakerGuideParentCrumbs,
-  isFilmmakerGuide,
-} from "@/lib/guides/filmmaker-guide-breadcrumbs.mjs";
-import {
   findPublicGuideLinkBySlug,
   GUIDES_INDEX_PATH,
 } from "@/lib/guides/public-guide-links.mjs";
@@ -69,12 +64,6 @@ async function GuideDocumentBody({
         datePublished: indexMeta?.publishedAt ?? null,
         dateModified: indexMeta?.updatedAt ?? null,
         includeAuthor: Boolean(attribution.authorName),
-        breadcrumbTrail: isFilmmakerGuide(guide)
-          ? filmmakerGuideParentCrumbs().map((crumb) => ({
-              name: crumb.label,
-              path: crumb.href,
-            }))
-          : undefined,
       })
     : null;
 
@@ -102,14 +91,7 @@ async function GuideDocumentBody({
         }}
         postAuthPath={path}
         sectionLink={sectionLink}
-        breadcrumbs={
-          isFilmmakerGuide(guide)
-            ? {
-                items: filmmakerGuideParentCrumbs(),
-                current: filmmakerGuideCurrentCrumb(guide),
-              }
-            : null
-        }
+        breadcrumbs={null}
         pageTestId={pageTestId}
         anchorFilm={page.anchorFilm}
         yearSwitcher={yearSwitcher}
