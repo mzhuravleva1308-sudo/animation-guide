@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { publicContentCacheOptions } from "@/lib/public-content-cache";
 import { isCatalogFilterGuide } from "@/lib/guides/catalog-filter-guide.mjs";
 import {
   listGuideRequiredCatalogTitles,
@@ -11,11 +13,19 @@ import {
   applyPublicCatalogVisibilityFilter,
 } from "@/lib/public-catalog-films.mjs";
 import { SITE_OG_IMAGE_PATH } from "@/lib/site-seo";
-import { supabase } from "@/lib/supabase";
+import { getAdminSupabase } from "@/lib/supabase/admin";
 
 type GuideContent = Parameters<typeof resolveGuideFilms>[0];
 
 export { listGuideRequiredCatalogTitles };
+
+function isLocalBuildInvalidApiKey(loadError: string | null) {
+  return (
+    process.env.ALLOW_LOCAL_STACK_ENV === "1" &&
+    typeof loadError === "string" &&
+    /invalid api key/i.test(loadError)
+  );
+}
 
 async function loadVisibleCatalogTitles(titles: string[]): Promise<{
   titles: string[];
@@ -27,7 +37,7 @@ async function loadVisibleCatalogTitles(titles: string[]): Promise<{
 
   const result = await applyPublicCatalogMediaTypeFilter(
     applyPublicCatalogVisibilityFilter(
-      supabase.from("films").select("title").in("title", titles)
+      getAdminSupabase().from("films").select("title").in("title", titles)
     ),
     MEDIA_TYPE.animation
   );
@@ -61,7 +71,12 @@ export async function checkGuideCatalogCompletenessUncached(
   const requiredTitles = listGuideRequiredCatalogTitles(guide);
   const loaded = await loadVisibleCatalogTitles(requiredTitles);
   if (loaded.loadError) {
-    return { missingTitles: [], loadError: loaded.loadError };
+    if (isLocalBuildInvalidApiKey(loaded.loadError)) {
+      // Local pre-release builds may run without hosted Supabase credentials.
+      // Keep metadata generation non-fatal in that environment only.
+      return { missingTitles: [], loadError: null };
+    }
+    throw new Error(loaded.loadError);
   }
 
   // Title presence only — resolveGuideFilms matches on `title`, not `id`.
@@ -78,9 +93,20 @@ export async function checkGuideCatalogCompletenessUncached(
   };
 }
 
-/** Per-request dedupe for generateMetadata. */
+/** Per-request + ISR cache for generateMetadata. */
 export const checkGuideCatalogCompleteness = cache(
-  checkGuideCatalogCompletenessUncached
+  async (guide: GuideContent) => {
+    const slug =
+      String((guide as { slug?: string | null }).slug ?? "").trim() ||
+      listGuideRequiredCatalogTitles(guide).join("|") ||
+      "unknown";
+    const load = unstable_cache(
+      async () => checkGuideCatalogCompletenessUncached(guide),
+      ["guide-catalog-completeness", slug, "v1"],
+      publicContentCacheOptions()
+    );
+    return load();
+  }
 );
 
 /**

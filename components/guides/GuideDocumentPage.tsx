@@ -5,6 +5,11 @@ import {
   listGuideJsonLdFilms,
 } from "@/lib/guides/build-guide-json-ld.mjs";
 import {
+  filmmakerGuideCurrentCrumb,
+  filmmakerGuideParentCrumbs,
+  isFilmmakerGuide,
+} from "@/lib/guides/filmmaker-guide-breadcrumbs.mjs";
+import {
   findPublicGuideLinkBySlug,
   GUIDES_INDEX_PATH,
 } from "@/lib/guides/public-guide-links.mjs";
@@ -28,107 +33,7 @@ function guideAttribution(slug: string) {
   };
 }
 
-type GuideContent = {
-  slug: string;
-  h1: string;
-  documentTitle?: string;
-  metaDescription?: string;
-  intro: string[];
-  personalNote: string;
-  cta: { href: string; label: string };
-  relatedGuides?: { href: string; label: string }[];
-  anchorTitle?: string;
-  careerTimeline?: {
-    heading?: string;
-    layout?: "chomet" | "barras" | "zilbalodis" | "generic";
-    featuredShort?: { title: string; imageSrc: string };
-    imageSrc?: string;
-    imageAlt?: string;
-    masthead?: {
-      eyebrow: string;
-      titleLines: string[];
-      dek: string;
-    };
-    ticks?: number[];
-    features?: {
-      year: number;
-      title: string;
-      countries?: string;
-      duration?: string;
-      image: string;
-    }[];
-    other?: {
-      year: number;
-      end?: number;
-      title: string;
-      subtitle?: string;
-      dates?: string;
-      icon: string;
-      type?: string;
-    }[];
-  };
-  discoveryHero?: {
-    deck: string | string[];
-    prompt?: string;
-    heroImageSrc?: string;
-    heroImageAlt?: string;
-    doors: {
-      label: string;
-      href: string;
-      imageSrc: string;
-      imageAlt: string;
-    }[];
-  };
-  discoveryPromo?: {
-    eyebrow: string;
-    heading: string;
-    body: string;
-    ctaHref: string;
-    ctaLabel: string;
-    imageSrc: string;
-    imageAlt: string;
-  };
-  catalogFilter?: {
-    countries: string[];
-    sort?: "year-desc" | "year-asc" | "title";
-    groupHeading?: string;
-  };
-  groups: {
-    heading: string;
-    description?: string;
-    films: (
-      | { title: string; note?: string; kind?: "catalog" }
-      | {
-          kind: "short";
-          title: string;
-          year: number;
-          runtimeLabel: string;
-          watchUrl: string;
-          posterUrl?: string;
-          posterAspect?: "portrait" | "landscape";
-          note?: string;
-          awards?: string;
-        }
-      | { kind: "prose"; text: string }
-      | {
-          kind: "guidePreview";
-          href: string;
-          label: string;
-          blurb?: string;
-          titles: string[];
-        }
-      | {
-          kind: "guideCard";
-          href: string;
-          label: string;
-          blurb?: string;
-          imageSrc: string;
-          imageAlt: string;
-          ctaLabel?: string;
-        }
-    )[];
-  }[];
-};
+type GuideContent = Parameters<typeof loadGuidePage>[0];
 
 export type GuideDocumentPageProps = {
   guide: GuideContent;
@@ -164,6 +69,12 @@ async function GuideDocumentBody({
         datePublished: indexMeta?.publishedAt ?? null,
         dateModified: indexMeta?.updatedAt ?? null,
         includeAuthor: Boolean(attribution.authorName),
+        breadcrumbTrail: isFilmmakerGuide(guide)
+          ? filmmakerGuideParentCrumbs().map((crumb) => ({
+              name: crumb.label,
+              path: crumb.href,
+            }))
+          : undefined,
       })
     : null;
 
@@ -179,7 +90,7 @@ async function GuideDocumentBody({
       ) : null}
       <GuidePageClient
         key="guide-ready"
-        auth={page.auth}
+        auth={null}
         groups={page.groups}
         missingTitles={page.missingTitles}
         loadError={page.loadError}
@@ -191,13 +102,17 @@ async function GuideDocumentBody({
         }}
         postAuthPath={path}
         sectionLink={sectionLink}
+        breadcrumbs={
+          isFilmmakerGuide(guide)
+            ? {
+                items: filmmakerGuideParentCrumbs(),
+                current: filmmakerGuideCurrentCrumb(guide),
+              }
+            : null
+        }
         pageTestId={pageTestId}
         anchorFilm={page.anchorFilm}
         yearSwitcher={yearSwitcher}
-        initialFilmRatings={page.initialFilmRatings}
-        initialSavedFilmIds={page.initialSavedFilmIds}
-        initialRatingUpdatedAtMs={page.initialRatingUpdatedAtMs}
-        initialSavedAtMs={page.initialSavedAtMs}
         catalogUpdatedLabel={page.catalogUpdatedLabel}
         awardWinningFilmIds={page.awardWinningFilmIds}
         authorName={attribution.authorName}
@@ -209,7 +124,8 @@ async function GuideDocumentBody({
 
 /**
  * Guide + festival award document.
- * Awaits catalog + auth in one pass so the initial HTML includes the full
+ * Public film payload only — auth, ratings, and saves hydrate on the client.
+ * Awaits catalog in one pass so the initial HTML includes the full
  * editorial body (no Suspense/$RC hidden slot). Segment loading.tsx was
  * removed so async generateMetadata can land in the first </head> together
  * with a correct noindex completeness check — a loading boundary was
