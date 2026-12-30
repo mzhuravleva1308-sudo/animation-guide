@@ -93,7 +93,6 @@ async function GuideDocumentBody({
         }}
         postAuthPath={path}
         sectionLink={sectionLink}
-        breadcrumbs={null}
         pageTestId={pageTestId}
         anchorFilm={page.anchorFilm}
         yearSwitcher={yearSwitcher}
