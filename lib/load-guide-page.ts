@@ -530,12 +530,14 @@ async function loadGuidePageUncached(guide: GuidePageContent) {
 export const loadGuidePage = cache(
   async (guide: GuidePageContent, options?: { viewer?: boolean }) => {
   const slug = String(guide.slug ?? "").trim() || "unknown";
+    // Include editorial content in the cache arguments: the resolved groups
+    // contain prose and can otherwise outlive a deploy that edits the guide.
   const load = unstable_cache(
-    async () => loadGuidePageUncached(guide),
+      loadGuidePageUncached,
       ["public-guide-page", slug, "guest-html-v1"],
     publicContentCacheOptions()
   );
-    const page = await load();
+    const page = await load(guide);
     if (!options?.viewer) {
       return page;
     }
