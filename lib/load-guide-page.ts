@@ -9,13 +9,17 @@ import {
   PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH,
+  isMissingFamilyMinAgeColumnError,
   isMissingProductionCountriesColumnError,
   isMissingWatchAvailabilityColumnError,
+  resolvePublicCatalogFilmSelect,
 } from "@/lib/films-select-fields.mjs";
 import {
   buildCatalogCountryOrFilter,
+  buildCatalogFamilyMinAgesFilter,
   buildCatalogProductionCountriesFilter,
   filmMatchesCatalogFilterCountries,
+  filmMatchesCatalogFilterFamilyMinAges,
   isCatalogFilterGuide,
   resolveCatalogFilterGuide,
 } from "@/lib/guides/catalog-filter-guide.mjs";
@@ -51,7 +55,8 @@ type GuidePageContent = {
   relatedGuides?: { href: string; label: string }[];
   anchorTitle?: string;
   catalogFilter?: {
-    countries: string[];
+    countries?: string[];
+    familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };
@@ -88,9 +93,10 @@ type GuidePageContent = {
           href: string;
           label: string;
           blurb?: string;
-          imageSrc: string;
-          imageAlt: string;
+          imageSrc?: string;
+          imageAlt?: string;
           ctaLabel?: string;
+          placeholder?: boolean;
         }
     )[];
   }[];
@@ -147,6 +153,13 @@ async function finalizeGuideFilmRows(
   result: { data: unknown; error: { message?: string } | null }
 ): Promise<{ films: Film[]; loadError: string | null }> {
   if (result.error) {
+    if (
+      process.env.ALLOW_LOCAL_STACK_ENV === "1" &&
+      /invalid api key/i.test(String(result.error.message ?? ""))
+    ) {
+      // Local pre-release builds can run without hosted Supabase credentials.
+      return { films: [], loadError: null };
+    }
     return { films: [], loadError: result.error.message ?? "Film load failed" };
   }
 
@@ -162,16 +175,7 @@ async function finalizeGuideFilmRows(
 }
 
 function guideFilmSelectForError(message: string | null | undefined): string {
-  if (isMissingProductionCountriesColumnError(message)) {
-    if (isMissingWatchAvailabilityColumnError(message)) {
-      return PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH;
-    }
-    return PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH;
-  }
-  if (isMissingWatchAvailabilityColumnError(message)) {
-    return PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH;
-  }
-  return PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
+  return resolvePublicCatalogFilmSelect(message, { withWatch: true });
 }
 
 async function loadGuideFilmsByTitles(titles: string[]): Promise<{
@@ -193,7 +197,8 @@ async function loadGuideFilmsByTitles(titles: string[]): Promise<{
   if (
     result.error &&
     (isMissingWatchAvailabilityColumnError(result.error.message) ||
-      isMissingProductionCountriesColumnError(result.error.message))
+      isMissingProductionCountriesColumnError(result.error.message) ||
+      isMissingFamilyMinAgeColumnError(result.error.message))
   ) {
     select = guideFilmSelectForError(result.error.message);
     result = await applyPublicCatalogMediaTypeFilter(
@@ -212,8 +217,60 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   loadError: string | null;
 }> {
   const countries = guide.catalogFilter?.countries ?? [];
+  const familyMinAges = buildCatalogFamilyMinAgesFilter(
+    guide.catalogFilter?.familyMinAges ?? []
+  );
   const productionCountries = buildCatalogProductionCountriesFilter(countries);
   const legacyOrFilter = buildCatalogCountryOrFilter(countries);
+
+  if (familyMinAges.length > 0) {
+    let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
+    let result = await applyPublicCatalogMediaTypeFilter(
+      applyPublicCatalogVisibilityFilter(
+        getAdminSupabase()
+          .from("films")
+          .select(select)
+          .in("family_min_age", familyMinAges)
+          .limit(1000)
+      ),
+      MEDIA_TYPE.animation
+    );
+
+    if (
+      result.error &&
+      (isMissingWatchAvailabilityColumnError(result.error.message) ||
+        isMissingFamilyMinAgeColumnError(result.error.message) ||
+        isMissingProductionCountriesColumnError(result.error.message))
+    ) {
+      if (isMissingFamilyMinAgeColumnError(result.error.message)) {
+        return { films: [], loadError: null };
+      }
+      select = guideFilmSelectForError(result.error.message);
+      result = await applyPublicCatalogMediaTypeFilter(
+        applyPublicCatalogVisibilityFilter(
+          getAdminSupabase()
+            .from("films")
+            .select(select)
+            .in("family_min_age", familyMinAges)
+            .limit(1000)
+        ),
+        MEDIA_TYPE.animation
+      );
+    }
+
+    const loaded = await finalizeGuideFilmRows(result);
+    if (loaded.loadError) {
+      return loaded;
+    }
+
+    return {
+      films: loaded.films.filter((film) =>
+        filmMatchesCatalogFilterFamilyMinAges(film, familyMinAges)
+      ),
+      loadError: null,
+    };
+  }
+
   if (productionCountries.length === 0 && !legacyOrFilter) {
     return { films: [], loadError: null };
   }
@@ -239,13 +296,20 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   if (
     result.error &&
     (isMissingWatchAvailabilityColumnError(result.error.message) ||
-      isMissingProductionCountriesColumnError(result.error.message))
+      isMissingProductionCountriesColumnError(result.error.message) ||
+      isMissingFamilyMinAgeColumnError(result.error.message))
   ) {
     const missingProduction = isMissingProductionCountriesColumnError(
       result.error.message
     );
     select = guideFilmSelectForError(result.error.message);
     if (missingProduction && !legacyOrFilter) {
+      if (
+        process.env.ALLOW_LOCAL_STACK_ENV === "1" &&
+        /invalid api key/i.test(String(result.error.message ?? ""))
+      ) {
+        return { films: [], loadError: null };
+      }
       return { films: [], loadError: result.error.message };
     }
     result = await applyPublicCatalogMediaTypeFilter(
@@ -313,7 +377,6 @@ const EMPTY_GUIDE_VIEWER_STATE = {
   initialRatingUpdatedAtMs: {} as Record<string, number>,
   initialSavedAtMs: {} as Record<string, number>,
 };
-
 async function loadGuideViewerState(profileId: string | null): Promise<{
   initialFilmRatings: Record<string, number>;
   initialSavedFilmIds: string[];
@@ -386,7 +449,6 @@ async function loadGuideViewerState(profileId: string | null): Promise<{
     return EMPTY_GUIDE_VIEWER_STATE;
   }
 }
-
 async function loadGuidePageUncached(guide: GuidePageContent) {
   const filterGuide = isCatalogFilterGuide(guide);
   const titles = filterGuide ? [] : guideTitlesToLoad(guide);
@@ -453,6 +515,7 @@ async function loadGuidePageUncached(guide: GuidePageContent) {
             imageSrc: string;
             imageAlt: string;
             ctaLabel: string;
+            placeholder?: boolean;
           }
       )[];
     }[],
@@ -466,12 +529,12 @@ async function loadGuidePageUncached(guide: GuidePageContent) {
  */
 export const loadGuidePage = cache(
   async (guide: GuidePageContent, options?: { viewer?: boolean }) => {
-    const slug = String(guide.slug ?? "").trim() || "unknown";
-    const load = unstable_cache(
-      async () => loadGuidePageUncached(guide),
+  const slug = String(guide.slug ?? "").trim() || "unknown";
+  const load = unstable_cache(
+    async () => loadGuidePageUncached(guide),
       ["public-guide-page", slug, "guest-html-v1"],
-      publicContentCacheOptions()
-    );
+    publicContentCacheOptions()
+  );
     const page = await load();
     if (!options?.viewer) {
       return page;

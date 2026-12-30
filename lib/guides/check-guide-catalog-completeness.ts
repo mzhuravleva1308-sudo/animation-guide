@@ -19,6 +19,14 @@ type GuideContent = Parameters<typeof resolveGuideFilms>[0];
 
 export { listGuideRequiredCatalogTitles };
 
+function isLocalBuildInvalidApiKey(loadError: string | null) {
+  return (
+    process.env.ALLOW_LOCAL_STACK_ENV === "1" &&
+    typeof loadError === "string" &&
+    /invalid api key/i.test(loadError)
+  );
+}
+
 async function loadVisibleCatalogTitles(titles: string[]): Promise<{
   titles: string[];
   loadError: string | null;
@@ -63,7 +71,12 @@ export async function checkGuideCatalogCompletenessUncached(
   const requiredTitles = listGuideRequiredCatalogTitles(guide);
   const loaded = await loadVisibleCatalogTitles(requiredTitles);
   if (loaded.loadError) {
-    return { missingTitles: [], loadError: loaded.loadError };
+    if (isLocalBuildInvalidApiKey(loaded.loadError)) {
+      // Local pre-release builds may run without hosted Supabase credentials.
+      // Keep metadata generation non-fatal in that environment only.
+      return { missingTitles: [], loadError: null };
+    }
+    throw new Error(loaded.loadError);
   }
 
   // Title presence only — resolveGuideFilms matches on `title`, not `id`.
