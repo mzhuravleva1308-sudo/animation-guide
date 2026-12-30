@@ -40,6 +40,33 @@ function leftRoundedFlatRightPath(
   ].join(" ");
 }
 
+function buildFeatureStemPath(
+  layout: { x: number; width: number; anchor: number; base: number },
+  rounded: boolean,
+) {
+  const topX = layout.x + layout.width / 2;
+  const axisY = 530;
+  if (!rounded || Math.abs(topX - layout.anchor) < 2) {
+    return `M${topX} ${layout.base}V${axisY}`;
+  }
+
+  const turnY = Math.min(axisY - 12, Math.max(layout.base + 26, axisY - 36));
+  const maxRadius = Math.min(16, (turnY - layout.base) / 2);
+  const radius = Math.max(6, maxRadius);
+  const direction = topX < layout.anchor ? 1 : -1;
+  const startCornerX = topX + direction * radius;
+  const endCornerX = layout.anchor - direction * radius;
+
+  return [
+    `M${topX} ${layout.base}`,
+    `V${turnY - radius}`,
+    `Q${topX} ${turnY} ${startCornerX} ${turnY}`,
+    `H${endCornerX}`,
+    `Q${layout.anchor} ${turnY} ${layout.anchor} ${turnY + radius}`,
+    `V${axisY}`,
+  ].join("");
+}
+
 const ICONS: Record<string, string> = {
   megaphone: "M4 13h6l15-7v18l-15-6H4z M8 18l3 8h4l-3-7 M28 11l3-2 M28 16h4",
   tv: "M5 10h22v17H5z M10 3l6 7 6-7 M23 15v2m0 3v2",
@@ -55,8 +82,14 @@ const ICONS: Record<string, string> = {
 export type GuideCareerTimelineFeature = {
   year: number;
   title: string;
+  /** Exact article/catalog title when it differs from the plaque label. */
+  articleTitle?: string;
   countries?: string;
   duration?: string;
+  /** Optional horizontal nudge for generic desktop layout, in SVG px. */
+  xOffset?: number;
+  /** Optional desktop height increase for this feature card, in SVG px. */
+  baseOffset?: number;
   /** Year the feature work began, used for a generic timeline phase bar. */
   started?: number;
   /** Year production began, used to split a generic phase bar. */
@@ -68,6 +101,8 @@ export type GuideCareerTimelineOther = {
   year: number;
   end?: number;
   title: string;
+  /** Optional horizontal nudge for generic desktop layout, in SVG px. */
+  xOffset?: number;
   /** Exact article short/catalog title when it differs from the plaque label. */
   articleTitle?: string;
   /** In-page hash when the plaque links to a section, not a film row. */
@@ -103,7 +138,11 @@ function phoneOtherHeading(item: GuideCareerTimelineOther) {
 export type GuideCareerTimelineContent = {
   heading?: string;
   layout?: CareerTimelineLayoutId;
-  featuredShort?: { title: string; imageSrc: string };
+  featuredShort?: {
+    title: string;
+    imageSrc: string;
+    imageObjectPosition?: string;
+  };
   /** @deprecated Prefer the programmatic reference layout. */
   imageSrc?: string;
   imageAlt?: string;
@@ -164,7 +203,8 @@ export function buildCareerTimelineHrefs(
 
   const hrefs: Record<string, string> = {};
   for (const feature of timeline.features ?? []) {
-    const href = byArticleTitle.get(feature.title);
+    const articleTitle = feature.articleTitle ?? feature.title;
+    const href = byArticleTitle.get(articleTitle);
     if (href) hrefs[feature.title] = href;
   }
   for (const work of timeline.other ?? []) {
@@ -523,6 +563,10 @@ export default function GuideCareerTimeline({
             {features.map((item, index) => {
             const layout = timelineLayout.featureLayout[index];
             if (!layout) return null;
+            const stemPath = buildFeatureStemPath(
+              layout,
+              timelineLayout.id === "generic",
+            );
             return (
               <g key={`feature-${item.year}-${item.title}`}>
                 <ForeignBox
@@ -560,7 +604,7 @@ export default function GuideCareerTimeline({
                   </PlaqueLink>
                 </ForeignBox>
                 <path
-                  d={`M${layout.anchor} ${layout.base}V530`}
+                  d={stemPath}
                   stroke={PURPLE}
                   fill="none"
                   strokeWidth={2}
@@ -734,6 +778,11 @@ export default function GuideCareerTimeline({
                         className={styles.workOldImg}
                         src={featuredShort.imageSrc}
                         alt=""
+                        style={
+                          featuredShort.imageObjectPosition
+                            ? { objectPosition: featuredShort.imageObjectPosition }
+                            : undefined
+                        }
                         width={100}
                         height={84}
                       />

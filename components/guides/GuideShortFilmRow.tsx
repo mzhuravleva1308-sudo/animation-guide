@@ -19,6 +19,7 @@ export type GuideShortFilmItem = {
   country: string | null;
   director: string | null;
   posterUrl: string | null;
+  posterObjectPosition?: string | null;
   /** Page-level short poster shape. Keep one aspect per guide for visual consistency. */
   posterAspect: GuideShortPosterAspect;
   note: string | null;
@@ -93,6 +94,11 @@ export default function GuideShortFilmRow({ item }: GuideShortFilmRowProps) {
             height={portrait ? 156 : 135}
             decoding="async"
             loading="lazy"
+            style={
+              item.posterObjectPosition
+                ? { objectPosition: item.posterObjectPosition }
+                : undefined
+            }
             className="h-full w-full object-cover"
           />
         ) : null}

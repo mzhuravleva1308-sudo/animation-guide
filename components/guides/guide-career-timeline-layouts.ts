@@ -2,6 +2,7 @@ export type CareerTimelineLayoutId =
   | "chomet"
   | "barras"
   | "zilbalodis"
+  | "nick-park"
   | "generic";
 
 export type CareerTimelineFeatureLayout = {
@@ -38,6 +39,7 @@ export type CareerTimelinePhoneOther = {
 export type CareerTimelineFeaturedShort = {
   title: string;
   imageSrc: string;
+  imageObjectPosition?: string;
 };
 
 export type CareerTimelineLayout = {
@@ -265,11 +267,23 @@ export type GenericCareerTimelineInput = {
     year: number;
     title: string;
     duration?: string;
+    xOffset?: number;
+    baseOffset?: number;
     started?: number;
     productionYear?: number;
   }[];
-  other?: { year: number; end?: number; title: string; type?: string }[];
-  featuredShort?: { title: string; imageSrc: string };
+  other?: {
+    year: number;
+    end?: number;
+    title: string;
+    type?: string;
+    xOffset?: number;
+  }[];
+  featuredShort?: {
+    title: string;
+    imageSrc: string;
+    imageObjectPosition?: string;
+  };
   masthead?: { eyebrow: string };
 };
 
@@ -316,8 +330,12 @@ export function buildGenericCareerTimelineLayout(
   const featureLayout = features.map((feature, index) => {
     const tick = tickIndexForYear(ticks, feature.year);
     const anchor = yearMarks[tick] ?? 885;
-    const x = clamp(anchor - Math.round(featureWidth * 0.42), 70, 1755 - featureWidth - 40);
-    const base = index % 2 === 0 ? 390 : 348;
+    const x = clamp(
+      anchor - Math.round(featureWidth * 0.42) + (feature.xOffset ?? 0),
+      70,
+      1755 - featureWidth - 40,
+    );
+    const base = clamp((index % 2 === 0 ? 390 : 348) + (feature.baseOffset ?? 0), 330, 520);
     return {
       x,
       width: featureWidth,
@@ -334,7 +352,7 @@ export function buildGenericCareerTimelineLayout(
     const anchor = yearMarks[tick] ?? 200;
     const row = index % 2;
     const y = row === 0 ? 600 : 718;
-    const x = clamp(anchor - 36, 40, 1755 - workWidth - 24);
+    const x = clamp(anchor - 36 + (item.xOffset ?? 0), 40, 1755 - workWidth - 24);
     const path =
       row === 0
         ? `M${anchor} 567V${y}`
