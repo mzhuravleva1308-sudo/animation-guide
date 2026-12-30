@@ -37,6 +37,7 @@ const PUBLIC_SCREEN_LOADERS: Record<string, () => Promise<PublicScreenModule>> =
   "/guides/how-to-find-animation-youll-love": () => import("@/app/guides/how-to-find-animation-youll-love/screen"),
   "/guides/indie-animated-movies-beyond-studios": () => import("@/app/guides/indie-animated-movies-beyond-studios/screen"),
   "/guides/michael-dudok-de-wit-movies": () => import("@/app/guides/michael-dudok-de-wit-movies/screen"),
+  "/guides/nick-park-movies": () => import("@/app/guides/nick-park-movies/screen"),
   "/guides/sad-animated-movies": () => import("@/app/guides/sad-animated-movies/screen"),
   "/guides/spanish-animated-movies": () => import("@/app/guides/spanish-animated-movies/screen"),
   "/guides/strange-festival-animated-movies": () => import("@/app/guides/strange-festival-animated-movies/screen"),

@@ -3,8 +3,6 @@ import GuideDocumentPage from "@/components/guides/GuideDocumentPage";
 import { NICK_PARK_MOVIES_GUIDE } from "@/lib/guides/nick-park-movies.mjs";
 import { buildGuideRouteMetadata } from "@/lib/guides/guide-document-seo";
 
-export const revalidate = 86400;
-
 const PATH = `/guides/${NICK_PARK_MOVIES_GUIDE.slug}`;
 const DESCRIPTION =
   NICK_PARK_MOVIES_GUIDE.metaDescription ??
@@ -20,9 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function NickParkMoviesGuidePage() {
+export default function NickParkMoviesGuidePage({
+  viewer = false,
+}: {
+  viewer?: boolean;
+} = {}) {
   return (
     <GuideDocumentPage
+      viewer={viewer}
       guide={NICK_PARK_MOVIES_GUIDE}
       path={PATH}
       description={DESCRIPTION}
