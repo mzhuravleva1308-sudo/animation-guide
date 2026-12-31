@@ -46,6 +46,7 @@ import {
   filterCatalogFilterGuideGroups,
   isCatalogFilterGuide,
   listAvailableCatalogFilterGuideQuickFilters,
+  shouldShowCatalogFilterGuideQuickFilters,
 } from "@/lib/guides/catalog-filter-guide.mjs";
 import { GUIDES_INDEX_PATH } from "@/lib/guides/public-guide-links.mjs";
 import { GUIDE_PROSE_CLASS } from "@/lib/guides/guide-layout.mjs";
@@ -166,7 +167,6 @@ export default function GuidePageClient({
     postAuthPath,
   });
 
-  const showQuickFilters = isCatalogFilterGuide(content);
   const [activeQuickFilter, setActiveQuickFilter] = useState<QuickFilter>(null);
   const awardWinningFilmIdSet = useMemo(
     () => new Set(awardWinningFilmIds),
@@ -180,6 +180,10 @@ export default function GuidePageClient({
         )
       ),
     [groups]
+  );
+  const showQuickFilters = shouldShowCatalogFilterGuideQuickFilters(
+    content,
+    guideCatalogFilms.length
   );
   const availableQuickFilters = useMemo(
     () =>
@@ -202,11 +206,12 @@ export default function GuidePageClient({
   useEffect(() => {
     if (
       activeQuickFilter &&
-      !isAllowedQuickFilter(activeQuickFilter, availableQuickFilters)
+      (!showQuickFilters ||
+        !isAllowedQuickFilter(activeQuickFilter, availableQuickFilters))
     ) {
       setActiveQuickFilter(null);
     }
-  }, [activeQuickFilter, availableQuickFilters]);
+  }, [activeQuickFilter, availableQuickFilters, showQuickFilters]);
 
   const visibleGroups = useMemo(() => {
     if (!showQuickFilters || !activeQuickFilter) {
@@ -482,7 +487,7 @@ export default function GuidePageClient({
           filmRatings={filmRatings}
           ratingsReady={ratingsReady}
           hideFestivalBadges={Boolean(content.hideFilmCardFestivalBadges)}
-          hideSectionIndex={Boolean(discoveryHero) || showQuickFilters}
+          hideSectionIndex={Boolean(discoveryHero) || isCatalogFilterGuide(content)}
           useCatalogCards={true}
           onSavedChange={handleSavedChange}
           onRatingChange={handleRatingChange}
