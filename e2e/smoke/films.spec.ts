@@ -210,6 +210,34 @@ test.describe("Signed-in catalog search and filters", () => {
     );
     await expect(page.getByTestId("quick-filter-description")).toBeVisible();
   });
+
+  test("filters animation for adults and labels matching cards", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByTestId("theme-filter-menu-trigger").click();
+    const themes = page.getByTestId("theme-filter-menu");
+    await expect(themes.getByRole("menuitemradio", { name: "Family-friendly" })).toBeVisible();
+    await themes.getByRole("menuitemradio", { name: "For adults" }).click();
+
+    await expect(page.getByRole("button", { name: "For adults" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await expect(page).toHaveURL(/[?&]filter=for-adults(?:&|$)/);
+    await expect(page.getByTestId("quick-filter-description")).toContainText(
+      "This is not an age rating."
+    );
+    const cards = page.getByTestId("film-card");
+    const badge = page.getByTestId("film-audience-pill");
+    await expect(cards.first().getByTestId("film-audience-pill")).toHaveText("For adults");
+    await expect(cards.filter({ hasNot: badge })).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByRole("button", { name: "For adults" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+  });
 });
 
 test.describe("Public films catalog", () => {

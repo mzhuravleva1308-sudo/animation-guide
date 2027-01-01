@@ -35,6 +35,10 @@ import {
 } from "@/lib/guides/catalog-guide-links.mjs";
 import { getFilmPrimaryCountry } from "@/lib/film-production-countries.mjs";
 import { normalizeWatchAvailability } from "@/lib/film-watch-availability.mjs";
+import {
+  FOR_ADULTS_LABEL,
+  isAnimationForAdults,
+} from "@/lib/quick-film-filters.mjs";
 
 type FilmCardBaseProps = {
   film: Film;
@@ -154,6 +158,7 @@ export default function FilmCard(props: FilmCardProps) {
   const headerPills = isLiveAction
     ? getMaterialFactPills(film.material_fact)
     : getFilmTechniquePills(film.technique);
+  const forAdults = isAnimationForAdults(film);
   const primaryCountry = getFilmPrimaryCountry(film);
   const metadataParts = [
     film.director,
@@ -503,7 +508,7 @@ export default function FilmCard(props: FilmCardProps) {
                   : "order-2 min-w-0 w-full sm:order-1 sm:flex-1"
               }
             >
-              {headerPills.length > 0 ? (
+              {headerPills.length > 0 || forAdults ? (
                 <div
                   className={
                     compactPoster
@@ -511,9 +516,11 @@ export default function FilmCard(props: FilmCardProps) {
                       : "mb-1 flex flex-wrap items-center gap-2"
                   }
                   data-testid={
-                    isLiveAction
-                      ? "film-material-fact-pills"
-                      : "film-technique-pills"
+                    headerPills.length > 0
+                      ? isLiveAction
+                        ? "film-material-fact-pills"
+                        : "film-technique-pills"
+                      : undefined
                   }
                 >
                   {headerPills.map((pill) => (
@@ -529,6 +536,14 @@ export default function FilmCard(props: FilmCardProps) {
                       {pill}
                     </span>
                   ))}
+                  {forAdults ? (
+                    <span
+                      data-testid="film-audience-pill"
+                      className="rounded-full bg-[#f0edf8] px-2 py-0.5 text-[10px] font-medium text-[#514388]"
+                    >
+                      {FOR_ADULTS_LABEL}
+                    </span>
+                  ) : null}
                 </div>
               ) : null}
 

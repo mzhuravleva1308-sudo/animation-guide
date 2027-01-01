@@ -27,6 +27,10 @@ import {
   isAwardFestivalFilter,
 } from "@/lib/award-festival-filters.mjs";
 import { catalogChipHeightClass } from "@/lib/catalog-control-size";
+import {
+  FOR_ADULTS_LABEL,
+  FOR_ADULTS_QUICK_FILTER,
+} from "@/lib/quick-film-filters.mjs";
 
 export type AnimationTechniqueFilter =
   (typeof ANIMATION_TECHNIQUE_FILTERS)[number]["id"];
@@ -49,6 +53,7 @@ export type QuickFilter =
   | "sci-fi"
   | "sarcasm"
   | "family-friendly"
+  | typeof FOR_ADULTS_QUICK_FILTER
   | "cultures"
   | "connection"
   | "distance"
@@ -84,6 +89,7 @@ const FILTER_LABELS: Record<QuickFilterOption, string> = {
   "sci-fi": "Sci-Fi",
   sarcasm: "Sarcasm",
   "family-friendly": "Family-friendly",
+  [FOR_ADULTS_QUICK_FILTER]: FOR_ADULTS_LABEL,
   cultures: "Cultures",
   connection: "Light",
   distance: "Shadow",
@@ -99,6 +105,7 @@ const DEFAULT_FILTERS: QuickFilterOption[] = [
   "sci-fi",
   "sarcasm",
   "family-friendly",
+  FOR_ADULTS_QUICK_FILTER,
   "cultures",
   "connection",
   "distance",
@@ -108,6 +115,7 @@ const THEME_FILTERS = [
   "sci-fi",
   "sarcasm",
   "family-friendly",
+  FOR_ADULTS_QUICK_FILTER,
   "cultures",
 ] as const;
 const THEME_FILTER_SET = new Set<QuickFilterOption>(THEME_FILTERS);
@@ -126,6 +134,7 @@ function isThemeFilter(
     filter === "sci-fi" ||
     filter === "sarcasm" ||
     filter === "family-friendly" ||
+    filter === FOR_ADULTS_QUICK_FILTER ||
     filter === "cultures"
   );
 }

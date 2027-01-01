@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fill quick_filters (Sci-Fi / Sarcasm / Family-friendly / Cultures / Light / Shadow
- * tokens) on film_discovery_candidates. Uses the same closed vocabulary as
+ * Fill quick_filters (Sci-Fi / Sarcasm / Family-friendly / For adults / Cultures /
+ * Light / Shadow tokens) on film_discovery_candidates. Uses the same vocabulary as
  * films.quick_filters.
  * Does not touch films, synopsis, moods, aesthetic_tags, or technique.
  *
