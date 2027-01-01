@@ -18,6 +18,7 @@ const PUBLIC_SCREEN_LOADERS: Record<string, () => Promise<PublicScreenModule>> =
   "/lab/hero": () => import("@/app/lab/hero/screen"),
   "/guides/2d-animated-movies": () => import("@/app/guides/2d-animated-movies/screen"),
   "/guides/adam-elliot-movies": () => import("@/app/guides/adam-elliot-movies/screen"),
+  "/guides/adult-animated-movies": () => import("@/app/guides/adult-animated-movies/screen"),
   "/guides/animated-movies-for-ages-3-6": () => import("@/app/guides/animated-movies-for-ages-3-6/screen"),
   "/guides/animated-movies-for-ages-7-8": () => import("@/app/guides/animated-movies-for-ages-7-8/screen"),
   "/guides/animated-movies-for-ages-9-11": () => import("@/app/guides/animated-movies-for-ages-9-11/screen"),

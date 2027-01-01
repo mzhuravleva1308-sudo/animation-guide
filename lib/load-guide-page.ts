@@ -18,8 +18,10 @@ import {
   buildCatalogCountryOrFilter,
   buildCatalogFamilyMinAgesFilter,
   buildCatalogProductionCountriesFilter,
+  buildCatalogQuickFiltersFilter,
   filmMatchesCatalogFilterCountries,
   filmMatchesCatalogFilterFamilyMinAges,
+  filmMatchesCatalogFilterQuickFilters,
   isCatalogFilterGuide,
   resolveCatalogFilterGuide,
 } from "@/lib/guides/catalog-filter-guide.mjs";
@@ -57,6 +59,8 @@ type GuidePageContent = {
   catalogFilter?: {
     countries?: string[];
     familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
+    quickFilters?: string[];
+    includeWithoutWatch?: boolean;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };
@@ -222,6 +226,45 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   );
   const productionCountries = buildCatalogProductionCountriesFilter(countries);
   const legacyOrFilter = buildCatalogCountryOrFilter(countries);
+  const quickFilters = buildCatalogQuickFiltersFilter(
+    guide.catalogFilter?.quickFilters
+  );
+
+  if (quickFilters.length > 0) {
+    const loadTagged = (select: string) =>
+      applyPublicCatalogMediaTypeFilter(
+        applyPublicCatalogVisibilityFilter(
+          getAdminSupabase()
+            .from("films")
+            .select(select)
+            .overlaps("quick_filters", quickFilters)
+            .limit(1000)
+        ),
+        MEDIA_TYPE.animation
+      );
+
+    let result = await loadTagged(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
+    if (
+      result.error &&
+      (isMissingWatchAvailabilityColumnError(result.error.message) ||
+        isMissingFamilyMinAgeColumnError(result.error.message) ||
+        isMissingProductionCountriesColumnError(result.error.message))
+    ) {
+      result = await loadTagged(guideFilmSelectForError(result.error.message));
+    }
+
+    const loaded = await finalizeGuideFilmRows(result);
+    if (loaded.loadError) {
+      return loaded;
+    }
+
+    return {
+      films: loaded.films.filter((film) =>
+        filmMatchesCatalogFilterQuickFilters(film, quickFilters)
+      ),
+      loadError: null,
+    };
+  }
 
   if (familyMinAges.length > 0) {
     let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;

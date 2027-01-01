@@ -88,6 +88,8 @@ type GuidePageContent = {
   catalogFilter?: {
     countries?: string[];
     familyMinAges?: number[];
+    quickFilters?: string[];
+    includeWithoutWatch?: boolean;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
   };
