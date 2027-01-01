@@ -24,6 +24,7 @@ import {
 import { sendWeeklyFilmDiscoveryEmail } from "../lib/send-weekly-film-discovery-email.mjs";
 import { DISCOVERY_ELIGIBILITY } from "../lib/film-discovery.mjs";
 import { curateDiscoveryMedia } from "../lib/film-discovery-media.mjs";
+import { collectTmdbFilmSceneStills } from "../lib/tmdb-film-scene-stills.mjs";
 import { curateDiscoveryContent } from "../lib/film-discovery-content.mjs";
 
 function parseArgs(argv) {
@@ -137,6 +138,7 @@ async function main() {
       }
       return curateDiscoveryMedia(candidate, {
         tmdbApiKey,
+        collectSceneStills: collectTmdbFilmSceneStills,
         youtubeApiKey: process.env.YOUTUBE_API_KEY,
       });
     },

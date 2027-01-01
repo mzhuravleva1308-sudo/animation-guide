@@ -10,6 +10,13 @@ Candidate films for scheduled import live in Supabase `film_import_queue`. See [
 2. Watch progress on `/admin/film-releases`.
 3. **Go live** on `/admin/film-releases` (batch): set `catalog_visible=true` for selected ready films, then **score only those film IDs** for every profile (upsert; no full-catalog rebuild). Likes still enqueue `profile_score_rebuild_jobs` for a full per-profile rebuild.
 
+### Scene stills and audience review
+
+- Discovery tries to source **two distinct scene stills** in addition to the poster. It proposes clean TMDB backdrops; an editor can supply distributor, festival or studio press stills in **Edit stills and audience** on `/admin/film-discovery`. Missing shots are flagged for review and never replaced with the poster or a duplicate.
+- **For adults** describes the intended audience, not a content rating. A family film can instead get a minimum recommended age of **3+, 5+, 7+, 9+, or 12+**. Leave the age unset when not applicable or unsupported. Changes in this section are saved on **Approve**, then travel with the film into the hidden prep queue and the catalog.
+- Direct `process-film-batch` imports accept `scene_still_urls`, `family_min_age`, and the `for-adults` quick filter. Direct imports and scoped `after-films` runs fill available TMDB scenes, supported family ages, and explicit adult-animation matches when metadata is missing. A certification alone never adds `For adults`.
+- Apply `20270101_film_scene_stills_and_discovery_age.sql` before running the updated import or discovery writers. Existing catalog films keep their static stills until they have a stored scene selection.
+
 ## Adding new films
 
 **Do not add new films manually** through:

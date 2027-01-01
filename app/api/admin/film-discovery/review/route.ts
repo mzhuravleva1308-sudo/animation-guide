@@ -8,6 +8,7 @@ import {
 import { DISCOVERY_REVIEW_STATUS } from "@/lib/film-discovery.mjs";
 import { enqueueDiscoveryCandidateForRelease } from "@/lib/discovery-release-enqueue.mjs";
 import { runDiscoveryReleasePrepForQueueId } from "@/lib/run-discovery-release-prep.mjs";
+import { buildFilmImportReviewPatch } from "@/lib/film-import-review-fields.mjs";
 
 export const dynamic = "force-dynamic";
 /** Prep (embeddings + poster cache) continues after the Approve response via after(). */
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
 
     const { data: existing, error: loadError } = await supabase
       .from("film_discovery_candidates")
-      .select("id, review_status")
+      .select("*")
       .eq("id", id)
       .maybeSingle();
 
@@ -75,9 +76,13 @@ export async function POST(request: Request) {
       ...dbPatch
     } = patch as Record<string, unknown>;
 
+    const screeningPatch = action === "approve" && body.screening !== undefined
+      ? buildFilmImportReviewPatch(body.screening, existing)
+      : {};
+
     const { data: updated, error: updateError } = await supabase
       .from("film_discovery_candidates")
-      .update(dbPatch)
+      .update({ ...dbPatch, ...screeningPatch })
       .eq("id", id)
       .eq("review_status", DISCOVERY_REVIEW_STATUS.pendingReview)
       .select("id, review_status, reject_reason, reviewed_at")

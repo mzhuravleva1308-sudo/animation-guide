@@ -70,6 +70,7 @@ import {
   PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH,
+  selectWithFilmSceneStills,
   isMissingFamilyMinAgeColumnError,
   isMissingProductionCountriesColumnError,
   isMissingWatchAvailabilityColumnError,
@@ -470,11 +471,12 @@ async function loadPersonalizedCatalogRankingData(
 
 async function loadPublicCatalogFilms(mediaType: string) {
   const catalogDb = getAdminSupabase();
-  let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
-  let result = await applyPublicCatalogMediaTypeFilter(
-    applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
-    mediaType
-  );
+  const load = (select: string) =>
+    selectWithFilmSceneStills(select, (fields) => applyPublicCatalogMediaTypeFilter(
+      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(fields)),
+      mediaType
+    ));
+  let result = await load(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
 
   if (
     result.error &&
@@ -482,11 +484,7 @@ async function loadPublicCatalogFilms(mediaType: string) {
       isMissingProductionCountriesColumnError(result.error.message) ||
       isMissingFamilyMinAgeColumnError(result.error.message))
   ) {
-    select = resolvePublicCatalogFilmSelect(result.error.message);
-    result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
-      mediaType
-    );
+    result = await load(resolvePublicCatalogFilmSelect(result.error.message));
   }
 
   // Production-countries missing alone (watch ok) already handled above; if the
@@ -495,25 +493,14 @@ async function loadPublicCatalogFilms(mediaType: string) {
     result.error &&
     isMissingWatchAvailabilityColumnError(result.error.message)
   ) {
-    result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(
-        catalogDb
-          .from("films")
-          .select(PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH)
-      ),
-      mediaType
-    );
+    result = await load(PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITHOUT_WATCH);
   }
 
   // family_min_age may still be missing after a production-countries legacy path.
   if (result.error && isMissingFamilyMinAgeColumnError(result.error.message)) {
-    select = resolvePublicCatalogFilmSelect(result.error.message, {
+    result = await load(resolvePublicCatalogFilmSelect(result.error.message, {
       withWatch: !isMissingWatchAvailabilityColumnError(result.error.message),
-    });
-    result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(catalogDb.from("films").select(select)),
-      mediaType
-    );
+    }));
   }
 
   return result;

@@ -11,6 +11,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { applyAppEnv } from "./load-app-env.mjs";
+import { collectTmdbFilmSceneStills } from "../lib/tmdb-film-scene-stills.mjs";
 import {
   curateDiscoveryMedia,
   isMediaResumeEligible,
@@ -89,7 +90,7 @@ async function main() {
   let query = supabase
     .from("film_discovery_candidates")
     .select(
-      "id, title, original_title, year, directors, countries, runtime_minutes, source, review_status, eligibility_result, media_status, media_attempts, poster_url, trailer_url"
+      "id, title, original_title, year, directors, countries, runtime_minutes, source, review_status, eligibility_result, media_status, media_attempts, poster_url, trailer_url, scene_still_urls"
     )
     .order("created_at", { ascending: true });
 
@@ -104,9 +105,9 @@ async function main() {
   }
 
   let { data, error } = await query;
-  if (error && /media_status|poster_url|trailer_url/i.test(error.message)) {
+  if (error && /media_status|poster_url|trailer_url|scene_still_urls/i.test(error.message)) {
     console.warn(
-      "Media columns not present yet (apply migration 20260807). Falling back to identity fields for dry-run."
+      "Media columns not present yet. Falling back to identity fields for dry-run."
     );
     let fallback = supabase
       .from("film_discovery_candidates")
@@ -132,7 +133,7 @@ async function main() {
     error = null;
     if (!options.dryRun) {
       throw new Error(
-        "Cannot write media until migration 20260807_film_discovery_candidates_media.sql is applied on hosted."
+        "Cannot write media until the discovery media and scene stills migrations are applied."
       );
     }
   }
@@ -152,6 +153,7 @@ async function main() {
     dryRun: options.dryRun,
     force: options.force,
     tmdbApiKey,
+    collectSceneStills: collectTmdbFilmSceneStills,
     youtubeApiKey,
     curateFn: curateDiscoveryMedia,
     updateFn: async (id, patch) => {

@@ -27,6 +27,7 @@ try {
 
   run("scripts/fill-images.mjs");
   run("scripts/cache-posters.mjs");
+  if (scope.scoped) run("scripts/fill-film-screening.mjs");
   run(
     "scripts/fill-trailers.mjs",
     scope.passthrough.includes("--replace-unavailable")

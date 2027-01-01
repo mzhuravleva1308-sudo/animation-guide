@@ -5,6 +5,9 @@ import { useState, useTransition } from "react";
 import { buildDiscoveryCatalogFilterPills, formatDiscoveryQuickFilterLabels } from "@/lib/film-discovery-quick-filters.mjs";
 import { formatDiscoveryFestivalClaimLabels } from "@/lib/film-discovery-festival-participation.mjs";
 import { formatDiscoveryFestivalLabels } from "@/lib/film-discovery-festivals.mjs";
+import { FAMILY_MIN_AGES } from "@/lib/family-friendly-quick-filter.mjs";
+import { normalizeFilmSceneStillUrls, sceneStillPreviewUrl } from "@/lib/film-scene-stills.mjs";
+import { FOR_ADULTS_QUICK_FILTER } from "@/lib/quick-film-filters.mjs";
 import {
   DISCOVERY_CHILDREN_AUDIENCE_TAG_LABEL,
   discoveryRowPrimarilyForChildren,
@@ -39,6 +42,8 @@ export type DiscoveryCandidateRow = {
   created_at: string;
   poster_url?: string | null;
   poster_source_label?: string | null;
+  scene_still_urls?: string[] | null;
+  family_min_age?: number | null;
   trailer_url?: string | null;
   trailer_source_label?: string | null;
   media_status?: string | null;
@@ -157,6 +162,12 @@ function youtubeThumb(trailerUrl: string | null | undefined): string | null {
   return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : null;
 }
 
+type ScreeningDraft = {
+  for_adults: boolean;
+  family_min_age: number | null;
+  scene_still_urls: string[];
+};
+
 function PendingCandidateCard({
   film,
   bucket,
@@ -181,7 +192,7 @@ function PendingCandidateCard({
   rejectDraft: string;
   trailerDraft: string;
   activeTrailerId: string | null;
-  onApprove: () => void;
+  onApprove: (screening?: ScreeningDraft) => void;
   onReject: () => void;
   onRejectReasonChange: (value: string) => void;
   onTrailerDraftChange: (value: string) => void;
@@ -193,6 +204,15 @@ function PendingCandidateCard({
   const trailerDirty = trailerDraft.trim() !== (film.trailer_url ?? "").trim();
   const savingThis = isPending || pendingId === film.id;
   const nearDupes = resolveNearDuplicateMatches(film);
+  const [screeningDraft, setScreeningDraft] = useState<ScreeningDraft | null>(null);
+  const screening = screeningDraft ?? {
+    for_adults: film.quick_filters?.includes(FOR_ADULTS_QUICK_FILTER) ?? false,
+    family_min_age: film.family_min_age ?? null,
+    scene_still_urls: film.scene_still_urls ?? [],
+  };
+  const rawSceneStills = screening.scene_still_urls.map((url) => url.trim()).filter(Boolean);
+  const sceneStills = normalizeFilmSceneStillUrls(rawSceneStills, [film.poster_url]);
+  const invalidSceneStills = rawSceneStills.length !== sceneStills.length;
   const posterColumnClass =
     nearDupes.length > 0
       ? "md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
@@ -332,8 +352,10 @@ function PendingCandidateCard({
               <button
                 type="button"
                 data-testid="discovery-approve"
-                disabled={isPending || pendingId === film.id}
-                onClick={onApprove}
+                disabled={savingThis || (screeningDraft !== null && invalidSceneStills)}
+                onClick={() => onApprove(screeningDraft
+                  ? { ...screeningDraft, scene_still_urls: sceneStills }
+                  : undefined)}
                 className="border border-black bg-black px-3 py-1.5 text-sm text-white disabled:opacity-50"
               >
                 Approve
@@ -365,6 +387,76 @@ function PendingCandidateCard({
               Media notes: {film.media_notes}
             </p>
           ) : null}
+
+          <div className="mt-4 space-y-2 rounded border border-gray-200 p-3" data-testid="discovery-screening">
+            <p className="text-sm font-medium">
+              Scene stills: {sceneStills.length}/2
+              {sceneStills.length < 2 && <span className="ml-2 font-normal text-amber-800">Needs review</span>}
+            </p>
+            <div className="grid max-w-xl grid-cols-2 gap-2">
+              {[0, 1].map((index) => {
+                const url = sceneStills[index];
+                return url ? (
+                  <a key={index} href={url} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={sceneStillPreviewUrl(url)} loading="lazy"
+                      alt={`Scene ${index + 1} from ${film.title}`} className="aspect-video w-full object-cover" />
+                  </a>
+                ) : (
+                  <div key={index} className="grid aspect-video place-items-center bg-gray-50 text-xs text-gray-500">
+                    Scene {index + 1} missing
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-sm text-gray-700">
+              For adults: {screening.for_adults ? "Yes" : "Not tagged"} · Minimum family age:{" "}
+              {screening.family_min_age == null ? "Not set" : `${screening.family_min_age}+`}
+            </p>
+            {film.scene_still_urls !== undefined && (
+              <details className="text-sm">
+                <summary className="cursor-pointer">Edit stills and audience</summary>
+                <fieldset disabled={savingThis} className="mt-2 space-y-2">
+                  {[0, 1].map((index) => (
+                    <label className="block" key={index}>
+                      Scene {index + 1} URL
+                      <input type="url" className="ml-2 w-full max-w-sm border border-gray-300 px-2 py-1"
+                        value={screening.scene_still_urls[index] ?? ""}
+                        onChange={(event) => {
+                          const urls = [...screening.scene_still_urls];
+                          urls[index] = event.target.value;
+                          setScreeningDraft({ ...screening, scene_still_urls: Array.from(urls, (url) => url ?? "") });
+                        }} />
+                    </label>
+                  ))}
+                  {invalidSceneStills && (
+                    <p className="text-red-700">Use distinct HTTPS image URLs, not the poster.</p>
+                  )}
+                  <label className="block">
+                    <input type="checkbox" className="mr-2" checked={screening.for_adults}
+                      onChange={(event) => setScreeningDraft({
+                        ...screening,
+                        for_adults: event.target.checked,
+                        family_min_age: event.target.checked ? null : screening.family_min_age,
+                      })} />
+                    For adults
+                  </label>
+                  <label className="block">
+                    Minimum family age
+                    <select className="ml-2 border border-gray-300 px-2 py-1"
+                      disabled={screening.for_adults} value={screening.family_min_age ?? ""}
+                      onChange={(event) => setScreeningDraft({
+                        ...screening, family_min_age: event.target.value ? Number(event.target.value) : null,
+                      })}>
+                      <option value="">Not set</option>
+                      {FAMILY_MIN_AGES.map((age) => <option key={age} value={age}>{age}+</option>)}
+                    </select>
+                  </label>
+                  <p className="text-xs text-gray-600">Use clean scene images from press materials or TMDB. Edits are saved on approval.</p>
+                </fieldset>
+              </details>
+            )}
+          </div>
 
           <div className="mt-4 space-y-2" data-testid="discovery-content">
             <p className="text-sm text-gray-800" data-testid="discovery-synopsis">
@@ -623,7 +715,7 @@ export function FilmDiscoveryReviewDashboard({
       : film.trailer_url ?? "";
   }
 
-  async function submit(id: string, action: "approve" | "reject") {
+  async function submit(id: string, action: "approve" | "reject", screening?: ScreeningDraft) {
     setError(null);
     setPendingId(id);
     try {
@@ -634,6 +726,7 @@ export function FilmDiscoveryReviewDashboard({
           id,
           action,
           reject_reason: action === "reject" ? rejectDrafts[id] ?? null : null,
+          screening,
         }),
       });
       const body = await response.json().catch(() => ({}));
@@ -692,7 +785,7 @@ export function FilmDiscoveryReviewDashboard({
       id: DISCOVERY_PENDING_REVIEW_BUCKET.looksGood,
       label: "Looks good",
       description:
-        "Poster, trailer, media complete, content ready, and all three tag axes plus festival assessment are filled.",
+        "Poster, two scene stills, trailer, content, tag axes, and festival assessment are filled.",
       films: looksGood,
       testId: "discovery-pending-looks-good",
     },
@@ -700,7 +793,7 @@ export function FilmDiscoveryReviewDashboard({
       id: DISCOVERY_PENDING_REVIEW_BUCKET.needsAttention,
       label: "Needs a careful look",
       description:
-        "Missing poster, incomplete media/content, or incomplete tag axes / festival assessment (trailer present).",
+        "Missing poster or scene stills, incomplete media/content, or incomplete tag axes / festival assessment (trailer present).",
       films: needsAttention,
       testId: "discovery-pending-needs-attention",
     },
@@ -740,7 +833,7 @@ export function FilmDiscoveryReviewDashboard({
               rejectDraft={rejectDrafts[film.id] ?? ""}
               trailerDraft={trailerDraftFor(film)}
               activeTrailerId={activeTrailerId}
-              onApprove={() => submit(film.id, "approve")}
+              onApprove={(screening) => submit(film.id, "approve", screening)}
               onReject={() => submit(film.id, "reject")}
               onRejectReasonChange={(value) =>
                 setRejectDrafts((prev) => ({ ...prev, [film.id]: value }))

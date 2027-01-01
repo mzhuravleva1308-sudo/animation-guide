@@ -19,7 +19,7 @@ import {
 } from "@/lib/vibe-search.mjs";
 import { normalizeVibeQueryToEnglish } from "@/lib/normalize-vibe-query.mjs";
 import { VIBE_HIDDEN_LIST_TYPE } from "@/lib/vibe-hidden.mjs";
-import { SEARCH_FILM_SELECT_FIELDS_WITH_WATCH } from "@/lib/films-select-fields.mjs";
+import { SEARCH_FILM_SELECT_FIELDS_WITH_WATCH, selectWithFilmSceneStills } from "@/lib/films-select-fields.mjs";
 import type { Film } from "@/types/film";
 
 export const runtime = "nodejs";
@@ -37,14 +37,14 @@ async function loadVisibleAnimationFilms(
   const pageSize = 500;
 
   for (let from = 0; ; from += pageSize) {
-    const { data, error } = await applyPublicCatalogMediaTypeFilter(
+    const { data, error } = await selectWithFilmSceneStills(FILM_SELECT, (fields) =>
+      applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        admin.from("films").select(FILM_SELECT)
+        admin.from("films").select(fields)
       ),
       MEDIA_TYPE.animation
-    )
-      .order("title")
-      .range(from, from + pageSize - 1);
+      ).order("title").range(from, from + pageSize - 1)
+    );
 
     if (error) throw error;
     if (!data?.length) break;

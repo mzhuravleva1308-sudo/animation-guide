@@ -29,6 +29,7 @@ const DEFAULT_MIGRATION_FILES = [
   "supabase/migrations/20261028_film_discovery_candidates_review_flags.sql",
   "supabase/migrations/20261102_films_watch_availability.sql",
   "supabase/migrations/20261122_film_rating_details_enqueue_score_rebuild.sql",
+  "supabase/migrations/20261208_films_family_min_age.sql",
   "supabase/migrations/20261225_guest_onboarding_score_jobs.sql",
   "supabase/migrations/20261226_guest_onboarding_email_bind.sql",
   "supabase/migrations/20261228_profile_score_worker_skip_idle.sql",
@@ -36,6 +37,7 @@ const DEFAULT_MIGRATION_FILES = [
   "supabase/migrations/20261228_restrict_films_anon_select.sql",
   "supabase/migrations/20261228_public_content_cache_invalidation.sql",
   "supabase/migrations/20261231_seed_for_adults_quick_filter.sql",
+  "supabase/migrations/20270101_film_scene_stills_and_discovery_age.sql",
 ];
 
 function parseArgs(argv) {

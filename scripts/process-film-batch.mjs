@@ -22,6 +22,9 @@ import {
   loadWatchAvailabilityFromTmdb,
 } from "../lib/tmdb-watch-providers.mjs";
 import { buildFilmCountryWriteFields } from "../lib/film-production-countries.mjs";
+import { fillImportScreeningFields } from "../lib/enrich-film-import-screening.mjs";
+import { normalizeFilmSceneStillUrls } from "../lib/film-scene-stills.mjs";
+import { normalizeImportFamilyMinAge } from "../lib/film-import-review-fields.mjs";
 import { validateFile } from "./validate-film-import-batch.mjs";
 
 /** Lazy so unit tests can import this file without SERVICE_ROLE_KEY. */
@@ -49,7 +52,7 @@ const EMBEDDING_DIMENSIONS =
     ? configuredEmbeddingDimensions
     : null;
 const FILM_SELECT =
-  "id,title,year,synopsis,the_mood,technique,material_fact,moods,aesthetic_tags,visual_world_tags,storytelling_tags,media_type,image_url,poster_url,external_image_url,trailer_url,catalog_visible,tmdb_id,watch_availability";
+  "id,title,year,synopsis,the_mood,technique,material_fact,moods,aesthetic_tags,visual_world_tags,storytelling_tags,media_type,image_url,poster_url,external_image_url,trailer_url,catalog_visible,tmdb_id,watch_availability,scene_still_urls,family_min_age,quick_filters";
 const IMMUTABLE_FIELDS = [
   "synopsis",
   "the_mood",
@@ -549,6 +552,17 @@ function buildFilmInsertPayload(film) {
     quick_filters: film.quick_filters ?? [],
     catalog_visible: resolveCatalogVisibleForImport(film),
   };
+  if (film.scene_still_urls !== undefined) {
+    payload.scene_still_urls = normalizeFilmSceneStillUrls(film.scene_still_urls, [
+      film.image_url, film.external_image_url,
+    ]);
+  }
+  if (film.family_min_age !== undefined) {
+    payload.family_min_age = normalizeImportFamilyMinAge(film.family_min_age, payload.quick_filters);
+    if (payload.family_min_age != null) {
+      payload.quick_filters = [...new Set([...payload.quick_filters, "family-friendly"])];
+    }
+  }
 
   // Preserve-first optional fields from discovery (or manual) import payload.
   // Never set poster_url here — cache-posters must write the Storage URL.
@@ -606,6 +620,9 @@ function buildPipelineChecklistPatch(film, state, input) {
       nonEmpty(film?.image_url) || nonEmpty(film?.external_image_url)
     ),
     poster_cached_storage: Boolean(state?.image),
+    scene_stills: `${film?.scene_still_urls?.length ?? 0}/2`,
+    for_adults: film?.quick_filters?.includes("for-adults") ? "yes" : "not tagged",
+    family_min_age: film?.family_min_age == null ? "not set" : `${film.family_min_age}+`,
     trailer: trailerPreserved
       ? "preserved"
       : state?.video
@@ -868,8 +885,15 @@ async function fillMissingWatchAvailability(supabase, films) {
   );
 }
 
-async function importOneFilm(supabase, item) {
-  const filmPayload = await attachWatchAvailabilityToPayload(item.filmPayload);
+async function importOneFilm(supabase, item, { skipMedia = false } = {}) {
+  // Discovery fields were already shown to the reviewer; keep explicit empty values.
+  const enrichScreening = !skipMedia && (
+    item.input.origin !== "discovery_release" || item.filmPayload.scene_still_urls === undefined
+  );
+  const screeningPayload = enrichScreening
+    ? await fillImportScreeningFields(item.filmPayload)
+    : item.filmPayload;
+  const filmPayload = await attachWatchAvailabilityToPayload(screeningPayload);
   const { data: film, error: filmError } = await supabase
     .from("films")
     .insert(filmPayload)
@@ -1012,7 +1036,7 @@ export async function processFilmImportBatch({
 
     let createdFilmId = null;
     try {
-      createdFilmId = await importOneFilm(supabase, entry.item);
+      createdFilmId = await importOneFilm(supabase, entry.item, { skipMedia: options.skipMedia });
       console.log(`[imported] ${title} — ${createdFilmId}`);
       try {
         const festivalSync = await syncDiscoveryFestivalsByCandidateId(

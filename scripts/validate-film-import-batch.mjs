@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
+import { normalizeFilmSceneStillUrls } from "../lib/film-scene-stills.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCHEMA_PATH = path.join(
@@ -105,6 +106,22 @@ function duplicateErrors(data) {
             "primary_country must be one of countries, or null when uncertain",
         });
       }
+    }
+
+    if (film.family_min_age != null && Array.isArray(film.quick_filters) &&
+      film.quick_filters.includes("for-adults")) {
+      errors.push({
+        instancePath: `/films/${filmIndex}/family_min_age`,
+        message: "child age guidance does not apply to a film tagged for-adults",
+      });
+    }
+    if (Array.isArray(film.scene_still_urls) &&
+      normalizeFilmSceneStillUrls(film.scene_still_urls, [film.image_url, film.external_image_url])
+        .length !== film.scene_still_urls.length) {
+      errors.push({
+        instancePath: `/films/${filmIndex}/scene_still_urls`,
+        message: "provide up to two distinct HTTPS scene images, not the poster",
+      });
     }
 
     const recognitionKeys = new Map();

@@ -17,6 +17,7 @@ import {
   SEARCH_FILM_SELECT_FIELDS_WITH_WATCH,
   SEARCH_FILM_SELECT_FIELDS_WITHOUT_WATCH,
   isMissingWatchAvailabilityColumnError,
+  selectWithFilmSceneStills,
 } from "@/lib/films-select-fields.mjs";
 import type { Film } from "@/types/film";
 
@@ -34,19 +35,17 @@ export async function GET(request: Request) {
       });
     }
 
-    let { data, error } = await applyPublicCatalogMediaTypeFilter(
+    const load = (select: string) => selectWithFilmSceneStills(select, (fields) =>
+      applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
-        getAdminSupabase().from("films").select(SEARCH_FILM_SELECT_FIELDS_WITH_WATCH)
+        getAdminSupabase().from("films").select(fields)
       ),
       MEDIA_TYPE.animation
-    ).order("title");
+      ).order("title")
+    );
+    let { data, error } = await load(SEARCH_FILM_SELECT_FIELDS_WITH_WATCH);
     if (error && isMissingWatchAvailabilityColumnError(error.message)) {
-      ({ data, error } = await applyPublicCatalogMediaTypeFilter(
-        applyPublicCatalogVisibilityFilter(
-          getAdminSupabase().from("films").select(SEARCH_FILM_SELECT_FIELDS_WITHOUT_WATCH)
-        ),
-        MEDIA_TYPE.animation
-      ).order("title"));
+      ({ data, error } = await load(SEARCH_FILM_SELECT_FIELDS_WITHOUT_WATCH));
     }
 
     if (error) {

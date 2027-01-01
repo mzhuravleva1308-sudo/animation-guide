@@ -9,6 +9,7 @@ import {
   PUBLIC_CATALOG_FILM_FIELDS_LEGACY_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH,
   PUBLIC_CATALOG_FILM_FIELDS_WITHOUT_WATCH,
+  selectWithFilmSceneStills,
   isMissingFamilyMinAgeColumnError,
   isMissingProductionCountriesColumnError,
   isMissingWatchAvailabilityColumnError,
@@ -190,13 +191,15 @@ async function loadGuideFilmsByTitles(titles: string[]): Promise<{
     return { films: [], loadError: null };
   }
 
-  let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
-  let result = await applyPublicCatalogMediaTypeFilter(
-    applyPublicCatalogVisibilityFilter(
-      getAdminSupabase().from("films").select(select).in("title", titles)
-    ),
-    MEDIA_TYPE.animation
+  const load = (select: string) => selectWithFilmSceneStills(select, (fields) =>
+    applyPublicCatalogMediaTypeFilter(
+      applyPublicCatalogVisibilityFilter(
+        getAdminSupabase().from("films").select(fields).in("title", titles)
+      ),
+      MEDIA_TYPE.animation
+    )
   );
+  let result = await load(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
 
   if (
     result.error &&
@@ -204,13 +207,7 @@ async function loadGuideFilmsByTitles(titles: string[]): Promise<{
       isMissingProductionCountriesColumnError(result.error.message) ||
       isMissingFamilyMinAgeColumnError(result.error.message))
   ) {
-    select = guideFilmSelectForError(result.error.message);
-    result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(
-        getAdminSupabase().from("films").select(select).in("title", titles)
-      ),
-      MEDIA_TYPE.animation
-    );
+    result = await load(guideFilmSelectForError(result.error.message));
   }
 
   return finalizeGuideFilmRows(result);
@@ -231,17 +228,18 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   );
 
   if (quickFilters.length > 0) {
-    const loadTagged = (select: string) =>
+    const loadTagged = (select: string) => selectWithFilmSceneStills(select, (fields) =>
       applyPublicCatalogMediaTypeFilter(
         applyPublicCatalogVisibilityFilter(
           getAdminSupabase()
             .from("films")
-            .select(select)
+            .select(fields)
             .overlaps("quick_filters", quickFilters)
             .limit(1000)
         ),
         MEDIA_TYPE.animation
-      );
+      )
+    );
 
     let result = await loadTagged(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
     if (
@@ -267,17 +265,19 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   }
 
   if (familyMinAges.length > 0) {
-    let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
-    let result = await applyPublicCatalogMediaTypeFilter(
+    const loadAges = (select: string) => selectWithFilmSceneStills(select, (fields) =>
+      applyPublicCatalogMediaTypeFilter(
       applyPublicCatalogVisibilityFilter(
         getAdminSupabase()
           .from("films")
-          .select(select)
+          .select(fields)
           .in("family_min_age", familyMinAges)
           .limit(1000)
       ),
       MEDIA_TYPE.animation
+      )
     );
+    let result = await loadAges(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
 
     if (
       result.error &&
@@ -288,17 +288,7 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
       if (isMissingFamilyMinAgeColumnError(result.error.message)) {
         return { films: [], loadError: null };
       }
-      select = guideFilmSelectForError(result.error.message);
-      result = await applyPublicCatalogMediaTypeFilter(
-        applyPublicCatalogVisibilityFilter(
-          getAdminSupabase()
-            .from("films")
-            .select(select)
-            .in("family_min_age", familyMinAges)
-            .limit(1000)
-        ),
-        MEDIA_TYPE.animation
-      );
+      result = await loadAges(guideFilmSelectForError(result.error.message));
     }
 
     const loaded = await finalizeGuideFilmRows(result);
@@ -318,23 +308,17 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
     return { films: [], loadError: null };
   }
 
-  let select = PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH;
-  let result = await applyPublicCatalogMediaTypeFilter(
-    applyPublicCatalogVisibilityFilter(
-      productionCountries.length > 0
-        ? getAdminSupabase()
-            .from("films")
-            .select(select)
-            .in("primary_country", productionCountries)
-            .limit(1000)
-        : getAdminSupabase()
-            .from("films")
-            .select(select)
-            .or(legacyOrFilter as string)
-            .limit(1000)
-    ),
-    MEDIA_TYPE.animation
-  );
+  const loadCountries = (select: string, usePrimary: boolean) =>
+    selectWithFilmSceneStills(select, (fields) => {
+      const query = getAdminSupabase().from("films").select(fields).limit(1000);
+      return applyPublicCatalogMediaTypeFilter(
+        applyPublicCatalogVisibilityFilter(usePrimary
+          ? query.in("primary_country", productionCountries)
+          : query.or(legacyOrFilter as string)),
+        MEDIA_TYPE.animation
+      );
+    });
+  let result = await loadCountries(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH, productionCountries.length > 0);
 
   if (
     result.error &&
@@ -345,7 +329,6 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
     const missingProduction = isMissingProductionCountriesColumnError(
       result.error.message
     );
-    select = guideFilmSelectForError(result.error.message);
     if (missingProduction && !legacyOrFilter) {
       if (
         process.env.ALLOW_LOCAL_STACK_ENV === "1" &&
@@ -355,27 +338,9 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
       }
       return { films: [], loadError: result.error.message };
     }
-    result = await applyPublicCatalogMediaTypeFilter(
-      applyPublicCatalogVisibilityFilter(
-        missingProduction
-          ? getAdminSupabase()
-              .from("films")
-              .select(select)
-              .or(legacyOrFilter as string)
-              .limit(1000)
-          : productionCountries.length > 0
-            ? getAdminSupabase()
-                .from("films")
-                .select(select)
-                .in("primary_country", productionCountries)
-                .limit(1000)
-            : getAdminSupabase()
-                .from("films")
-                .select(select)
-                .or(legacyOrFilter as string)
-                .limit(1000)
-      ),
-      MEDIA_TYPE.animation
+    result = await loadCountries(
+      guideFilmSelectForError(result.error.message),
+      !missingProduction && productionCountries.length > 0
     );
   }
 

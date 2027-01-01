@@ -140,7 +140,7 @@ async function main() {
           {
             role: "system",
             content:
-              "You assign only sci-fi / sarcasm / family-friendly / cultures / connection / distance quick_filters using the existing Resonale catalog contract. Return JSON only.",
+              "Assign Resonale quick_filters using the provided rules, including for-adults only when supported by intended-audience evidence. Return JSON only.",
           },
           { role: "user", content: buildPrompt(row) },
         ],

@@ -23,6 +23,7 @@ import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
 import { applyAppEnv } from "./load-app-env.mjs";
 import { normalizeFilmString } from "../lib/film-duplicate-check.mjs";
+import { collectTmdbFilmSceneStills } from "../lib/tmdb-film-scene-stills.mjs";
 import {
   DISCOVERY_CONTENT_STATUS,
   DISCOVERY_MEDIA_STATUS,
@@ -305,6 +306,7 @@ async function main() {
               moods: content.moods,
               aesthetic_tags: content.aesthetic_tags,
               quick_filters: content.quick_filters,
+              family_min_age: content.family_min_age,
               content_status: content.content_status,
               content_note: content.content_note,
               content_revision_count: content.content_revision_count ?? 0,
@@ -336,6 +338,7 @@ async function main() {
         afterContent.media_status !== DISCOVERY_MEDIA_STATUS.complete;
       if (needsMedia) {
         const media = await curateDiscoveryMedia(afterContent, {
+          collectSceneStills: collectTmdbFilmSceneStills,
           tmdbApiKey,
           youtubeApiKey,
         });
