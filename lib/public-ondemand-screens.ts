@@ -40,6 +40,7 @@ const PUBLIC_SCREEN_LOADERS: Record<string, () => Promise<PublicScreenModule>> =
   "/guides/gints-zilbalodis-movies": () => import("@/app/guides/gints-zilbalodis-movies/screen"),
   "/guides/how-to-find-animation-youll-love": () => import("@/app/guides/how-to-find-animation-youll-love/screen"),
   "/guides/indie-animated-movies-beyond-studios": () => import("@/app/guides/indie-animated-movies-beyond-studios/screen"),
+  "/guides/korean-animated-movies": () => import("@/app/guides/korean-animated-movies/screen"),
   "/guides/michael-dudok-de-wit-movies": () => import("@/app/guides/michael-dudok-de-wit-movies/screen"),
   "/guides/nick-park-movies": () => import("@/app/guides/nick-park-movies/screen"),
   "/guides/sad-animated-movies": () => import("@/app/guides/sad-animated-movies/screen"),
