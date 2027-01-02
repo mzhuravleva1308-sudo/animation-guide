@@ -46,6 +46,7 @@ import {
   filterCatalogFilterGuideGroups,
   isCatalogFilterGuide,
   listAvailableCatalogFilterGuideQuickFilters,
+  listCatalogFilterGuideCandidateQuickFilters,
   shouldShowCatalogFilterGuideQuickFilters,
 } from "@/lib/guides/catalog-filter-guide.mjs";
 import { GUIDES_INDEX_PATH } from "@/lib/guides/public-guide-links.mjs";
@@ -191,9 +192,10 @@ export default function GuidePageClient({
     () =>
       listAvailableCatalogFilterGuideQuickFilters(
         guideCatalogFilms,
-        awardWinningFilmIdSet
+        awardWinningFilmIdSet,
+        listCatalogFilterGuideCandidateQuickFilters(content)
       ) as QuickFilterOption[],
-    [guideCatalogFilms, awardWinningFilmIdSet]
+    [guideCatalogFilms, awardWinningFilmIdSet, content]
   );
   const availableAwardFestivals = useMemo(
     () =>
