@@ -22,12 +22,16 @@ import {
   buildCatalogProductionCountriesFilter,
   buildCatalogQuickFiltersFilter,
   buildCatalogTechniquesFilter,
+  buildCatalogYearsFilter,
+  filmHasWhereToWatch,
+  filmMatchesCatalogFilterYears,
   filmMatchesCatalogFilterCountries,
   filmMatchesCatalogFilterFamilyMinAges,
   filmMatchesCatalogFilterQuickFilters,
   filmMatchesCatalogFilterTechniques,
   isCatalogFilterGuide,
   resolveCatalogFilterGuide,
+  sortCatalogFilterFilms,
 } from "@/lib/guides/catalog-filter-guide.mjs";
 import {
   listGuideFilmTitles,
@@ -66,6 +70,8 @@ type GuidePageContent = {
     familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
     quickFilters?: string[];
     techniques?: string[];
+    awardWinners?: boolean;
+    years?: number[];
     includeWithoutWatch?: boolean;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
@@ -232,6 +238,67 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
     guide.catalogFilter?.techniques
   );
   const techniqueOrFilter = buildTechniqueOrFilter(techniques);
+  const awardWinners = guide.catalogFilter?.awardWinners === true;
+  const catalogYears = buildCatalogYearsFilter(guide.catalogFilter?.years);
+
+  if (awardWinners) {
+    const awardIds = await loadAwardWinningFilmIds();
+    if (awardIds.length === 0) {
+      return { films: [], loadError: null };
+    }
+
+    const loadByIds = (select: string) =>
+      selectWithFilmSceneStills(select, (fields) =>
+        applyPublicCatalogMediaTypeFilter(
+          applyPublicCatalogVisibilityFilter(
+            getAdminSupabase()
+              .from("films")
+              .select(fields)
+              .in("id", awardIds)
+              .limit(1000)
+          ),
+          MEDIA_TYPE.animation
+        )
+      );
+
+    let result = await loadByIds(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
+    if (
+      result.error &&
+      (isMissingWatchAvailabilityColumnError(result.error.message) ||
+        isMissingFamilyMinAgeColumnError(result.error.message) ||
+        isMissingProductionCountriesColumnError(result.error.message))
+    ) {
+      result = await loadByIds(guideFilmSelectForError(result.error.message));
+    }
+
+    const loaded = await finalizeGuideFilmRows(result);
+    if (loaded.loadError) {
+      return loaded;
+    }
+
+    const includeWithoutWatch =
+      guide.catalogFilter?.includeWithoutWatch === true;
+    const matched = sortCatalogFilterFilms(
+      loaded.films.filter((film) => {
+        if (!film.id || !awardIds.includes(film.id)) {
+          return false;
+        }
+        if (!filmMatchesCatalogFilterYears(film, catalogYears)) {
+          return false;
+        }
+        if (!includeWithoutWatch && !filmHasWhereToWatch(film)) {
+          return false;
+        }
+        return true;
+      }),
+      guide.catalogFilter?.sort
+    );
+
+    return {
+      films: matched,
+      loadError: null,
+    };
+  }
 
   if (techniqueOrFilter) {
     const loadTechniques = (select: string) => selectWithFilmSceneStills(select, (fields) =>

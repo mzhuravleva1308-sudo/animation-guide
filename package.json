@@ -55,6 +55,8 @@
     "cache-posters": "node scripts/cache-posters.mjs",
     "cache-scene-stills": "node scripts/cache-scene-stills.mjs",
     "migrate-legacy-catalog-stills": "node scripts/cache-scene-stills.mjs --all",
+    "audit-scene-stills-storage": "node scripts/audit-scene-stills-storage.mjs",
+    "measure-first-card-stills": "node scripts/measure-first-card-stills-load.mjs",
     "analyze:films": "node scripts/analyze-film-catalog.mjs",
     "sync:local-from-hosted": "node scripts/sync-hosted-catalog-to-local.mjs",
     "sync:local-festival-claims": "node scripts/ensure-local-festival-schema.mjs && node scripts/sync-hosted-catalog-to-local.mjs --claims-only",

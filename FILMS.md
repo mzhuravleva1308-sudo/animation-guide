@@ -18,6 +18,7 @@ Candidate films for scheduled import live in Supabase `film_import_queue`. See [
 - Apply `20270101_film_scene_stills_and_discovery_age.sql` and `20270103_film_scene_stills_storage.sql` before running the updated import or discovery writers.
 - **Scene still URLs vs cache:** `scene_still_urls` keeps source URLs (TMDB, press). `scene_still_cached` stores Supabase Storage thumb + full pairs (`film-scene-stills` bucket). Catalog cards read cached URLs first; legacy `public/catalog/stills` is fallback only until migrated.
 - Cache after import: `npm run cache-scene-stills` (also runs from `after-films` and `process-film-batch` media stage — failures are logged and do not block ranking readiness). One-time legacy upload: `APP_ENV=hosted npm run migrate-legacy-catalog-stills`.
+- Pre-flight: `npm run audit-scene-stills-storage` (size estimate); `APP_ENV=hosted npm run measure-first-card-stills` before/after migration (`reports/first-card-stills-before-storage.json` is the legacy baseline). Catalog attach resolves **per slot**: cached (matching `source`) → legacy file → remote preview. Re-runs skip unchanged `scene_still_cached` rows (no `public_content_revision` bump).
 
 ## Adding new films
 

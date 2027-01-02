@@ -17,6 +17,8 @@ import {
   listSceneStillCacheSources,
   mergeSceneStillCache,
   normalizeSceneStillCached,
+  cachedSceneStillMatchesSource,
+  sceneStillCacheEntriesEqual,
 } from "../lib/film-scene-stills-cache.mjs";
 import { sceneStillSourceKey } from "../lib/film-scene-stills.mjs";
 import {
@@ -161,7 +163,7 @@ async function cacheFilmStills(film) {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       slotErrors.push(`slot ${slot}: ${message}`);
-      if (existing) {
+      if (existing && cachedSceneStillMatchesSource(existing, source)) {
         fresh.push(existing);
       }
     }
@@ -172,6 +174,10 @@ async function cacheFilmStills(film) {
   }
 
   const merged = mergeSceneStillCache(previous, fresh, sourceUrls);
+  if (sceneStillCacheEntriesEqual(previous, merged)) {
+    return { unchanged: true, cached: merged.length, slotErrors };
+  }
+
   const { error: updateError } = await supabase
     .from("films")
     .update({ scene_still_cached: merged })
@@ -209,8 +215,11 @@ async function main() {
   for (const film of toCache) {
     try {
       const result = await cacheFilmStills(film);
-      if (result.skipped) {
+      if (result.skipped || result.unchanged) {
         skipped += 1;
+        if (result.unchanged) {
+          console.log(`Unchanged: ${film.title}`);
+        }
         continue;
       }
       if (result.failed) {

@@ -90,6 +90,8 @@ type GuidePageContent = {
     countries?: string[];
     familyMinAges?: number[];
     quickFilters?: string[];
+    awardWinners?: boolean;
+    years?: number[];
     includeWithoutWatch?: boolean;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
