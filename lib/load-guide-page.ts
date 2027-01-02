@@ -15,14 +15,17 @@ import {
   isMissingWatchAvailabilityColumnError,
   resolvePublicCatalogFilmSelect,
 } from "@/lib/films-select-fields.mjs";
+import { buildTechniqueOrFilter } from "@/lib/animation-technique-filters.mjs";
 import {
   buildCatalogCountryOrFilter,
   buildCatalogFamilyMinAgesFilter,
   buildCatalogProductionCountriesFilter,
   buildCatalogQuickFiltersFilter,
+  buildCatalogTechniquesFilter,
   filmMatchesCatalogFilterCountries,
   filmMatchesCatalogFilterFamilyMinAges,
   filmMatchesCatalogFilterQuickFilters,
+  filmMatchesCatalogFilterTechniques,
   isCatalogFilterGuide,
   resolveCatalogFilterGuide,
 } from "@/lib/guides/catalog-filter-guide.mjs";
@@ -43,6 +46,7 @@ import {
   applyPublicCatalogMediaTypeFilter,
   applyPublicCatalogVisibilityFilter,
 } from "@/lib/public-catalog-films.mjs";
+import { supabase } from "@/lib/supabase";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import type { FestivalBadge } from "@/types/festival-badge";
 import type { Film } from "@/types/film";
@@ -61,6 +65,7 @@ type GuidePageContent = {
     countries?: string[];
     familyMinAges?: Array<3 | 5 | 7 | 9 | 12 | number>;
     quickFilters?: string[];
+    techniques?: string[];
     includeWithoutWatch?: boolean;
     sort?: "year-desc" | "year-asc" | "title";
     groupHeading?: string;
@@ -169,10 +174,7 @@ async function finalizeGuideFilmRows(
   }
 
   const normalized = normalizeFilms((result.data as Film[] | null) ?? []);
-  const withBadges = await attachPublicFestivalBadges(
-    getAdminSupabase(),
-    normalized
-  );
+  const withBadges = await attachPublicFestivalBadges(supabase, normalized);
   return {
     films: withBadges.map(compactGuideFilmForClient),
     loadError: null,
@@ -226,6 +228,47 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
   const quickFilters = buildCatalogQuickFiltersFilter(
     guide.catalogFilter?.quickFilters
   );
+  const techniques = buildCatalogTechniquesFilter(
+    guide.catalogFilter?.techniques
+  );
+  const techniqueOrFilter = buildTechniqueOrFilter(techniques);
+
+  if (techniqueOrFilter) {
+    const loadTechniques = (select: string) => selectWithFilmSceneStills(select, (fields) =>
+      applyPublicCatalogMediaTypeFilter(
+        applyPublicCatalogVisibilityFilter(
+          getAdminSupabase()
+            .from("films")
+            .select(fields)
+            .or(techniqueOrFilter)
+            .limit(1000)
+        ),
+        MEDIA_TYPE.animation
+      )
+    );
+
+    let result = await loadTechniques(PUBLIC_CATALOG_FILM_FIELDS_WITH_WATCH);
+    if (
+      result.error &&
+      (isMissingWatchAvailabilityColumnError(result.error.message) ||
+        isMissingFamilyMinAgeColumnError(result.error.message) ||
+        isMissingProductionCountriesColumnError(result.error.message))
+    ) {
+      result = await loadTechniques(guideFilmSelectForError(result.error.message));
+    }
+
+    const loaded = await finalizeGuideFilmRows(result);
+    if (loaded.loadError) {
+      return loaded;
+    }
+
+    return {
+      films: loaded.films.filter((film) =>
+        filmMatchesCatalogFilterTechniques(film, techniques)
+      ),
+      loadError: null,
+    };
+  }
 
   if (quickFilters.length > 0) {
     const loadTagged = (select: string) => selectWithFilmSceneStills(select, (fields) =>
@@ -358,7 +401,7 @@ async function loadGuideFilmsByCatalogFilter(guide: GuidePageContent): Promise<{
 }
 
 async function loadAwardWinningFilmIds(): Promise<string[]> {
-  const { data, error } = await getAdminSupabase()
+  const { data, error } = await supabase
     .from("film_festival_recognitions")
     .select("film_id")
     .eq("import_source", "manual_verified_major_awards_v1")
@@ -385,6 +428,7 @@ const EMPTY_GUIDE_VIEWER_STATE = {
   initialRatingUpdatedAtMs: {} as Record<string, number>,
   initialSavedAtMs: {} as Record<string, number>,
 };
+
 async function loadGuideViewerState(profileId: string | null): Promise<{
   initialFilmRatings: Record<string, number>;
   initialSavedFilmIds: string[];
@@ -457,6 +501,7 @@ async function loadGuideViewerState(profileId: string | null): Promise<{
     return EMPTY_GUIDE_VIEWER_STATE;
   }
 }
+
 async function loadGuidePageUncached(guide: GuidePageContent) {
   const filterGuide = isCatalogFilterGuide(guide);
   const titles = filterGuide ? [] : guideTitlesToLoad(guide);
@@ -537,14 +582,12 @@ async function loadGuidePageUncached(guide: GuidePageContent) {
  */
 export const loadGuidePage = cache(
   async (guide: GuidePageContent, options?: { viewer?: boolean }) => {
-  const slug = String(guide.slug ?? "").trim() || "unknown";
-    // Include editorial content in the cache arguments: the resolved groups
-    // contain prose and can otherwise outlive a deploy that edits the guide.
-  const load = unstable_cache(
+    const slug = String(guide.slug ?? "").trim() || "unknown";
+    const load = unstable_cache(
       loadGuidePageUncached,
-      ["public-guide-page", slug, "guest-html-v1"],
-    publicContentCacheOptions()
-  );
+      ["public-guide-page", slug, "guest-html-v16"],
+      publicContentCacheOptions()
+    );
     const page = await load(guide);
     if (!options?.viewer) {
       return page;

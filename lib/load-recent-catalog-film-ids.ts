@@ -67,14 +67,10 @@ async function loadRecentCatalogFilmIdsUncached(): Promise<string[]> {
   return [...mergeRecentCatalogFilmIds(fromBatches, fromCreatedAt)];
 }
 
-function recentCatalogFilmIdsWindowDay(nowMs = Date.now()) {
-  return new Date(nowMs).toISOString().slice(0, 10);
-}
-
-function getCachedRecentCatalogFilmIdsLoader(windowDay: string) {
+function getCachedRecentCatalogFilmIdsLoader() {
   return unstable_cache(
     loadRecentCatalogFilmIdsUncached,
-    ["recent-catalog-film-ids", "visible-or-go-live-30d-v1", windowDay],
+    ["recent-catalog-film-ids", "visible-or-go-live-30d-v1"],
     publicContentCacheOptions()
   );
 }
@@ -85,9 +81,7 @@ function getCachedRecentCatalogFilmIdsLoader(windowDay: string) {
  */
 export async function loadRecentCatalogFilmIds(): Promise<Set<string>> {
   try {
-    const ids = await getCachedRecentCatalogFilmIdsLoader(
-      recentCatalogFilmIdsWindowDay()
-    )();
+    const ids = await getCachedRecentCatalogFilmIdsLoader()();
     return new Set(ids);
   } catch (error) {
     console.error("[catalog] recent film ids cache load failed", error);

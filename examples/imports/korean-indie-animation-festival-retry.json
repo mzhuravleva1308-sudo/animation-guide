@@ -1,0 +1,337 @@
+{
+  "batch_name": "korean-indie-animation-festival-retry",
+  "films": [
+    {
+      "title": "The House",
+      "original_title": "집",
+      "year": 2010,
+      "runtime_minutes": 82,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Ban Joo-young",
+        "Lee Hyun-jin",
+        "Lee Jae-ho",
+        "Park Eun-young",
+        "Park Mi-sun"
+      ],
+      "synopsis": "The Korean Academy of Film Arts has produced an animation for 3 consecutive years through a collaborative project. Considering the severe reality of Korean animation in that it lacks an industrial infrastructure, \"The House\" demonstrates the possibilities of Korean animation and the efficiency of collective production. While comparing apartments in the downtown core to the shabby environment of a marginalized district, \"The House\" portrays the collapse of the spirits dwelling at the house. As such the adventure of Ga-young and the spirits in the house becomes a criticism of modern society: enlightenment via animation. Although this animation may not have the most delicate or original style, the 5 animators that worked on this film unleashed their imaginations, ultimately showcasing the power of a collective process and a pleasure of the collective imagination.",
+      "the_mood": "Haunted domestic unease — KAFA anthology horror in creaking rooms.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [
+        {
+          "festival_name": "Annecy International Animation Film Festival",
+          "festival_year": 2010,
+          "section": "Feature Films Official Competition",
+          "recognition_type": "selection",
+          "award_name": null,
+          "award_result": null,
+          "award_level": null,
+          "source_url": "https://www.annecyfestival.com/"
+        }
+      ],
+      "image_url": "https://image.tmdb.org/t/p/w500/m4WAQPh9wuIWZwYJQbtEbrTTJ6R.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/134569",
+        "imdb": "https://www.imdb.com/title/tt2408288/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "On the White Planet",
+      "original_title": "창백한 얼굴들",
+      "year": 2014,
+      "runtime_minutes": 74,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Hur Bum-wook"
+      ],
+      "synopsis": "In an unknown time when everything is colorless, the world pale and desolate, everybody is born with similarly pale white skin. There is absolutely no sign of color in this world at all. However, one boy is born with yellowish skin. Everybody treats him like some sort of monster, and the boy lives in isolation, in the woods with his mother. The year he turns 16, the boy's depressed mother, unable to bear the seclusion, commits suicide. The boy blames himself for her death and dreams of becoming a normal pale-skinned person.",
+      "the_mood": "Bleached and violent — pale faces, gang hierarchies and snow-buried moral rot.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": null,
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/345464",
+        "imdb": "https://www.imdb.com/title/tt4162986/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "Crimson Whale",
+      "original_title": "화산고래",
+      "year": 2014,
+      "runtime_minutes": 70,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Park Hye-mi"
+      ],
+      "synopsis": "It’s 2070 and our planet is ravaged by earthquakes and volcanic activity. Nowhere on Earth is hit worse than the Korean peninsula. Ha-jin, a sly, savvy orphan, prowls the rubble of a broken, barely functioning Busan wracked by daily tremors. Her petty crimes land her in jail, and from there the clutches of human traffickers — and finally far out to sea, rescued (or rather, kidnapped?) by a ragtag band of pirates seeking the precious crystals at the heart of a volcanic island. To reach their prize, they’ll need to defeat the island’s fearsome guardian, the legendary volcano whale. And to do that, they’ll need Ha-jin’s special talent for summoning whales. But is her rare power a blessing, or a curse?",
+      "the_mood": "Brutal and hallucinatory — whaling blood, addiction and red-stained guilt.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/2vfqxeDBLJZaf4uzVF977Qbg3ZI.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/349137",
+        "imdb": "https://www.imdb.com/title/tt4839348/"
+      },
+      "quick_filters": [
+        "for-adults"
+      ],
+      "catalog_visible": true
+    },
+    {
+      "title": "I'll Just Live in Bando",
+      "original_title": "반도에 살어리랏다",
+      "year": 2017,
+      "runtime_minutes": 85,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Lee Yong-sun"
+      ],
+      "synopsis": "A part-time drama lecturer feels it’s his lucky day when he unexpectedly gets offered an acting gig on the same day that he learns of a faculty post.",
+      "the_mood": "Wry and local — riverside Bando life, aging stubbornness and dry community comedy.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/qJAIV71eMOLPhJ2nf2RxZSfnz4f.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/464902",
+        "imdb": "https://www.imdb.com/title/tt7031862/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "Underdog",
+      "original_title": "언더독",
+      "year": 2018,
+      "runtime_minutes": 100,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Oh Sung-yoon",
+        "Lee Choon-baek"
+      ],
+      "synopsis": "Abandoned by his owners, a feisty and playful dog joins a pack of strays and embarks on a journey filled with fun and life lessons in their pursuit to find a new and loving home.",
+      "the_mood": "Streetwise and heartfelt — stray dogs on the run, pack loyalty and asphalt survival.",
+      "technique": [
+        "2D computer animation",
+        "3D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/vJkv95mYMREE9HtXK5jUqmmUhpG.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/435506",
+        "imdb": "https://www.imdb.com/title/tt7852002/"
+      },
+      "quick_filters": [
+        "family-friendly"
+      ],
+      "catalog_visible": true
+    },
+    {
+      "title": "Princess Aya",
+      "original_title": "프린세스 아야",
+      "year": 2019,
+      "runtime_minutes": 90,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Lee Sung-gang"
+      ],
+      "synopsis": "Princess Aya of the Sabi Kingdom has a curse that transforms her into wild animals. The only thing that can stop the morphing is her mother’s priceless amulet. When her home comes under siege, her father the King creates an alliance with the Kingdom of Vatar by marrying Aya off to Prince Bari. En route to Vatar, her convoy is attacked by a magical beast and Aya’s amulet is stolen. The Princess must try with all her might to both conceal her secret and to find out who wants to stop the union of Kingdoms.",
+      "the_mood": "Ornate fairytale unease — palace intrigue, sisterhood and jeweled 2D pageantry.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/vUPpMjckxLY3J0FDj0G5Ff9pxat.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/629273",
+        "imdb": "https://www.imdb.com/title/tt22769164/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "Mother Land",
+      "original_title": "엄마의 땅: 그리샤와 숲의 주인",
+      "year": 2022,
+      "runtime_minutes": 69,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Park Jae-beom"
+      ],
+      "synopsis": "Krisha is the daughter of the Yates who are the nomad tribe of the tundra. To save her sick mother, she follows the words of Shaman and takes off on her adventure to the end of Northern land to find the red bear she saw in her dreams. In the meanwhile, Captain Vladimir of the federal army and Bazak, the hunter, invades the forest to hunt the red bear. Krisha arrives at the forest where she hears the voice of the red bear.",
+      "the_mood": "Elemental and mournful — forest spirits, maternal land and ecological fairy dread.",
+      "technique": [
+        "3D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/8ozRGY4nWIpWeLEco9wWG0I7gyd.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/1017173",
+        "imdb": "https://www.imdb.com/title/tt26281810/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "The Summer",
+      "original_title": "그 여름",
+      "year": 2023,
+      "runtime_minutes": 60,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Han Ji-won"
+      ],
+      "synopsis": "Life in the countryside is quiet and mundane for bookish Yi-gyeong until an errant ball sends star athlete Su-yi crashing into her life. The connection between the two girls is instantaneous, and simmers until their mutual attraction bubbles up into love.",
+      "the_mood": "Intimate summer hush — fleeting attraction, humid afternoons and quiet emotional restraint.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/a0xNaec0ZhHOClgwfZdVYcEbL5c.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/1117291",
+        "imdb": "https://www.imdb.com/title/tt28077172/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "Your Letter",
+      "original_title": "연의 편지",
+      "year": 2024,
+      "runtime_minutes": 96,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Kim Young-hwan"
+      ],
+      "synopsis": "A bullied girl transfers schools hoping for peace, but her past trauma isolates her-until she discovers a series of secret letters hidden around the school, leading her on a mysterious quest to uncover their sender's true intent.",
+      "the_mood": "Tender mystery — hidden school letters, bullying wounds and shy detective hope.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/lC6PjARz6pq2kDpbnfkefytKf7O.jpg",
+      "source_urls": {
+        "official": "https://www.crunchyroll.com/series/GMTE00380416/your-letter",
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/717787",
+        "imdb": "https://www.imdb.com/title/tt38266673/"
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "The Flower",
+      "original_title": "화곡사",
+      "year": 2026,
+      "runtime_minutes": 71,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Kim Si-jin"
+      ],
+      "synopsis": "Mr. Lee, the director of a crematorium, has spent his entire life working there, seeing the dead off on their final journey. Now, sensing that his own time to depart has come, he returns to the crematorium where he worked for so long, only to find no one particularly glad to see him. In the midst of all this, Lee himself suddenly dies. Astonishingly, no matter how they try to cremate his body, it simply will not burn.",
+      "the_mood": "Handcrafted and solemn — crematorium spirits, clay figures and stubborn human dignity.",
+      "technique": [
+        "stop-motion animation",
+        "puppet animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/khc1RTXTMIXh651ed7rX2NkmsBj.jpg",
+      "source_urls": {
+        "official": null,
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/1640160",
+        "imdb": null
+      },
+      "quick_filters": [],
+      "catalog_visible": true
+    },
+    {
+      "title": "Long Long Night",
+      "original_title": "긴긴밤",
+      "year": 2026,
+      "runtime_minutes": 100,
+      "countries": [
+        "South Korea"
+      ],
+      "primary_country": "South Korea",
+      "directors": [
+        "Youm Kyu-bock"
+      ],
+      "synopsis": "The last rhino of his kind forms an unlikely bond with a penguin born from an abandoned egg. Together, they set out on a heartwarming journey toward the ocean.",
+      "the_mood": "Gentle odyssey — a last rhino and a penguin hatchling crossing night toward the sea.",
+      "technique": [
+        "2D computer animation"
+      ],
+      "festival_recognitions": [],
+      "image_url": "https://image.tmdb.org/t/p/w500/9UT3G7Dxfvd08UVJJ9QkHD7Grv8.jpg",
+      "source_urls": {
+        "official": "https://www.studioeon.com/bbs/board.php?bo_table=project&wr_id=87",
+        "festival": "https://www.koreanfilm.or.kr/",
+        "tmdb": "https://www.themoviedb.org/movie/1619996",
+        "imdb": "https://www.imdb.com/title/tt39384404/"
+      },
+      "quick_filters": [
+        "family-friendly"
+      ],
+      "catalog_visible": true
+    }
+  ]
+}
