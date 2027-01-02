@@ -18,15 +18,16 @@ import { useCatalogFilmInteraction } from "@/lib/use-catalog-film-interaction";
 import type { AuthUserSummary } from "@/lib/auth/session";
 
 const INTRO =
-  "Feature winners from the major animation festivals Resonale tracks — start with a festival, then open any film in the catalog.";
+  "Yearly award roundups and feature winners from the major animation festivals Resonale tracks — open a list, then any film in the catalog.";
 
 export type FestivalsIndexItem = {
   slug: string;
   href: string;
   title: string;
   description: string;
-  country: string;
+  country?: string | null;
   coverPosterUrl: string | null;
+  coverAspect?: "portrait" | "landscape";
 };
 
 type FestivalsIndexClientProps = {
@@ -81,6 +82,7 @@ export default function FestivalsIndexClient({
       <ul className="grid gap-8">
         {festivals.map((festival, index) => {
           const headingId = `festivals-index-heading-${festival.slug}`;
+          const country = String(festival.country ?? "").trim();
 
           return (
             <li key={festival.href}>
@@ -114,9 +116,11 @@ export default function FestivalsIndexClient({
                       {festival.title}
                     </span>
                   </h2>
-                  <p className="mt-1 font-sans text-[14px] font-normal leading-[1.5] text-[#7a7b90] antialiased [font-synthesis:none]">
-                    {festival.country}
-                  </p>
+                  {country ? (
+                    <p className="mt-1 font-sans text-[14px] font-normal leading-[1.5] text-[#7a7b90] antialiased [font-synthesis:none]">
+                      {country}
+                    </p>
+                  ) : null}
                   <p className="mt-3 text-[15px] leading-7 text-[#4a4b5c]">
                     {festival.description}
                   </p>

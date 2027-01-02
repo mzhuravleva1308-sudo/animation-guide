@@ -3,6 +3,7 @@ import FestivalsIndexClient from "@/components/festivals/FestivalsIndexClient";
 import { getAuthUserSummary } from "@/lib/auth/session";
 import { getFilmPosterUrl } from "@/lib/film-poster";
 import { PUBLIC_FESTIVAL_AWARD_LINKS } from "@/lib/festivals/public-festival-award-links.mjs";
+import { PUBLIC_FESTIVAL_GUIDE_LINKS } from "@/lib/festivals/public-festival-guide-links.mjs";
 import { FESTIVALS_INDEX_PATH } from "@/lib/festivals/public-festival-paths.mjs";
 import { absolutizeJsonLdUrl } from "@/lib/guides/build-guide-json-ld.mjs";
 import { serializeJsonLd } from "@/lib/guides/guide-document-seo";
@@ -14,7 +15,7 @@ import { PUBLIC_SITE_ORIGIN } from "@/lib/public-site-origin";
 
 const TITLE = "Animation Festival Winners | Resonale";
 const DESCRIPTION =
-  "Feature film winners from major animation festivals — Annecy, Ottawa, and more Resonale tracks.";
+  "Festival award roundups and feature winners from major animation festivals — Annecy, Ottawa, and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 function buildFestivalsIndexJsonLd(
-  festivals: {
+  items: {
     href: string;
     title: string;
     description: string;
@@ -48,8 +49,7 @@ function buildFestivalsIndexJsonLd(
 ) {
   const primaryImage = absolutizeJsonLdUrl(
     PUBLIC_SITE_ORIGIN,
-    festivals.find((festival) => festival.coverPosterUrl)?.coverPosterUrl ??
-      null
+    items.find((entry) => entry.coverPosterUrl)?.coverPosterUrl ?? null
   );
   /** @type {Record<string, unknown>} */
   const webpage: Record<string, unknown> = {
@@ -77,21 +77,21 @@ function buildFestivalsIndexJsonLd(
         "@type": "ItemList",
         "@id": `${PUBLIC_SITE_ORIGIN}${FESTIVALS_INDEX_PATH}#itemlist`,
         name: "Animation Festival Winners",
-        numberOfItems: festivals.length,
-        itemListOrder: "https://schema.org/ItemListOrderAscending",
-        itemListElement: festivals.map((festival, index) => {
-          const url = `${PUBLIC_SITE_ORIGIN}${festival.href}`;
+        numberOfItems: items.length,
+        itemListOrder: "https://schema.org/ItemListOrderDescending",
+        itemListElement: items.map((entry, index) => {
+          const url = `${PUBLIC_SITE_ORIGIN}${entry.href}`;
           const image = absolutizeJsonLdUrl(
             PUBLIC_SITE_ORIGIN,
-            festival.coverPosterUrl
+            entry.coverPosterUrl
           );
           /** @type {Record<string, unknown>} */
           const item: Record<string, unknown> = {
             "@type": "CollectionPage",
             "@id": `${url}#webpage`,
             url,
-            name: festival.title,
-            description: festival.description,
+            name: entry.title,
+            description: entry.description,
           };
           if (image) {
             item.primaryImageOfPage = image;
@@ -101,7 +101,7 @@ function buildFestivalsIndexJsonLd(
             "@type": "ListItem",
             position: index + 1,
             url,
-            name: festival.title,
+            name: entry.title,
             item,
           };
         }),
@@ -134,14 +134,33 @@ export default async function FestivalsIndexPage({
   viewer = false,
 }: PublicScreenProps = {}) {
   const [covers, catalogUpdatedLabel, auth] = await Promise.all([
-    loadGuideCoverFilms(
-      PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => festival.coverTitle)
-    ),
+    loadGuideCoverFilms([
+      ...PUBLIC_FESTIVAL_GUIDE_LINKS.map((guide) => guide.coverTitle),
+      ...PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => festival.coverTitle),
+    ]),
     loadCatalogUpdatedLabel(),
     viewer ? getAuthUserSummary() : Promise.resolve(null),
   ]);
 
-  const festivals = PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => {
+  const festivalGuides = PUBLIC_FESTIVAL_GUIDE_LINKS.map((guide) => {
+    const staticCover =
+      typeof guide.coverPosterPath === "string" && guide.coverPosterPath.trim()
+        ? guide.coverPosterPath.trim()
+        : null;
+    const film = findGuideFilmByTitle(covers.films, guide.coverTitle);
+
+    return {
+      slug: guide.slug,
+      href: guide.href,
+      title: guide.title,
+      description: guide.description,
+      country: null as string | null,
+      coverPosterUrl: staticCover ?? (film ? getFilmPosterUrl(film) : null),
+      coverAspect: "portrait" as const,
+    };
+  });
+
+  const festivalAwards = PUBLIC_FESTIVAL_AWARD_LINKS.map((festival) => {
     const film = findGuideFilmByTitle(covers.films, festival.coverTitle);
 
     return {
@@ -151,8 +170,11 @@ export default async function FestivalsIndexPage({
       description: festival.description,
       country: festival.country,
       coverPosterUrl: film ? getFilmPosterUrl(film) : null,
+      coverAspect: "portrait" as const,
     };
   });
+
+  const festivals = [...festivalGuides, ...festivalAwards];
 
   return (
     <>
