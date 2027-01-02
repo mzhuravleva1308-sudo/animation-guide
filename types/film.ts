@@ -21,6 +21,10 @@ export type Film = {
     /** Catalog card stills attached on the server. */
     catalog_stills?: { src: string; fullSrc: string }[] | null;
     scene_still_urls?: string[] | null;
+    /** Storage-backed thumb/full pairs; originals stay in scene_still_urls. */
+    scene_still_cached?:
+      | { source: string; thumb: string; full: string }[]
+      | null;
     trailer_url?: string | null;
     trailer_provider?: string | null;
     trailer_video_id?: string | null;

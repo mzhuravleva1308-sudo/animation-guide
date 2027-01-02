@@ -52,7 +52,7 @@ const EMBEDDING_DIMENSIONS =
     ? configuredEmbeddingDimensions
     : null;
 const FILM_SELECT =
-  "id,title,year,synopsis,the_mood,technique,material_fact,moods,aesthetic_tags,visual_world_tags,storytelling_tags,media_type,image_url,poster_url,external_image_url,trailer_url,catalog_visible,tmdb_id,watch_availability,scene_still_urls,family_min_age,quick_filters";
+  "id,title,year,synopsis,the_mood,technique,material_fact,moods,aesthetic_tags,visual_world_tags,storytelling_tags,media_type,image_url,poster_url,external_image_url,trailer_url,catalog_visible,tmdb_id,watch_availability,scene_still_urls,scene_still_cached,family_min_age,quick_filters";
 const IMMUTABLE_FIELDS = [
   "synopsis",
   "the_mood",
@@ -1526,6 +1526,13 @@ export async function processFilmBatch({
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         console.error(`cache-posters reported failures: ${message}`);
+      }
+
+      try {
+        await runScript("cache-scene-stills.mjs", filmIds, false);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`cache-scene-stills reported failures: ${message}`);
       }
 
       await runScript("fill-trailers.mjs", filmIds, false, [

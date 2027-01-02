@@ -1639,6 +1639,7 @@ export default function FilmsPageClient({
                     ratingDetail={ratingDetails[film.id] ?? null}
                     onRatingDetailChange={handleRatingDetailChange}
                     lazyLoadPoster={index >= 1}
+                    eagerLoadStills={index === 0}
                   />
                 </FilmEngageTracker>
               ))}

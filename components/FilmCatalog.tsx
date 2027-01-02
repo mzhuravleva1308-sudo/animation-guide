@@ -840,6 +840,7 @@ export default function FilmCatalog({
                   film={film}
                   stills={getCatalogCardStills(film)}
                   lazyLoadPoster={index >= 1}
+                  eagerLoadStills={index === 0}
                   profileId={interaction?.profileId}
                   profileSlug={interaction?.profileSlug}
                   initialRating={interaction?.filmRatings[film.id] ?? null}
@@ -965,6 +966,7 @@ export default function FilmCatalog({
                   film={film}
                   stills={getCatalogCardStills(film)}
                   lazyLoadPoster={onboardingIndex >= 1}
+                  eagerLoadStills={onboardingIndex === 0}
                   profileId={interaction?.profileId}
                   profileSlug={interaction?.profileSlug}
                   initialRating={interaction?.filmRatings[film.id] ?? null}

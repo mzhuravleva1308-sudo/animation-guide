@@ -313,6 +313,7 @@ export default function GuideEditorialGroups({
                 mode="catalog"
                 film={item.film}
                 lazyLoadPoster={index >= 1}
+                eagerLoadStills={index === 0}
                 stills={stills}
                 profileId={profileId}
                 profileSlug={profileSlug}

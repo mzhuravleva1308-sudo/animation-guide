@@ -15,7 +15,9 @@ Candidate films for scheduled import live in Supabase `film_import_queue`. See [
 - Discovery tries to source **two distinct scene stills** in addition to the poster. It proposes clean TMDB backdrops; an editor can supply distributor, festival or studio press stills in **Edit stills and audience** on `/admin/film-discovery`. Missing shots are flagged for review and never replaced with the poster or a duplicate.
 - **For adults** describes the intended audience, not a content rating. A family film can instead get a minimum recommended age of **3+, 5+, 7+, 9+, or 12+**. Leave the age unset when not applicable or unsupported. Changes in this section are saved on **Approve**, then travel with the film into the hidden prep queue and the catalog.
 - Direct `process-film-batch` imports accept `scene_still_urls`, `family_min_age`, and the `for-adults` quick filter. Direct imports and scoped `after-films` runs fill available TMDB scenes, supported family ages, and explicit adult-animation matches when metadata is missing. A certification alone never adds `For adults`.
-- Apply `20270101_film_scene_stills_and_discovery_age.sql` before running the updated import or discovery writers. Existing catalog films keep their static stills until they have a stored scene selection.
+- Apply `20270101_film_scene_stills_and_discovery_age.sql` and `20270103_film_scene_stills_storage.sql` before running the updated import or discovery writers.
+- **Scene still URLs vs cache:** `scene_still_urls` keeps source URLs (TMDB, press). `scene_still_cached` stores Supabase Storage thumb + full pairs (`film-scene-stills` bucket). Catalog cards read cached URLs first; legacy `public/catalog/stills` is fallback only until migrated.
+- Cache after import: `npm run cache-scene-stills` (also runs from `after-films` and `process-film-batch` media stage — failures are logged and do not block ranking readiness). One-time legacy upload: `APP_ENV=hosted npm run migrate-legacy-catalog-stills`.
 
 ## Adding new films
 

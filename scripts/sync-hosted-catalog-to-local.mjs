@@ -20,6 +20,7 @@ const LOCAL_SYNC_FILM_COLUMNS = [
   "image_url",
   "poster_url",
   "scene_still_urls",
+  "scene_still_cached",
   "external_image_url",
   "trailer_url",
   "availability",

@@ -45,6 +45,8 @@ type FilmCardBaseProps = {
   score?: FilmScore | null;
   showDebugScores?: boolean;
   lazyLoadPoster?: boolean;
+  /** Eager-load card stills on the first visible catalog card only. */
+  eagerLoadStills?: boolean;
   /** Optional curated stills (e.g. guide pages), shown above synopsis. */
   stills?: FilmCardStillSource[];
   /**
@@ -124,6 +126,7 @@ export default function FilmCard(props: FilmCardProps) {
     score = null,
     showDebugScores = false,
     lazyLoadPoster = false,
+    eagerLoadStills = false,
     stills = [],
     trailerOpenMode = "modal",
   } = props;
@@ -236,6 +239,7 @@ export default function FilmCard(props: FilmCardProps) {
         <FilmCardStills
           title={film.title}
           stills={inlineStills}
+          eagerLoad={eagerLoadStills}
           className={[
             showMediaActions || synopsis || mood ? "mb-2.5" : "",
             // Mobile: full-width strip. Tablet: fixed mid size between phone and desktop.
@@ -427,6 +431,7 @@ export default function FilmCard(props: FilmCardProps) {
           title={film.title}
           stills={leftSideStills}
           layout="stack"
+          eagerLoad={eagerLoadStills}
           className="hidden self-start min-[900px]:grid"
         />
       ) : null}

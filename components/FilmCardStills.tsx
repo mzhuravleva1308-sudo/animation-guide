@@ -22,6 +22,8 @@ type FilmCardStillsProps = {
   className?: string;
   /** Horizontal 3-up strip (guides) or vertical stack (catalog left column). */
   layout?: "strip" | "stack";
+  /** First visible catalog card: eager decode without fetchPriority contention. */
+  eagerLoad?: boolean;
 };
 
 function normalizeStills(stills: FilmCardStillSource[]): NormalizedStill[] {
@@ -48,6 +50,7 @@ export default function FilmCardStills({
   stills,
   className = "",
   layout = "strip",
+  eagerLoad = false,
 }: FilmCardStillsProps) {
   const titleId = useId();
   const normalized = normalizeStills(stills);
@@ -165,8 +168,9 @@ export default function FilmCardStills({
               alt={`${title} still ${stillIndex + 1}`}
               width={480}
               height={270}
-              loading="lazy"
+              loading={eagerLoad ? "eager" : "lazy"}
               decoding="async"
+              fetchPriority="auto"
               className="aspect-[16/10] h-full w-full object-cover"
             />
           </button>

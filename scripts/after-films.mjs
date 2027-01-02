@@ -27,6 +27,7 @@ try {
 
   run("scripts/fill-images.mjs");
   run("scripts/cache-posters.mjs");
+  run("scripts/cache-scene-stills.mjs");
   if (scope.scoped) run("scripts/fill-film-screening.mjs");
   run(
     "scripts/fill-trailers.mjs",

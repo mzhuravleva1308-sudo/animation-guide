@@ -30,3 +30,12 @@ WHERE id = '2c2aff1b-36bf-40d8-a5eb-bb925c5bdc88'::uuid; -- Nerdland
 
 UPDATE films SET technique = '2D computer animation'
 WHERE id = '0bea64d6-cc30-4764-8864-d90312886a7d'::uuid; -- Aya of Yop City
+
+UPDATE films SET technique = 'rotoscope'
+WHERE id = '5937d22f-40fa-4c1b-b032-e9b1a049dd5e'::uuid; -- The Missing
+
+UPDATE films SET technique = 'woodcut animation'
+WHERE id = '89af9399-a378-455d-8f65-a8d0e9cd1551'::uuid; -- Magic Atlas
+
+UPDATE films SET technique = 'mixed techniques'
+WHERE id = '5a4d751a-78d6-48d5-a08a-19bf8b349564'::uuid; -- Archipelago

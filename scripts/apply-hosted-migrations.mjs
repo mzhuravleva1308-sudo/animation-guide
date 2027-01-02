@@ -38,6 +38,7 @@ const DEFAULT_MIGRATION_FILES = [
   "supabase/migrations/20261228_public_content_cache_invalidation.sql",
   "supabase/migrations/20261231_seed_for_adults_quick_filter.sql",
   "supabase/migrations/20270101_film_scene_stills_and_discovery_age.sql",
+  "supabase/migrations/20270103_film_scene_stills_storage.sql",
 ];
 
 function parseArgs(argv) {
