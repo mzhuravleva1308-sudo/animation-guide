@@ -25,6 +25,7 @@ const PUBLIC_SCREEN_LOADERS: Record<string, () => Promise<PublicScreenModule>> =
   "/guides/animation-styles": () => import("@/app/guides/animation-styles/screen"),
   "/guides/beautiful-animated-films": () => import("@/app/guides/beautiful-animated-films/screen"),
   "/guides/best-animated-movies-2025": () => import("@/app/guides/best-animated-movies-2025/screen"),
+  "/guides/best-animated-movies-2026": () => import("@/app/guides/best-animated-movies-2026/screen"),
   "/guides/best-animated-movies-for-adults": () => import("@/app/guides/best-animated-movies-for-adults/screen"),
   "/guides/best-animated-feature-winners": () => import("@/app/guides/best-animated-feature-winners/screen"),
   "/guides/best-family-animated-movies": () => import("@/app/guides/best-family-animated-movies/screen"),
